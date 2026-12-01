@@ -109,7 +109,7 @@ collections:
     summary: Standalone labs at JNCIA level, each built around one task. They assume no course.
     level: jncia-junos
     kind: library
-    unlistedInReview: 16
+    unlistedInReview: 10
 
 topicGroups:
   - id: config
@@ -184,3 +184,57 @@ labs:
       fileName: jncia-practice-6-filter-and-protect.labpack
       bytes: 13711
       sha256: f240d87a2c5f1927803453273639f4bb7e80145a930ff3a040f200244b9bb697
+  - id: practice-library-05-groups-that-configure-many-interfaces
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-11-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-05-groups-that-configure-many-interfaces
+      fileName: practice-library-05-groups-that-configure-many-interfaces.labpack
+      bytes: 16198
+      sha256: dbf7b286c3977dac47478af2db0f4d86e1d84101f2c5e163ed48d5017b8304d0
+  - id: practice-library-07-build-a-network-from-bare-cables
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-11-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-07-build-a-network-from-bare-cables
+      fileName: practice-library-07-build-a-network-from-bare-cables.labpack
+      bytes: 13975
+      sha256: 7a76b64530494accf8f4f1d85c069ff949224b9b5abe8dc1085e9761bfcaaf45
+  - id: practice-library-09-the-longest-match-puzzle
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-11-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-09-the-longest-match-puzzle
+      fileName: practice-library-09-the-longest-match-puzzle.labpack
+      bytes: 15182
+      sha256: 3785f79d8d44b4576105ad4400e2f8da03c7a99fd3c181a458e5cc7819b01f6a
+  - id: practice-library-10-static-routes-across-three-hops
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-11-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-10-static-routes-across-three-hops
+      fileName: practice-library-10-static-routes-across-three-hops.labpack
+      bytes: 15959
+      sha256: 90bdfb16d5b115bc9da11e6bf1aca23e668fc06c7f5e248d352a54bde3992531
+  - id: practice-library-12-bring-up-ospf-yourself
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-11-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-12-bring-up-ospf-yourself
+      fileName: practice-library-12-bring-up-ospf-yourself.labpack
+      bytes: 15337
+      sha256: 543423ccaa04927d50fec98092edaf20fd89df197f76f427c45fd5c6c49b31b6
+  - id: practice-library-17-hand-out-a-default-route-by-policy
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-11-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-17-hand-out-a-default-route-by-policy
+      fileName: practice-library-17-hand-out-a-default-route-by-policy.labpack
+      bytes: 12909
+      sha256: 071ab8a7d445ff46f806209143893ac4374bec353c01abd364ac7f971eac7c0e

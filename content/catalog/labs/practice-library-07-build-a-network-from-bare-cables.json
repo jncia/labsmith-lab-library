@@ -1,0 +1,144 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-07-build-a-network-from-bare-cables",
+  "title": "Build a network from bare cables",
+  "summary": "Address two links and add static routes so the LAN host reaches the Remote network and the Provider can answer.",
+  "prerequisites": "IPv4 interface addresses, subnet masks, static routes, default routes, return paths and ping.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "IPv4 interface addresses",
+    "Subnet masks",
+    "Static routes",
+    "Default route",
+    "Return path",
+    "ping"
+  ],
+  "topicGroups": [
+    "addressing",
+    "static"
+  ],
+  "estimatedMinutes": 35,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Address the LAN",
+      "goal": "Bring up the LAN link so the LAN host and the Lab router can talk across their cable."
+    },
+    {
+      "id": "stage-2",
+      "title": "Address the provider link",
+      "goal": "Bring up the provider link so the Lab router can reach the Provider."
+    },
+    {
+      "id": "stage-3",
+      "title": "Route there and back",
+      "goal": "Add forward and return routes so the LAN host reaches the Remote network and the Provider can reach the LAN host."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab-router-main",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "ge-0/0/2.0",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "lab-router-main",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 2,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 1,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host",
+          "interface": "ge-0/0/2",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/3",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-11-18"
+  }
+}

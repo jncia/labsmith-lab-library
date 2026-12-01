@@ -1,0 +1,142 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-05-groups-that-configure-many-interfaces",
+  "title": "Groups that configure many interfaces",
+  "summary": "Use configuration groups to give ports and units standard descriptions, and predict which value wins when groups and direct settings compete.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Configuration groups",
+    "Wildcards in groups",
+    "apply-groups order",
+    "Inheritance",
+    "Directly set values"
+  ],
+  "topicGroups": [
+    "config"
+  ],
+  "estimatedMinutes": 30,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "One group for every port",
+      "goal": "Give every Gigabit port on the Lab router the standard description Lab port without writing it on each port. Predict the inherited result before you commit."
+    },
+    {
+      "id": "stage-2",
+      "title": "The first group listed wins",
+      "goal": "Add a second group provider that gives ge-0/0/1 the description Provider link, while ge-0/0/0 keeps Lab port. Both groups match ge-0/0/1, so decide which must be listed first and predict the result."
+    },
+    {
+      "id": "stage-3",
+      "title": "A direct value beats every group",
+      "goal": "Make the group ports also give every ge unit 0 the description Lab unit, and set ge-0/0/1.0 directly to Provider unit. Predict which value each unit reports before committing."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab-router-main",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "ge-0/0/2.0",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "lab-router-main",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host",
+          "interface": "ge-0/0/2.0",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/0.0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/3.0",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-11-18"
+  }
+}

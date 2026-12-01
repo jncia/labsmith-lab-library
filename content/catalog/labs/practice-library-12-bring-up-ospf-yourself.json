@@ -1,0 +1,142 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-12-bring-up-ospf-yourself",
+  "title": "Bring up OSPF yourself",
+  "summary": "Run single-area OSPF between the Lab router and the Provider, advertise the Lab router's networks, and learn the Remote network 198.51.100.0/24 that sits beyond the Provider. You configure the Lab router and the Provider. The LAN host and the Provider stand in for other devices and run inside the one router; do not change the LAN host.",
+  "prerequisites": "OSPF area 0, OSPF interfaces, neighbour state, advertising a LAN and a loopback, and reading OSPF routes.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "OSPF area 0",
+    "OSPF interfaces",
+    "Neighbour state",
+    "Advertising a LAN and a loopback",
+    "OSPF routes"
+  ],
+  "topicGroups": [
+    "ospf"
+  ],
+  "estimatedMinutes": 35,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Form the neighbour",
+      "goal": "Run OSPF area 0 on both ends of the provider link, on the Lab router's ge-0/0/1.0 and the Provider's ge-0/0/3.0, so the two routers become neighbours. Every route you learn later depends on this adjacency."
+    },
+    {
+      "id": "stage-2",
+      "title": "Advertise the Lab router's networks",
+      "goal": "Put the Lab router's LAN and its loopback lo0.0 into OSPF area 0, so the Provider learns how to reach them. Nothing on those interfaces should become an OSPF neighbour."
+    },
+    {
+      "id": "stage-3",
+      "title": "Learn the Remote network",
+      "goal": "Advertise the Provider's loopback unit into OSPF so the Lab router learns the Remote network 198.51.100.0/24, and the LAN host can reach 198.51.100.1 end to end."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab-router-main",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host-term",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider-term",
+      "label": "Provider",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host-term",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "ge-0/0/2.0",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "lab-router-main",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider-term",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host-term",
+          "interface": "ge-0/0/2.0",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/0.0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider-term",
+          "interface": "ge-0/0/3.0",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-11-18"
+  }
+}
