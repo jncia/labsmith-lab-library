@@ -44,6 +44,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const main = lab.devices.find((d) => d.context === "main");
   const others = lab.devices.filter((d) => d.context === "logical-system").map((d) => d.label);
   const released = lab.release.status === "released" && lab.release.download;
+  const needsAccount = lab.collection.access.id === "free-account";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -160,11 +161,18 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
                   href={downloadPath("lab", lab.id)}
                   className="inline-flex min-h-11 items-center justify-center rounded border border-accent bg-accent px-4 font-semibold text-on-accent no-underline"
                 >
-                  Download the lab
+                  {needsAccount ? "Sign in and download" : "Download the lab"}
                 </a>
+                {needsAccount ? (
+                  <p className="m-0 text-sm text-quiet">
+                    The first time, a Full Mesh Labs page asks for your email and sends you a 6-digit code. If you have
+                    no account yet, the same code makes your free account. Then the download starts.
+                  </p>
+                ) : null}
                 <p className="m-0 text-sm text-quiet">
                   <code>{lab.release.download.fileName}</code>, {formatBytes(lab.release.download.bytes)}. Double-click
                   it to open it in the app. Leave the file as it is.
+                  {needsAccount ? " The app asks you to sign in with the same email the first time you open it." : ""}
                 </p>
                 {lab.release.needsApp ? (
                   <p className="m-0 text-sm text-quiet">

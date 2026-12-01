@@ -196,6 +196,20 @@ test("a lab in a tier the site cannot deliver yet cannot be released", () => {
   assert.deepEqual(problems(catalog({ collections: library })), []);
 });
 
+test("a free-account lab is downloaded only from the account service, and an open lab never from it", () => {
+  const library = [{ id: "lib", title: "Library", short: "Library", summary: "x", level: "jncia-junos", kind: "library", unlistedInReview: 0 }];
+  const available = [{ id: "jncia-junos", name: "JNCIA-Junos", track: "Junos", stage: "associate", status: "available", note: "x" }];
+  const base = catalog({ collections: library, levels: available });
+  const delivered = (base.access as { id: string }[]).map((a) => (a.id === "free-account" ? { ...a, delivered: true } : a));
+  const gated = { ...RELEASED, download: { ...RELEASED.download, url: "https://accounts.fullmeshlabs.com/download/fixture-lab" } };
+  assert.deepEqual(problems({ ...base, access: delivered, labs: [gated] }), []);
+  expectProblem(problems({ ...base, access: delivered, labs: [RELEASED] }), "needs a free account, so its url must be https://accounts.fullmeshlabs.com/download/fixture-lab");
+  const otherLab = { ...gated, download: { ...gated.download, url: "https://accounts.fullmeshlabs.com/download/another-lab" } };
+  expectProblem(problems({ ...base, access: delivered, labs: [otherLab] }), "its url must be https://accounts.fullmeshlabs.com/download/fixture-lab");
+  const openLevels = [{ id: "jncia-junos", name: "JNCIA-Junos", track: "Junos", stage: "associate", status: "available", note: "x" }];
+  expectProblem(problems(catalog({ levels: openLevels, labs: [gated] })), "needs no account, so it must not be served by the account service");
+});
+
 test("access is never set by hand, and the rule names only known tiers", () => {
   const handSet = [{ id: "lib", title: "C", short: "C", summary: "x", level: "jncia-junos", kind: "course", access: "open", unlistedInReview: 0 }];
   expectProblem(problems(catalog({ collections: handSet })), "access is not set by hand");

@@ -1,0 +1,134 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-17-hand-out-a-default-route-by-policy",
+  "title": "Hand out a default route by policy",
+  "summary": "Originate a default route into OSPF from the Provider.",
+  "prerequisites": "Static routes and discard next hops, OSPF external routes, export policy statements, and checking reachability.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Default route",
+    "OSPF export policy",
+    "External routes",
+    "Static discard route",
+    "Reachability"
+  ],
+  "topicGroups": [
+    "static",
+    "ospf",
+    "policy"
+  ],
+  "estimatedMinutes": 25,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Send the default and use it",
+      "goal": "Make the Provider hand every customer a default route through OSPF, so the Lab router learns it as an external route and the LAN host can reach the Provider's unadvertised 10.200.0.1 through it."
+    }
+  ],
+  "devices": [
+    {
+      "id": "t-lab-router",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "t-lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "t-provider",
+      "label": "Provider",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "t-lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "ge-0/0/2",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "t-lab-router",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "t-provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "t-lan-host",
+          "interface": "ge-0/0/2",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "t-lab-router",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "t-lab-router",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "t-provider",
+          "interface": "ge-0/0/3",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-11-19"
+  }
+}

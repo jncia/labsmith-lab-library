@@ -240,6 +240,13 @@ export function isIsoDate(value: unknown): value is string {
   return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(value);
 }
 
+/**
+ * Where a free-account lab is downloaded: the account service, which hands the file to a signed-in
+ * browser and asks any other to sign in first (the app repository's docs/ACCESS.md). An open lab is
+ * never served from there, and a free-account lab is never served from anywhere else.
+ */
+export const ACCOUNT_DOWNLOADS = "https://accounts.fullmeshlabs.com/download";
+
 function checkDownload(c: Checker, v: unknown, where: string, extension: string): Download {
   const o = c.obj(v, where);
   const url = c.str(o, "url", where);
@@ -477,6 +484,14 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
       // A public file would hand out a gated lab: release only what the site can deliver in its tier.
       if (collection && !collection.access.delivered) {
         c.add(w, `${id} needs "${collection.access.name || "an unknown tier"}", which the site cannot deliver yet, so it cannot be released`);
+      }
+      // A free-account lab is handed out only by the account service; an open lab never by it.
+      const gated = `${ACCOUNT_DOWNLOADS}/${id}`;
+      if (download && collection?.access.id === "free-account" && download.url !== gated) {
+        c.add(`${w} download`, `${id} needs a free account, so its url must be ${gated}`);
+      }
+      if (download && collection?.access.id === "open" && download.url.startsWith(ACCOUNT_DOWNLOADS)) {
+        c.add(`${w} download`, `${id} needs no account, so it must not be served by the account service`);
       }
     } else if (eo.download !== undefined && eo.download !== null) {
       c.add(w, `${id} is in review, so it must not have a download yet`);
