@@ -46,9 +46,21 @@ The rule (owner direction, 2026-11-20):
 | Course labs | free, no account | with the course purchase |
 | Practice library | free account | Full Mesh Labs subscription |
 
-The app itself needs no account. Only the `open` tier is delivered today: sign-in, course entitlement and
-subscriptions are not built, so a lab in any other tier can be listed as in review but the validator refuses
-to release it. When a tier's delivery exists, set its `delivered: true` in the same change.
+The app itself needs no account. Two tiers are delivered: `open` and, since 30 November 2026,
+`free-account`. Course entitlement and subscriptions are not built, so a lab in either of those tiers can be
+listed as in review, but the validator refuses to release it. When a tier's delivery exists, set its
+`delivered: true` in the same change.
+
+- **`open`**: the file is a release file of `jncia/full-mesh-labs-releases` (below). Anyone can download it,
+  and the app opens it with no account.
+- **`free-account`**: the file is held by the account service, never by a public release. Its catalog `url`
+  must be exactly `https://accounts.fullmeshlabs.com/download/<lab id>`, and the validator refuses anything
+  else (`ACCOUNT_DOWNLOADS` in `src/lib/catalog.ts`).
+  - A signed-in browser gets the file straight away.
+  - Any other browser gets a page that signs it in with an email and a 6-digit code (the same code makes the
+    account the first time), then the file.
+  - The app checks the account again when the lab is opened.
+  - The contract is `docs/ACCESS.md` in the app's own repository.
 
 ## The status ladder
 
@@ -107,6 +119,16 @@ lesson file or the app.
 ```bash
 gh release create <tag> --repo jncia/full-mesh-labs-releases --title "<title>" --notes "<one plain line>" <file>...
 ```
+
+- **Free-account lessons** are never put in that public repository. Seal them for the `free-account` tier and
+  publish each to the account service with the owner's command, run from a checkout of the app's repository:
+
+  ```bash
+  node service/admin.mjs lab-put <lab id>.labpack --id <lab id> --title "<lab title>"
+  ```
+
+  It prints the file's size and SHA-256 for `catalog.yaml`. `node service/admin.mjs labs` lists what the
+  service holds and how often each was downloaded.
 
 The site links only to `/download/client` and `/download/labs/<id>`, which
 send the visitor on to the address in the catalog, so a file can move without

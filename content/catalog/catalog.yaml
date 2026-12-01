@@ -64,8 +64,8 @@ access:
   - id: free-account
     name: Free account
     short: Free account
-    note: Free with a Full Mesh Labs account.
-    delivered: false
+    note: Free with a Full Mesh Labs account. You sign in with your email and a code; there is no password.
+    delivered: true
   - id: course
     name: With the course
     short: With the course
