@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
 import { StatusPill } from "@/components/lab-catalog";
 import { TopologyDrawing } from "@/components/topology-drawing";
-import { formatBytes, formatDate } from "@/lib/catalog";
+import { formatBytes } from "@/lib/catalog";
 import { NO_LABS_PLACEHOLDER } from "@/lib/hosting";
 import { downloadPath, getCatalog } from "@/lib/site";
 
@@ -79,7 +79,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         <p className="m-0 max-w-3xl text-lg text-quiet">{lab.summary}</p>
         <p className="m-0 text-sm text-quiet">
           {lab.stages.length} {lab.stages.length === 1 ? "stage" : "stages"} · about {lab.estimatedMinutes} minutes of
-          work · {lab.requirements.routers} virtual router
+          work · {lab.devices.length} {lab.devices.length === 1 ? "router" : "routers"}
         </p>
       </header>
 
@@ -90,9 +90,9 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         <TopologyDrawing lab={lab} />
         {others.length ? (
           <p className="m-0 max-w-3xl text-sm text-quiet">
-            One virtual router runs this whole lab: the {listNames(others)} run inside it as logical systems, so the
-            lab fits on a laptop. The app opens a terminal on each of them
-            {main ? ` as well as on the ${main.label}` : ""}.
+            All {lab.devices.length} routers run inside one vJunos-router virtual machine, so this lab needs about{" "}
+            {lab.requirements.minimumFreeMemoryGb} GB of free memory. The app opens a terminal on each of them: the{" "}
+            {listNames([...(main ? [main.label] : []), ...others])}.
           </p>
         ) : null}
       </section>
@@ -140,11 +140,12 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
 
           <section aria-labelledby="checked" className="grid gap-2">
             <h2 id="checked" className="m-0 text-xl font-bold">
-              Tried on a real router
+              Checks you can trust
             </h2>
             <p className="m-0 max-w-3xl text-[0.95rem] text-quiet">
-              On {formatDate(lab.qualification.date)}{" "}this lab was run end to end on a real vJunos router: every
-              stage&apos;s checks fail on the starting network and pass with the worked answer applied.
+              The checks read the routers&apos; live state, not your configuration text, so names you choose yourself
+              are fine. Every check in this lab was run on a real vJunos-router: each fails on the starting network and
+              passes with the worked answer applied.
             </p>
           </section>
         </div>
@@ -191,14 +192,13 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
             ) : (
               <>
                 <p className="m-0 text-[0.95rem]">
-                  <strong>Not released yet.</strong> This lab is in its final review and opens for download when it is
-                  released.
+                  <strong>Coming soon.</strong> This lab is not open for download yet.
                 </p>
                 <span
                   aria-disabled="true"
                   className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded border border-line bg-surface px-4 font-semibold text-quiet"
                 >
-                  Download opens at release
+                  Coming soon
                 </span>
               </>
             )}

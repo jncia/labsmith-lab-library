@@ -1,10 +1,77 @@
 import Link from "next/link";
 import { LabCatalog, type CatalogCard } from "@/components/lab-catalog";
-import { getCatalog } from "@/lib/site";
-import { labCount } from "@/lib/words";
+import { Faq } from "@/components/faq";
+import { Screenshot, type ShotName } from "@/components/screenshot";
+import { formatBytes } from "@/lib/catalog";
+import { downloadPath, getCatalog } from "@/lib/site";
+
+// The order follows what learners most want (market research, 2026-12-01):
+// Windows 11 with nothing else to set up, then the Check, then several routers
+// on one computer, then labs already built, then the workbook.
+const FEATURES: { title: string; body: string[]; shot?: ShotName }[] = [
+  {
+    title: "Runs on Windows 11",
+    body: [
+      "Juniper documents vJunos-router for Linux servers running KVM. Full Mesh Labs runs it on your Windows 11 computer, with no Linux VM, server or emulator to set up first.",
+      "The installer takes about a minute and needs no administrator password. The app checks your computer, offers to turn on Windows' own hypervisor if it is off, and helps you fetch Juniper's free router image once.",
+    ],
+    shot: "guide-check",
+  },
+  {
+    title: "Know when you've got it right",
+    body: [
+      "Every stage has a Check. It reads the routers' live state, such as routes, OSPF neighbours, interfaces and pings, and marks each goal met or not yet.",
+      "It looks at what the network does, not at how you typed it, so your own names and choices are fine. If a goal is not met, What was seen shows what the router reported.",
+    ],
+    shot: "checks",
+  },
+  {
+    title: "Several routers on the computer you have",
+    body: [
+      "Juniper lists at least 4 processor cores and 5 GB of memory for each vJunos-router. Full Mesh Labs runs all of a lab's routers inside one, and each opens in its own terminal.",
+      "So a three- or four-router lab needs 4 cores and about 6 GB of free memory, not a server.",
+    ],
+    shot: "side-by-side",
+  },
+  {
+    title: "A network you didn't build",
+    body: [
+      "Every lab opens on a network that is already wired and running, with its scenario set up. You didn't build it, so you haven't seen the answer.",
+      "Fault-finding labs start broken on purpose: find the fault from its symptoms, fix it, and let the Check confirm it.",
+    ],
+    shot: "diagram",
+  },
+  {
+    title: "A workbook beside the terminals",
+    body: [
+      "Each lab has a scenario, a drawing of the network, a goal and a hint for every stage, and the worked answers when you ask for them.",
+      "Restart from any stage, or reset the lab and start fresh.",
+    ],
+    shot: "workbook-hint",
+  },
+];
+
+const STEPS: { title: string; body: string; shot: ShotName }[] = [
+  {
+    title: "Install the app",
+    body: "Download the free installer for Windows 11 and run it. It takes about a minute.",
+    shot: "installer-finished",
+  },
+  {
+    title: "Open a lab",
+    body: "Download a lab and double-click it. The app's guide checks your computer and helps you get Juniper's free router image, once.",
+    shot: "first-run",
+  },
+  {
+    title: "Work, then Check",
+    body: "The routers take 10 to 25 minutes to start; read the workbook meanwhile. Then work stage by stage and press Check.",
+    shot: "lab-check",
+  },
+];
 
 export default function Home() {
   const catalog = getCatalog();
+  const { client } = catalog;
   const levelName = new Map(catalog.levels.map((l) => [l.id, l.name]));
   const cards: CatalogCard[] = catalog.labs.map((l) => ({
     id: l.id,
@@ -23,85 +90,121 @@ export default function Home() {
       .join(" ")
       .toLowerCase(),
   }));
-  const released = catalog.labs.filter((l) => l.release.status === "released").length;
-  const inReview = catalog.labs.length - released;
-  const unlisted = catalog.collections.reduce((n, c) => n + c.unlistedInReview, 0);
-  const coming = catalog.levels.filter((l) => l.status === "planned" || l.status === "later");
-  const tier = new Map(catalog.access.map((a) => [a.id, a]));
-  const accessLine = (stage: (typeof catalog.levels)[number]["stage"]) =>
-    `Course labs: ${tier.get(catalog.accessRule.course[stage])?.short.toLowerCase()}. Library labs: ${tier
-      .get(catalog.accessRule.library[stage])
-      ?.short.toLowerCase()}.`;
+  const appHref = client.url ? downloadPath("client") : "/client";
 
   return (
     <>
       <section className="border-b border-line bg-card">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 sm:py-16">
-          <p className="m-0 text-sm font-semibold text-quiet">Free practice labs for JNCIA-Junos</p>
-          <h1 className="m-0 max-w-3xl text-[2rem] leading-tight font-bold sm:text-[2.6rem]">
-            Practice Junos on a real router, on your own computer.
-          </h1>
-          <p className="m-0 max-w-2xl text-lg text-quiet">
-            Each lab starts a real Juniper vJunos router inside the Full Mesh Labs app, gives you a workbook to follow, and checks your
-            work stage by stage.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/start"
-              className="inline-flex min-h-11 items-center rounded border border-accent bg-accent px-5 font-semibold text-on-accent no-underline"
-            >
-              Get started
-            </Link>
-            <Link
-              href="#labs"
-              className="inline-flex min-h-11 items-center rounded border border-line bg-card px-5 font-semibold text-ink no-underline hover:bg-selected"
-            >
-              Browse the labs
-            </Link>
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
+          <div className="grid gap-5">
+            <p className="m-0 text-sm font-semibold text-quiet">Free Junos practice labs for Windows 11</p>
+            <h1 className="m-0 max-w-3xl text-[2rem] leading-tight font-bold sm:text-[2.7rem]">
+              Junos labs that run on your PC and check your work.
+            </h1>
+            <p className="m-0 max-w-2xl text-lg text-quiet">
+              Open a lab and the network is already built, with a workbook beside the routers&apos; terminals. Do each
+              stage, press Check, and see which goals you met. No Linux server or emulator VM to set up.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={appHref}
+                className="inline-flex min-h-12 items-center rounded border border-accent bg-accent px-6 text-[1.05rem] font-semibold text-on-accent no-underline"
+              >
+                Download the free app
+              </a>
+              <Link
+                href="#labs"
+                className="inline-flex min-h-12 items-center rounded border border-line bg-card px-5 font-semibold text-ink no-underline hover:bg-selected"
+              >
+                Browse the labs
+              </Link>
+            </div>
+            <p className="m-0 text-sm text-quiet">
+              For Windows 11 with 12 GB of memory or more.{" "}
+              {client.url ? `Version ${client.version} (${client.channel}), ${formatBytes(client.bytes)}. ` : ""}
+              <Link href="/client" className="text-ink underline underline-offset-2">
+                How to install
+              </Link>
+            </p>
           </div>
-          <ul className="m-0 grid list-none gap-4 p-0 pt-2 sm:grid-cols-3">
-            <li className="grid gap-1 border-t border-line pt-3">
-              <strong>A real router</strong>
-              <span className="text-sm text-quiet">
-                Juniper&apos;s own vJunos-router runs every lab. The commands and the output are real Junos.
-              </span>
-            </li>
-            <li className="grid gap-1 border-t border-line pt-3">
-              <strong>Checked as you go</strong>
-              <span className="text-sm text-quiet">
-                Each stage has a Check that looks at the router and ticks what you got right.
-              </span>
-            </li>
-            <li className="grid gap-1 border-t border-line pt-3">
-              <strong>Free to start</strong>
-              <span className="text-sm text-quiet">
-                The app and the JNCIA course labs need no account. The practice library is free with an account.
-                The app runs on Windows 11.
-              </span>
-            </li>
-          </ul>
+          <Screenshot name="check-all-met" sizes="(min-width: 1152px) 1104px, calc(100vw - 32px)" priority />
         </div>
       </section>
 
-      <section id="labs" className="mx-auto grid max-w-6xl scroll-mt-4 gap-5 px-4 pt-10 sm:px-6">
+      <section aria-labelledby="why" className="mx-auto grid max-w-6xl gap-10 px-4 pt-14 sm:px-6">
+        <h2 id="why" className="sr-only">
+          What you get
+        </h2>
+        {FEATURES.map((f, i) => (
+          <div
+            key={f.title}
+            className={`grid items-center gap-5 ${f.shot ? "md:grid-cols-2 md:gap-10" : "md:max-w-3xl"}`}
+          >
+            <div className={`grid gap-3 ${f.shot && i % 2 === 1 ? "md:order-2" : ""}`}>
+              <h3 className="m-0 text-2xl font-bold">{f.title}</h3>
+              {f.body.map((p) => (
+                <p key={p} className="m-0 text-quiet">
+                  {p}
+                </p>
+              ))}
+            </div>
+            {f.shot ? <Screenshot name={f.shot} sizes="(min-width: 768px) 520px, calc(100vw - 32px)" /> : null}
+          </div>
+        ))}
+        <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-3">
+          <li className="grid gap-1 border-t border-line pt-3">
+            <strong>Real Junos</strong>
+            <span className="text-sm text-quiet">
+              Juniper&apos;s own vJunos-router runs every lab, so the commands and the output are real.
+            </span>
+          </li>
+          <li className="grid gap-1 border-t border-line pt-3">
+            <strong>Free</strong>
+            <span className="text-sm text-quiet">
+              The app is free. Labs that come with a course need no account; library labs need a free account.
+            </span>
+          </li>
+          <li className="grid gap-1 border-t border-line pt-3">
+            <strong>A fresh start every time</strong>
+            <span className="text-sm text-quiet">
+              Stop a lab and nothing you changed is kept, so you can practise the same lab again from the start.
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="how" aria-labelledby="how-title" className="mx-auto grid max-w-6xl scroll-mt-4 gap-6 px-4 pt-16 sm:px-6">
+        <h2 id="how-title" className="m-0 text-2xl font-bold">
+          How it works
+        </h2>
+        <ol className="m-0 grid list-none gap-6 p-0 md:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="grid content-start gap-3">
+              <div className="flex items-center gap-3">
+                <span className={`step-n ${i === 0 ? "current" : ""}`} aria-hidden>
+                  {i + 1}
+                </span>
+                <h3 className="m-0 text-lg font-bold">{s.title}</h3>
+              </div>
+              <p className="m-0 text-quiet">{s.body}</p>
+              <Screenshot name={s.shot} sizes="(min-width: 768px) 352px, calc(100vw - 32px)" />
+            </li>
+          ))}
+        </ol>
+        <p className="m-0">
+          <Link href="/start" className="font-semibold text-ink underline underline-offset-2">
+            Getting started, step by step
+          </Link>
+        </p>
+      </section>
+
+      <section id="labs" className="mx-auto grid max-w-6xl scroll-mt-4 gap-5 px-4 pt-16 sm:px-6">
         <div className="grid gap-2">
           <h2 className="m-0 text-2xl font-bold">Labs</h2>
-          {released === 0 ? (
-            <p className="m-0 max-w-3xl rounded-lg border border-line bg-surface px-4 py-3 text-sm">
-              <strong>Full Mesh Labs is in beta.</strong>{" "}
-              {catalog.labs.length
-                ? `The labs below are in their final review. Each one opens for download when it is released.${
-                    unlisted ? ` ${labCount(unlisted, "more JNCIA-Junos")} ${unlisted === 1 ? "is" : "are"} in review and will appear here.` : ""
-                  }`
-                : `${labCount(unlisted, "JNCIA-Junos")} ${unlisted === 1 ? "is in its" : "are in their"} final review. They appear here as each one is released.`}
-            </p>
-          ) : inReview + unlisted > 0 ? (
-            <p className="m-0 max-w-3xl rounded-lg border border-line bg-surface px-4 py-3 text-sm">
-              <strong>{labCount(released)} {released === 1 ? "is" : "are"} ready to download.</strong>{" "}
-              {labCount(inReview + unlisted, "more")} {inReview + unlisted === 1 ? "is in its" : "are in their"} final
-              review and {inReview + unlisted === 1 ? "opens" : "open"} as each one is released. The app is a beta.
-            </p>
-          ) : null}
+          <p className="m-0 max-w-3xl text-quiet">
+            Labs that come with a course need no account. Library labs need a free account: you sign in with your
+            email and a code, with no password.
+          </p>
         </div>
         {catalog.labs.length ? (
           <LabCatalog
@@ -118,46 +221,39 @@ export default function Home() {
             topics={catalog.topicGroups}
           />
         ) : (
-          <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
-            {catalog.collections.map((c) => (
-              <li key={c.id} className="grid gap-1.5 rounded-lg border border-line bg-card p-4">
-                <strong>{c.title}</strong>
-                <span className="text-sm text-quiet">{c.summary}</span>
-                <span className="text-xs text-quiet">
-                  {labCount(c.unlistedInReview)} in review · {c.access.name}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <p className="m-0 rounded-lg border border-line bg-card p-6 text-quiet">The first labs appear here soon.</p>
         )}
-        {catalog.collections.length ? (
-          <ul className="m-0 grid list-none gap-3 p-0 text-sm text-quiet md:grid-cols-2">
-            {catalog.collections
-              .filter((c) => c.unlistedInReview > 0 || catalog.labs.some((x) => x.collection.id === c.id))
-              .map((c) => (
-                <li key={c.id}>
-                  <strong className="text-ink">{c.short}:</strong> {c.summary} {c.access.note}
-                  {c.unlistedInReview ? ` ${labCount(c.unlistedInReview, "more")} in review.` : ""}
-                </li>
-              ))}
-          </ul>
-        ) : null}
       </section>
 
-      {coming.length ? (
-        <section className="mx-auto grid max-w-6xl gap-4 px-4 pt-12 sm:px-6">
-          <h2 className="m-0 text-xl font-bold">Coming later</h2>
-          <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
-            {coming.map((l) => (
-              <li key={l.id} className="grid gap-1 rounded-lg border border-dashed border-line p-4">
-                <strong>{l.name}</strong>
-                <span className="text-sm text-quiet">{l.note}</span>
-                <span className="text-xs text-quiet">{accessLine(l.stage)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <section id="faq" aria-labelledby="faq-title" className="mx-auto grid max-w-3xl scroll-mt-4 gap-4 px-4 pt-16 sm:px-6">
+        <h2 id="faq-title" className="m-0 text-2xl font-bold">
+          Questions
+        </h2>
+        <Faq />
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+        <div className="grid gap-4 rounded-lg border border-line bg-card p-6 sm:flex sm:items-center sm:justify-between sm:p-8">
+          <div className="grid gap-1">
+            <h2 className="m-0 text-xl font-bold">Start with a free lab today</h2>
+            <p className="m-0 text-quiet">Install the app, then open any course lab. No account needed.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={appHref}
+              className="inline-flex min-h-11 items-center rounded border border-accent bg-accent px-5 font-semibold text-on-accent no-underline"
+            >
+              Download the free app
+            </a>
+            <Link
+              href="#labs"
+              className="inline-flex min-h-11 items-center rounded border border-line bg-card px-5 font-semibold text-ink no-underline hover:bg-selected"
+            >
+              Browse the labs
+            </Link>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
