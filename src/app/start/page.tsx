@@ -24,12 +24,12 @@ const STEPS: { title: string; body: string; link?: { href: string; label: string
   {
     title: "Open it in the app",
     body: "Double-click the lab file, or open it from the app. The app's guide checks your computer for that lab and helps you get Juniper's free router image, about 4 GB. You fetch the image once; every lab uses it.",
-    shot: "first-run",
+    shot: "guide-image",
   },
   {
     title: "Start the lab and work through it",
     body: "The routers take 10 to 25 minutes to start; read the workbook meanwhile. Then work stage by stage and press Check to see which goals you met. Stop lab when you finish: nothing you changed is kept, so every start is fresh.",
-    shot: "lab-check",
+    shot: "check-all-met",
   },
 ];
 

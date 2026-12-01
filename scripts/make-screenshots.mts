@@ -21,16 +21,26 @@ type Shot = { name: string; source: string; crop: Crop; widths: number[] };
 
 // The app's window inside a 1942 x 1030 capture, without the capture's black frame.
 const APP_WINDOW: Crop = { left: 11, top: 11, width: 1920, height: 1008 };
+// A 1920 x 1008 capture of the maximized app window, with nothing to cut.
+const APP_MAXIMIZED: Crop = { left: 0, top: 0, width: 1920, height: 1008 };
 // The installer's window inside a 1016 x 776 capture.
 const INSTALLER_WINDOW: Crop = { left: 11, top: 0, width: 994, height: 765 };
 
 export const SHOTS: Shot[] = [
+  // Course Lab 4, stage 1 done for real: the worked answer committed, show route, and all three checks met.
+  { name: "check-all-met", source: "2-check-all-met.png", crop: APP_MAXIMIZED, widths: [1600, 960] },
+  // Course Lab 4 running with the Diagram tab open and show route in the Lab router's terminal.
+  { name: "diagram", source: "1-diagram.png", crop: APP_MAXIMIZED, widths: [1600, 960] },
+  // Course Lab 4 side by side: the Lab router and the Provider, each in its own terminal (window title cut off).
+  { name: "side-by-side", source: "3-side-by-side.png", crop: { left: 0, top: 106, width: 1920, height: 902 }, widths: [1600, 960] },
+  // The first-run guide's Check step for course Lab 5: Windows 11, virtualization, Windows Hypervisor Platform, memory.
+  { name: "guide-check", source: "4-guide-check.png", crop: { left: 290, top: 142, width: 1320, height: 756 }, widths: [1320, 800] },
+  // The first-run guide's Image step, before any image is chosen.
+  { name: "guide-image", source: "5-guide-image.png", crop: { left: 300, top: 142, width: 1320, height: 756 }, widths: [1320, 800] },
   // Course Lab 1, stage 2: real commands in the Lab router's terminal, the workbook and a Check.
   { name: "lab-check", source: "e1f-check-stage2.png", crop: APP_WINDOW, widths: [1600, 960] },
   // The Check's result box from the same capture: two lines met, one not yet.
   { name: "checks", source: "e1f-check-stage2.png", crop: { left: 1186, top: 744, width: 702, height: 206 }, widths: [702] },
-  // The Lab router's terminal and the three routers' tabs, from the same capture.
-  { name: "terminal", source: "e1f-check-stage2.png", crop: { left: 11, top: 168, width: 1140, height: 836 }, widths: [1140, 640] },
   // Course Lab 6, stage 1: the stage's goal, what done looks like, and its hint.
   { name: "workbook-hint", source: "e6-after-check.png", crop: { left: 1166, top: 424, width: 740, height: 396 }, widths: [740] },
   // The app's first-run guide on its Lesson step, with course Lab 4 open.

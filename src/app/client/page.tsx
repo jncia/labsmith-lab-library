@@ -75,7 +75,10 @@ export default function ClientPage() {
                 <div className="grid w-full min-w-0 gap-3">
                   <h3 className="m-0 text-base font-bold">Follow the app&apos;s guide</h3>
                   <GuideStrip />
-                  <Screenshot name="first-run" sizes="(min-width: 1024px) 640px, calc(100vw - 80px)" />
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Screenshot name="guide-check" sizes="(min-width: 640px) 300px, calc(100vw - 80px)" />
+                    <Screenshot name="guide-image" sizes="(min-width: 640px) 300px, calc(100vw - 80px)" />
+                  </div>
                   <ol className="m-0 grid list-none gap-2 p-0 text-quiet">
                     {GUIDE_STEPS.map((s) => (
                       <li key={s.name}>

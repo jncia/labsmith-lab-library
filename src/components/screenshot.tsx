@@ -3,9 +3,13 @@
 // committed at the widths the script lists and the browser picks one.
 
 const SHOTS = {
+  "check-all-met": { widths: [960, 1600], ratio: 1008 / 1920, alt: "The Full Mesh Labs app running course Lab 4: the worked answer committed in the Lab router's terminal, show route with the static route active and OSPF kept as backup, and all three of the stage's checks met." },
+  diagram: { widths: [960, 1600], ratio: 1008 / 1920, alt: "Course Lab 4 running: show route in the Lab router's terminal, and the lab's network drawing on the Diagram tab." },
+  "side-by-side": { widths: [960, 1600], ratio: 902 / 1920, alt: "Two terminals side by side: the Lab router's show route and show ospf neighbor, and the Provider's show ospf neighbor and show route protocol ospf." },
+  "guide-check": { widths: [800, 1320], ratio: 756 / 1320, alt: "The app's guide checking the computer: Windows 11 64-bit, virtualization on, Windows Hypervisor Platform turned on, enough memory. This computer is ready for this lesson." },
+  "guide-image": { widths: [800, 1320], ratio: 756 / 1320, alt: "The app's guide for Juniper's router image: open Juniper's download page, download vJunos-router, and the app finds the file in Downloads by itself." },
   "lab-check": { widths: [960, 1600], ratio: 840 / 1600, alt: "The Full Mesh Labs app running course Lab 1: the Lab router's terminal after a commit, beside the workbook with a stage's Check showing two goals met and one not yet." },
   checks: { widths: [702], ratio: 206 / 702, alt: "A Check's result: two goals marked MET, one marked NOT YET with a What was seen button." },
-  terminal: { widths: [640, 1140], ratio: 836 / 1140, alt: "Terminal tabs for the Lab router, the LAN host and the Provider, with the Lab router's terminal showing show | compare, commit check and commit." },
   "workbook-hint": { widths: [740], ratio: 396 / 740, alt: "A workbook stage: its goal, what done looks like, and a hint." },
   "first-run": { widths: [960, 1600], ratio: 840 / 1600, alt: "The app's first-run guide on its Lesson step, with course Lab 4 open: free, no account needed." },
   "installer-welcome": { widths: [640, 994], ratio: 765 / 994, alt: "The Full Mesh Labs installer's first page: it installs for you in about a minute and needs no administrator password." },

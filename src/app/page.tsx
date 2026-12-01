@@ -15,7 +15,7 @@ const FEATURES: { title: string; body: string[]; shot?: ShotName }[] = [
       "Juniper documents vJunos-router for Linux servers running KVM. Full Mesh Labs runs it on your Windows 11 computer, with no Linux VM, server or emulator to set up first.",
       "The installer takes about a minute and needs no administrator password. The app checks your computer, offers to turn on Windows' own hypervisor if it is off, and helps you fetch Juniper's free router image once.",
     ],
-    shot: "installer-welcome",
+    shot: "guide-check",
   },
   {
     title: "Know when you've got it right",
@@ -31,7 +31,7 @@ const FEATURES: { title: string; body: string[]; shot?: ShotName }[] = [
       "Juniper lists at least 4 processor cores and 5 GB of memory for each vJunos-router. Full Mesh Labs runs all of a lab's routers inside one, and each opens in its own terminal.",
       "So a three- or four-router lab needs 4 cores and about 6 GB of free memory, not a server.",
     ],
-    shot: "terminal",
+    shot: "side-by-side",
   },
   {
     title: "A network you didn't build",
@@ -39,6 +39,7 @@ const FEATURES: { title: string; body: string[]; shot?: ShotName }[] = [
       "Every lab opens on a network that is already wired and running, with its scenario set up. You didn't build it, so you haven't seen the answer.",
       "Fault-finding labs start broken on purpose: find the fault from its symptoms, fix it, and let the Check confirm it.",
     ],
+    shot: "diagram",
   },
   {
     title: "A workbook beside the terminals",
@@ -126,7 +127,7 @@ export default function Home() {
               </Link>
             </p>
           </div>
-          <Screenshot name="lab-check" sizes="(min-width: 1152px) 1104px, calc(100vw - 32px)" priority />
+          <Screenshot name="check-all-met" sizes="(min-width: 1152px) 1104px, calc(100vw - 32px)" priority />
         </div>
       </section>
 
