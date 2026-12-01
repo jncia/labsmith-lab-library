@@ -32,25 +32,25 @@ levels:
     track: Junos
     stage: associate
     status: available
-    note: The first labs are out. The others are in their final review.
+    note: Associate level.
   - id: jncis-sp
     name: JNCIS-SP
     track: Service provider
     stage: specialist
     status: planned
-    note: Labs for the JNCIS-SP course are being planned.
+    note: Service provider labs. Coming next.
   - id: jncip-sp
     name: JNCIP-SP
     track: Service provider
     stage: professional
     status: later
-    note: Later. No date yet.
+    note: Later.
   - id: jncie-sp
     name: JNCIE-SP
     track: Service provider
     stage: expert
     status: later
-    note: Later. No date yet.
+    note: Later.
 
 # What a learner needs to download a lab. `delivered` says whether the site can
 # hand out a download in that tier today; a lab in a tier that is not delivered
@@ -64,7 +64,7 @@ access:
   - id: free-account
     name: Free account
     short: Free account
-    note: Free with a Full Mesh Labs account. You sign in with your email and a code; there is no password.
+    note: You sign in with your email and a code; there is no password.
     delivered: true
   - id: course
     name: With the course
@@ -98,15 +98,15 @@ collections:
   - id: jncia-course
     title: JNCIA-Junos course labs
     short: Course labs
-    summary: Six labs written to go with the JNCIA-Junos video course. Each practises what a part of the course teaches.
+    summary: Labs that go with a video course, each practising one part of it.
     level: jncia-junos
     kind: course
-    # Labs in review that are not listed below yet. Shown as a count only.
+    # Labs in review that are not listed below yet. Kept for the publishing record; the site does not show it.
     unlistedInReview: 0
   - id: practice-library-v1
     title: JNCIA practice library
     short: Practice library
-    summary: Standalone labs at JNCIA level, each built around one task. They assume no course.
+    summary: Standalone labs, each built around one task. They assume no course.
     level: jncia-junos
     kind: library
     unlistedInReview: 10

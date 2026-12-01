@@ -1,31 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { STAGES } from "@/lib/catalog";
+import { Screenshot, type ShotName } from "@/components/screenshot";
 import { getCatalog } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Getting started",
-  description: "Four steps from nothing to your first Junos lab with the Full Mesh Labs app.",
+  description: "Four steps from nothing to your first Junos lab on Windows 11 with the free Full Mesh Labs app.",
 };
 
-const STEPS = [
+const STEPS: { title: string; body: string; link?: { href: string; label: string }; shot?: ShotName }[] = [
   {
     title: "Get the app",
-    body: "The Full Mesh Labs app is free, for Windows 11. It is a beta: an early version that is still changing. It needs 12 GB of memory or more and about 12 GB of free disk space.",
+    body: "The Full Mesh Labs app is free, for Windows 11. The installer takes about a minute and needs no administrator password. You need 12 GB of memory or more and about 12 GB of free disk space.",
     link: { href: "/client", label: "Get the app" },
+    shot: "installer-welcome",
   },
   {
     title: "Choose a lab",
-    body: "Pick a lab and download its .labpack file. It is one small file with the network, the workbook and the checks inside. Leave it as it is.",
+    body: "Pick a lab and download its .labpack file: one small file with the network, the workbook and the checks inside. Leave it as it is.",
     link: { href: "/#labs", label: "Browse the labs" },
   },
   {
     title: "Open it in the app",
     body: "Double-click the lab file, or open it from the app. The app's guide checks your computer for that lab and helps you get Juniper's free router image, about 4 GB. You fetch the image once; every lab uses it.",
+    shot: "first-run",
   },
   {
     title: "Start the lab and work through it",
-    body: "The router takes 10 to 25 minutes to start; read the workbook meanwhile. Then work stage by stage and press Check to see what you got right. Stop lab when you finish: nothing you changed is kept, so every start is fresh.",
+    body: "The routers take 10 to 25 minutes to start; read the workbook meanwhile. Then work stage by stage and press Check to see which goals you met. Stop lab when you finish: nothing you changed is kept, so every start is fresh.",
+    shot: "lab-check",
   },
 ];
 
@@ -61,9 +65,10 @@ export default function StartPage() {
             <span className={`step-n ${i === 0 ? "current" : ""}`} aria-hidden>
               {i + 1}
             </span>
-            <div className="grid gap-1.5">
+            <div className="grid min-w-0 gap-1.5">
               <h2 className="m-0 text-lg font-bold">{s.title}</h2>
               <p className="m-0 text-quiet">{s.body}</p>
+              {s.shot ? <Screenshot name={s.shot} sizes="(min-width: 768px) 640px, calc(100vw - 96px)" className="mt-2" /> : null}
               {s.link ? (
                 <p className="m-0">
                   <Link href={s.link.href} className="font-semibold text-ink underline underline-offset-2">
@@ -95,7 +100,7 @@ export default function StartPage() {
             <tbody>
               {(["course", "library"] as const).map((kind) => (
                 <tr key={kind} className="border-t border-line">
-                  <th className="px-4 py-2.5 font-semibold">{kind === "course" ? "Course labs" : "Practice library"}</th>
+                  <th className="px-4 py-2.5 font-semibold">{kind === "course" ? "Labs that come with a course" : "Library labs"}</th>
                   {groups.map((g) => (
                     <td key={g.label} className="px-4 py-2.5 text-quiet">
                       {tier.get(catalog.accessRule[kind][g.stage])?.name}
@@ -119,14 +124,11 @@ export default function StartPage() {
             you for real equipment as well as for the exam.
           </li>
           <li>
-            One virtual router runs each lab. The other devices in the drawing run inside it as logical systems, which
-            is how a whole network fits on a laptop.
+            A lab&apos;s routers all run inside one vJunos-router virtual machine, and each has its own terminal in the
+            app. That is how a whole network fits on a laptop.
           </li>
-          <li>Keep a laptop plugged in, and close games and screen recorders while the router starts.</li>
-          <li>
-            The labs are practice. The course labs go with the JNCIA-Junos video course; the practice library stands on
-            its own.
-          </li>
+          <li>Keep a laptop plugged in, and close games and screen recorders while the routers start.</li>
+          <li>Each stage&apos;s Check reads the routers&apos; live state, so names you choose yourself are fine.</li>
         </ul>
       </section>
     </div>

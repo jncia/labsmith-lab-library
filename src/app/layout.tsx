@@ -7,11 +7,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Full Mesh Labs: Junos practice labs on a real router",
+    default: "Full Mesh Labs: Junos practice labs for Windows 11",
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Free hands-on Junos labs for JNCIA-Junos. Each lab runs a real Juniper vJunos router on your own computer in the Full Mesh Labs app and checks your work stage by stage.",
+    "Free hands-on Juniper Junos labs that run on Windows 11. Each lab opens a ready-built network of vJunos routers beside a guided workbook, and checks your work stage by stage.",
   openGraph: { siteName: SITE_NAME, type: "website" },
   robots: INDEXABLE ? undefined : { index: false, follow: false },
 };

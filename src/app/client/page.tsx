@@ -2,28 +2,41 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyButton } from "@/components/copy-button";
 import { GUIDE_STEPS, GuideStrip } from "@/components/guide-steps";
+import { Screenshot } from "@/components/screenshot";
 import { formatBytes } from "@/lib/catalog";
 import { downloadPath, getCatalog } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Get the app",
-  description: "Download the Full Mesh Labs app (beta) for Windows 11: it runs a real Juniper router on your computer and guides you through each lab.",
+  description: "Download the free Full Mesh Labs app for Windows 11. It runs Juniper vJunos-router labs on your PC with no Linux VM to set up, and checks your work stage by stage.",
 };
 
 export default function ClientPage() {
   const { client } = getCatalog();
   const hosted = Boolean(client.url);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: client.name,
+    applicationCategory: "EducationalApplication",
+    operatingSystem: client.platform,
+    softwareVersion: client.version,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-8 sm:px-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="grid gap-3">
         <p className="m-0 text-sm font-semibold text-quiet">
           {client.name} {client.channel} for {client.platform}
         </p>
         <h1 className="m-0 text-[1.9rem] leading-tight font-bold sm:text-[2.3rem]">Get the Full Mesh Labs app</h1>
         <p className="m-0 max-w-2xl text-lg text-quiet">
-          The app runs a real Juniper router on your own computer. It walks you through setting up, opens the
-          lab&apos;s workbook beside the router&apos;s terminals, and checks each stage when you ask.
+          The app runs Juniper&apos;s vJunos-router on Windows 11, with no Linux VM or server to set up. It walks you
+          through setting up, opens the lab&apos;s workbook beside the routers&apos; terminals, and checks each stage
+          when you ask.
         </p>
       </header>
 
@@ -49,6 +62,10 @@ export default function ClientPage() {
                   <p className="m-0 text-sm text-quiet">
                     The app opens when the installer finishes. Afterwards it is in the Start menu and on the desktop.
                   </p>
+                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                    <Screenshot name="installer-welcome" sizes="(min-width: 640px) 300px, calc(100vw - 80px)" />
+                    <Screenshot name="installer-finished" sizes="(min-width: 640px) 300px, calc(100vw - 80px)" />
+                  </div>
                 </div>
               </li>
               <li className="flex gap-3">
@@ -58,6 +75,7 @@ export default function ClientPage() {
                 <div className="grid w-full min-w-0 gap-3">
                   <h3 className="m-0 text-base font-bold">Follow the app&apos;s guide</h3>
                   <GuideStrip />
+                  <Screenshot name="first-run" sizes="(min-width: 1024px) 640px, calc(100vw - 80px)" />
                   <ol className="m-0 grid list-none gap-2 p-0 text-quiet">
                     {GUIDE_STEPS.map((s) => (
                       <li key={s.name}>
@@ -75,7 +93,7 @@ export default function ClientPage() {
                   <h3 className="m-0 text-base font-bold">Let the router start</h3>
                   <p className="m-0 text-quiet">
                     Junos takes 10 to 25 minutes to start, and the screen can stay the same for a long stretch. That is
-                    normal. The workbook is open while you wait.
+                    normal. The workbook is open while you wait. Then work through each stage and press Check.
                   </p>
                 </div>
               </li>
@@ -132,9 +150,9 @@ export default function ClientPage() {
                 >
                   Download the app
                 </a>
-                <p className="m-0 rounded border border-not-yet bg-not-yet-soft px-3 py-2 text-sm">
-                  <strong>This is a beta.</strong> The app is an early version and not a finished product yet. It
-                  works, but expect rough edges and changes. When a newer version is out, the app asks to install it.
+                <p className="m-0 text-sm text-quiet">
+                  <strong className="text-ink">Free, and a beta.</strong> When a newer version is out, the app asks to
+                  install it.
                 </p>
               </>
             ) : (

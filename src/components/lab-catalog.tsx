@@ -55,7 +55,7 @@ export function StatusPill({ status }: { status: "in-review" | "released" }) {
     </span>
   ) : (
     <span className="inline-block rounded-full border border-line bg-surface px-2 py-px text-xs font-semibold text-quiet">
-      In review
+      Coming soon
     </span>
   );
 }
