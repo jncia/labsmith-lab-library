@@ -327,7 +327,7 @@ export function checkLabMeta(c: Checker, raw: unknown, where: string): LabMeta {
     level: c.str(o, "level", where),
     certifications: c.strs(o, "certifications", where, { min: 1 }),
     topics: c.strs(o, "topics", where, { min: 1 }),
-    topicGroups: c.strs(o, "topicGroups", where, { min: 1 }),
+    topicGroups: c.strs(o, "topicGroups", where),
     estimatedMinutes: c.num(o, "estimatedMinutes", where, { min: 5, int: true }),
     stages,
     devices,

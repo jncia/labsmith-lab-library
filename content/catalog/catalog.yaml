@@ -24,7 +24,6 @@ client:
     - Windows 11
     - 12 GB of memory or more
     - About 12 GB of free disk space, most of it for the router image
-    - An Intel processor. AMD is not tested yet; the app lets you try.
 
 levels:
   - id: jncia-junos
@@ -38,19 +37,43 @@ levels:
     track: Service provider
     stage: specialist
     status: planned
-    note: Service provider labs. Coming next.
+    note: Coming soon.
+  - id: jncis-ent
+    name: JNCIS-ENT
+    track: Enterprise
+    stage: specialist
+    status: planned
+    note: Coming soon.
+  - id: jncis-dc
+    name: JNCIS-DC
+    track: Data center
+    stage: specialist
+    status: planned
+    note: Coming soon.
   - id: jncip-sp
     name: JNCIP-SP
     track: Service provider
     stage: professional
-    status: later
-    note: Later.
+    status: planned
+    note: Coming soon.
+  - id: jncip-ent
+    name: JNCIP-ENT
+    track: Enterprise
+    stage: professional
+    status: planned
+    note: Coming soon.
+  - id: jncip-dc
+    name: JNCIP-DC
+    track: Data center
+    stage: professional
+    status: planned
+    note: Coming soon.
   - id: jncie-sp
     name: JNCIE-SP
     track: Service provider
     stage: expert
-    status: later
-    note: Later.
+    status: planned
+    note: Coming soon.
 
 # What a learner needs to download a lab. `delivered` says whether the site can
 # hand out a download in that tier today; a lab in a tier that is not delivered
@@ -112,8 +135,8 @@ collections:
     unlistedInReview: 10
 
 topicGroups:
-  - id: config
-    name: Configuration
+  - id: troubleshooting
+    name: Troubleshooting
   - id: addressing
     name: Interfaces and addressing
   - id: static
@@ -124,8 +147,6 @@ topicGroups:
     name: Routing policy
   - id: filters
     name: Firewall filters
-  - id: troubleshooting
-    name: Troubleshooting
 
 labs:
   - id: jncia-practice-1-change-the-router-safely
