@@ -10,14 +10,14 @@ kind: release
 client:
   name: Full Mesh Labs
   channel: beta
-  version: 0.1.0b4
-  build: de34990
+  version: 0.1.0b5
+  build: 48fb70b
   # The installer. The zip of the same version stays in the release for copies that update themselves.
-  fileName: FullMeshLabs-Setup-0.1.0b4.exe
-  bytes: 37840872
-  sha256: f7f8cd78522c9fa477b384138b9e2e3eb1355a15759ce8686aeb5caf433d35d9
+  fileName: FullMeshLabs-Setup-0.1.0b5.exe
+  bytes: 37858288
+  sha256: d44d5ed400614b0ed5ebc33d1a9cdfd342c5026a97d061520db5ba0f648c3984
   # The release file the Download button sends a visitor on to (docs/publishing.md).
-  url: https://github.com/jncia/full-mesh-labs-releases/releases/download/v0.1.0b4/FullMeshLabs-Setup-0.1.0b4.exe
+  url: https://github.com/jncia/full-mesh-labs-releases/releases/download/v0.1.0b5/FullMeshLabs-Setup-0.1.0b5.exe
   publisher: Benjamin Jacobson
   platform: Windows 11
   requirements:
