@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
 import { labCount } from "@/lib/words";
 
 export type CatalogCard = {
@@ -48,18 +49,6 @@ function Chip({
   );
 }
 
-export function StatusPill({ status }: { status: "in-review" | "released" }) {
-  return status === "released" ? (
-    <span className="inline-block rounded-full border border-met bg-met-soft px-2 py-px text-xs font-semibold text-met">
-      Ready to download
-    </span>
-  ) : (
-    <span className="inline-block rounded-full border border-line bg-surface px-2 py-px text-xs font-semibold text-quiet">
-      Coming soon
-    </span>
-  );
-}
-
 export function LabCatalog({
   labs,
   levels,
@@ -75,6 +64,12 @@ export function LabCatalog({
   const [level, setLevel] = useState<string>("all");
   const [collection, setCollection] = useState<string>("all");
   const [topic, setTopic] = useState<string>("all");
+  // A link can open the list on one topic, such as /?topic=troubleshooting#labs.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("topic");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the address after the static page loads
+    if (wanted && topics.some((t) => t.id === wanted)) setTopic(wanted);
+  }, [topics]);
 
   const shown = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -119,7 +114,7 @@ export function LabCatalog({
           </div>
           {levels.some((l) => l.disabled) ? (
             <p className="m-0 text-sm text-quiet">
-              Coming later: {levels.filter((l) => l.disabled).map((l) => l.name).join(", ")}.
+              Coming soon: {levels.filter((l) => l.disabled).map((l) => l.name).join(", ")}.
             </p>
           ) : null}
         </fieldset>
@@ -181,6 +176,7 @@ export function LabCatalog({
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusPill status={l.status} />
+                  {l.topicGroups.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
                   <span className="text-xs font-semibold text-quiet">{l.collectionShort}</span>
                 </div>
                 <h3 className="m-0 text-[1.05rem] font-bold leading-snug group-hover:underline">{l.title}</h3>

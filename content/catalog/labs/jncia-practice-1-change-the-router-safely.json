@@ -17,9 +17,7 @@
     "Load merge",
     "Rollback"
   ],
-  "topicGroups": [
-    "config"
-  ],
+  "topicGroups": [],
   "estimatedMinutes": 30,
   "stages": [
     {

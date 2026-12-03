@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
-import { StatusPill } from "@/components/lab-catalog";
+import { StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
 import { TopologyDrawing } from "@/components/topology-drawing";
 import { formatBytes } from "@/lib/catalog";
 import { NO_LABS_PLACEHOLDER } from "@/lib/hosting";
@@ -71,6 +71,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
       <header className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={lab.release.status} />
+          {lab.topicGroups.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
           <span className="text-sm text-quiet">
             {level?.name} · {lab.collection.title}
           </span>

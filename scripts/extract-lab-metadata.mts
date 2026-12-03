@@ -33,14 +33,18 @@ const IMAGE_KINDS: Record<string, { vendor: string; product: string }> = {
 };
 
 // Broad groups for the catalog's topic filter, matched on the packet's own topics and title.
+// There is no group for configuration in general: every lab configures something,
+// so it would filter nothing (owner, 2026-12-02); configuration groups have their
+// own. A lab may match no group; the search still finds it. Troubleshooting is the
+// find-the-fault labs.
 const TOPIC_RULES: [string, RegExp][] = [
-  ["config", /configuration mode|candidate|commit|rollback|\bload (?:merge|replace|set)\b|configuration groups|apply-groups|unused configuration|prepared configuration|comparing (?:the candidate|changes)|wildcards in groups|inheritance/i],
+  ["groups", /configuration groups?|apply-groups/i],
   ["addressing", /\bip(?:v4|v6)? address|ipv4 addressing|interface addresses|subnet|ipv6|dual-stack|\barp\b|interface configuration|prefix lengths/i],
   ["static", /static|default route|longest|route preference|qualified-next-hop|discard|forwarding table|return (?:route|path)|route lookup|backup path|multi-hop/i],
   ["ospf", /ospf/i],
   ["policy", /routing policy|route filter|policy terms|export policy|import policy|default route by policy/i],
   ["filters", /firewall|filter terms|transit filter|loopback filter|routing engine|unicast rpf|input filters|source address match/i],
-  ["troubleshooting", /troubleshoot|find and fix|\bfault\b|one-way/i],
+  ["troubleshooting", /troubleshoot|find and fix|\bfaults?\b|diagnos|one-way/i],
 ];
 
 type Obj = Record<string, unknown>;
@@ -159,7 +163,6 @@ export function extract(packet: string): LabMeta {
   const title = text(lab.title, packet, "title");
   const haystack = [title, ...topics].join(" ; ");
   const topicGroups = TOPIC_RULES.filter(([, re]) => re.test(haystack)).map(([id]) => id);
-  if (!topicGroups.length) fail(packet, "matches no topic group; add a rule");
 
   const qualDate = text(qual.date, packet, "qualification date");
   const meta: LabMeta = {

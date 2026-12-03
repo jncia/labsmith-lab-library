@@ -18,7 +18,7 @@
     "Ping"
   ],
   "topicGroups": [
-    "config",
+    "groups",
     "addressing"
   ],
   "estimatedMinutes": 40,

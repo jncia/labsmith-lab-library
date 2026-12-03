@@ -8,7 +8,7 @@ import { downloadPath, getCatalog } from "@/lib/site";
 // The order follows what learners most want (market research, 2026-12-01):
 // Windows 11 with nothing else to set up, then the Check, then several routers
 // on one computer, then labs already built, then the workbook.
-const FEATURES: { title: string; body: string[]; shot?: ShotName }[] = [
+const FEATURES: { title: string; body: string[]; link?: { href: string; label: string }; shot?: ShotName }[] = [
   {
     title: "Runs on Windows 11",
     body: [
@@ -39,6 +39,7 @@ const FEATURES: { title: string; body: string[]; shot?: ShotName }[] = [
       "Every lab opens on a network that is already wired and running, with its scenario set up. You didn't build it, so you haven't seen the answer.",
       "Fault-finding labs start broken on purpose: find the fault from its symptoms, fix it, and let the Check confirm it.",
     ],
+    link: { href: "/?topic=troubleshooting#labs", label: "See the troubleshooting labs" },
     shot: "diagram",
   },
   {
@@ -147,6 +148,13 @@ export default function Home() {
                   {p}
                 </p>
               ))}
+              {f.link ? (
+                <p className="m-0">
+                  <a href={f.link.href} className="font-semibold text-ink underline underline-offset-2">
+                    {f.link.label}
+                  </a>
+                </p>
+              ) : null}
             </div>
             {f.shot ? <Screenshot name={f.shot} sizes="(min-width: 768px) 520px, calc(100vw - 32px)" /> : null}
           </div>

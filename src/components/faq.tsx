@@ -88,7 +88,8 @@ export function Faq() {
       a: (
         <p className="m-0">
           Today&apos;s labs are at associate level ({catalog.levels.filter((l) => catalog.labs.some((x) => x.collection.level === l.id)).map((l) => l.name).join(", ")}).
-          Service provider labs come next. Each lab page lists what it practises.
+          Coming soon: {catalog.levels.filter((l) => !catalog.labs.some((x) => x.collection.level === l.id)).map((l) => l.name).join(", ")}.
+          Each lab page lists what it practises.
         </p>
       ),
     },
