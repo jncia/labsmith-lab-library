@@ -34,9 +34,11 @@ const IMAGE_KINDS: Record<string, { vendor: string; product: string }> = {
 
 // Broad groups for the catalog's topic filter, matched on the packet's own topics and title.
 // There is no group for configuration in general: every lab configures something,
-// so it would filter nothing (owner, 2026-12-02). A lab may match no group; the
-// search still finds it. Troubleshooting is the find-the-fault labs.
+// so it would filter nothing (owner, 2026-12-02); configuration groups have their
+// own. A lab may match no group; the search still finds it. Troubleshooting is the
+// find-the-fault labs.
 const TOPIC_RULES: [string, RegExp][] = [
+  ["groups", /configuration groups?|apply-groups/i],
   ["addressing", /\bip(?:v4|v6)? address|ipv4 addressing|interface addresses|subnet|ipv6|dual-stack|\barp\b|interface configuration|prefix lengths/i],
   ["static", /static|default route|longest|route preference|qualified-next-hop|discard|forwarding table|return (?:route|path)|route lookup|backup path|multi-hop/i],
   ["ospf", /ospf/i],

@@ -16,7 +16,9 @@
     "Inheritance",
     "Directly set values"
   ],
-  "topicGroups": [],
+  "topicGroups": [
+    "groups"
+  ],
   "estimatedMinutes": 30,
   "stages": [
     {

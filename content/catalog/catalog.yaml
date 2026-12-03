@@ -137,6 +137,8 @@ collections:
 topicGroups:
   - id: troubleshooting
     name: Troubleshooting
+  - id: groups
+    name: Configuration groups
   - id: addressing
     name: Interfaces and addressing
   - id: static
