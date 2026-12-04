@@ -178,7 +178,15 @@ export function extract(packet: string): LabMeta {
     estimatedMinutes: typeof lab.estimatedMinutes === "number" ? lab.estimatedMinutes : fail(packet, "estimatedMinutes must be a number"),
     stages: asList(lab.stages, packet, "stages").map((s, i) => {
       const so = asObj(s, packet, `stage ${i}`);
-      return { id: text(so.id, packet, "stage id"), title: text(so.title, packet, "stage title"), goal: text(so.goal, packet, "stage goal") };
+      const id = text(so.id, packet, "stage id");
+      if (lab.stageReveal === "progressive") {
+        // A lab that opens its stages one at a time (a find-the-fault lab): the app keeps every later stage's words
+        // back until the stage before it is met, so this public file must too. The first stage shows its ticket, the
+        // symptom a learner starts from; a goal would point at the fix.
+        if (i === 0) return { id, title: text(so.title, packet, "stage title"), goal: text(so.ticket ?? so.title, packet, "stage ticket") };
+        return { id, title: "Opens later", goal: `This stage opens in the app once stage ${i} is complete.` };
+      }
+      return { id, title: text(so.title, packet, "stage title"), goal: text(so.goal, packet, "stage goal") };
     }),
     devices: devices as LabMeta["devices"],
     topology: { nodes, links },

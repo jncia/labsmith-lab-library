@@ -36,8 +36,8 @@ levels:
     name: JNCIS-SP
     track: Service provider
     stage: specialist
-    status: planned
-    note: Coming soon.
+    status: available
+    note: Troubleshooting labs now; course labs coming soon.
   - id: jncis-ent
     name: JNCIS-ENT
     track: Enterprise
@@ -116,6 +116,13 @@ accessRule:
     specialist: free-account
     professional: subscription
     expert: subscription
+  # Owner direction, 2026-12-03: "No account needed for troubleshooting category labs. Not just free, no account is
+  # needed please." At every level.
+  troubleshooting:
+    associate: open
+    specialist: open
+    professional: open
+    expert: open
 
 collections:
   - id: jncia-course
@@ -133,6 +140,14 @@ collections:
     level: jncia-junos
     kind: library
     unlistedInReview: 10
+  - id: troubleshooting
+    title: Troubleshooting labs
+    short: Troubleshooting
+    summary: Find-the-fault labs for working engineers. Each starts broken, with several faults chained across several routers, and opens its stages one at a time.
+    level: jncis-sp
+    kind: troubleshooting
+    # Puzzles 2 to 10, qualified or being rebuilt, not listed yet.
+    unlistedInReview: 9
 
 topicGroups:
   - id: troubleshooting
@@ -261,3 +276,25 @@ labs:
       fileName: practice-library-17-hand-out-a-default-route-by-policy.labpack
       bytes: 12909
       sha256: 071ab8a7d445ff46f806209143893ac4374bec353c01abd364ac7f971eac7c0e
+  - id: troubleshooting-01-site-1-offline-after-a-circuit-failure
+    collection: troubleshooting
+    status: released
+    learnerReadOn: 2026-12-04
+    # Stages that open one at a time and the hint ladder arrived in 0.1.0b5.
+    needsApp: 0.1.0b5
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/troubleshooting-v1/troubleshooting-01-site-1-offline-after-a-circuit-failure.labpack
+      fileName: troubleshooting-01-site-1-offline-after-a-circuit-failure.labpack
+      bytes: 20308
+      sha256: da01fcc213afcc7346098f5290f9f8409b29ae9628cbfb1f0dd560b4b97b4441
+  - id: troubleshooting-11-bringing-site-1-home-after-the-repair
+    collection: troubleshooting
+    status: released
+    learnerReadOn: 2026-12-04
+    # Stages that open one at a time and the hint ladder arrived in 0.1.0b5.
+    needsApp: 0.1.0b5
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/troubleshooting-v1/troubleshooting-11-bringing-site-1-home-after-the-repair.labpack
+      fileName: troubleshooting-11-bringing-site-1-home-after-the-repair.labpack
+      bytes: 22697
+      sha256: 65904749a5474c45dd8dfc149273d382a28505bb32edf93515cde10f5009861c

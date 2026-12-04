@@ -98,9 +98,9 @@ export default function StartPage() {
               </tr>
             </thead>
             <tbody>
-              {(["course", "library"] as const).map((kind) => (
+              {(["course", "library", "troubleshooting"] as const).map((kind) => (
                 <tr key={kind} className="border-t border-line">
-                  <th className="px-4 py-2.5 font-semibold">{kind === "course" ? "Labs that come with a course" : "Library labs"}</th>
+                  <th className="px-4 py-2.5 font-semibold">{kind === "course" ? "Labs that come with a course" : kind === "library" ? "Library labs" : "Troubleshooting labs"}</th>
                   {groups.map((g) => (
                     <td key={g.label} className="px-4 py-2.5 text-quiet">
                       {tier.get(catalog.accessRule[kind][g.stage])?.name}

@@ -1,0 +1,251 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "troubleshooting-01-site-1-offline-after-a-circuit-failure",
+  "title": "Site 1 offline after a circuit failure",
+  "summary": "Customer A's site 1 lost its circuit at 02:10. The failover through the backdoor and site 2's circuit was sold but never worked. Trace the path hop by hop, in both directions, and fix every reason it carries nothing.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP",
+    "JNCIP-SP"
+  ],
+  "topics": [
+    "Troubleshooting",
+    "BGP failover",
+    "Internal BGP next hops",
+    "Customer prefix filters",
+    "Anti-spoofing filters",
+    "Route preference"
+  ],
+  "topicGroups": [
+    "static",
+    "troubleshooting"
+  ],
+  "estimatedMinutes": 75,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Site 1 has no way out",
+      "goal": "Customer A: site 1 has had no Internet since 02:10."
+    },
+    {
+      "id": "stage-2",
+      "title": "Opens later",
+      "goal": "This stage opens in the app once stage 1 is complete."
+    },
+    {
+      "id": "stage-3",
+      "title": "Opens later",
+      "goal": "This stage opens in the app once stage 2 is complete."
+    }
+  ],
+  "devices": [
+    {
+      "id": "r3",
+      "label": "R3",
+      "context": "main"
+    },
+    {
+      "id": "r1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "r2",
+      "label": "R2",
+      "context": "logical-system"
+    },
+    {
+      "id": "np",
+      "label": "NP",
+      "context": "logical-system"
+    },
+    {
+      "id": "ce1",
+      "label": "CE1",
+      "context": "logical-system"
+    },
+    {
+      "id": "ce2",
+      "label": "CE2",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "np",
+        "label": "NP",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "r1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 3,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "ce1",
+        "label": "CE1",
+        "shape": "router",
+        "tier": 4,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "198.51.100.101/32"
+          }
+        ]
+      },
+      {
+        "id": "ce2",
+        "label": "CE2",
+        "shape": "router",
+        "tier": 4,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.5",
+            "address": "198.51.100.229/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "np",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.2/30"
+        },
+        "b": {
+          "node": "r1",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.1/30"
+        },
+        "subnet": "192.0.2.0/30"
+      },
+      {
+        "a": {
+          "node": "r1",
+          "interface": "ge-0/0/2",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "r2",
+          "interface": "ge-0/0/3",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "r2",
+          "interface": "ge-0/0/4",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "r3",
+          "interface": "ge-0/0/5",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "r3",
+          "interface": "ge-0/0/6",
+          "address": "192.0.2.9/30"
+        },
+        "b": {
+          "node": "ce2",
+          "interface": "ge-0/0/7",
+          "address": "192.0.2.10/30"
+        },
+        "subnet": "192.0.2.8/30"
+      },
+      {
+        "a": {
+          "node": "ce1",
+          "interface": "ge-0/0/8",
+          "address": "192.0.2.25/30"
+        },
+        "b": {
+          "node": "ce2",
+          "interface": "ge-0/0/9",
+          "address": "192.0.2.26/30"
+        },
+        "subnet": "192.0.2.24/30"
+      },
+      {
+        "a": {
+          "node": "r2",
+          "interface": "ge-0/0/10",
+          "address": "192.0.2.5/30"
+        },
+        "b": {
+          "node": "ce1",
+          "interface": "ge-0/0/11",
+          "address": "192.0.2.6/30"
+        },
+        "subnet": "192.0.2.4/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-03"
+  }
+}
