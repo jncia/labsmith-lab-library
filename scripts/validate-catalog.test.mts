@@ -80,7 +80,6 @@ function catalog(overrides: Record<string, unknown> = {}) {
     accessRule: {
       course: { associate: "open", specialist: "open", professional: "course", expert: "course" },
       library: { associate: "free-account", specialist: "free-account", professional: "subscription", expert: "subscription" },
-      troubleshooting: { associate: "open", specialist: "open", professional: "open", expert: "open" },
     },
     collections: [{ id: "lib", title: "Course", short: "Course", summary: "Course labs.", level: "jncia-junos", kind: "course", unlistedInReview: 0 }],
     topicGroups: [{ id: "static", name: "Static routing" }],
@@ -188,6 +187,25 @@ test("access follows the rule: kind and stage decide the tier", () => {
   const loaded = loadCatalog(makeDir(cat), { production: false });
   const tierOf = Object.fromEntries(loaded.collections.map((k) => [k.id, k.access.id]));
   assert.deepEqual(tierOf, { lib: "open", "a-lib": "free-account", "p-course": "course", "p-lib": "subscription" });
+});
+
+test("a collection in beta needs no account while it lasts, whatever the rule says, and beta is a true or false", () => {
+  // Owner, 2026-12-04: "I don't want troubleshooting labs to be no account forever ... make beta labs no account".
+  const levels = [
+    { id: "jncia-junos", name: "JNCIA-Junos", track: "Junos", stage: "associate", status: "in-review", note: "x" },
+    { id: "jncip-sp", name: "JNCIP-SP", track: "SP", stage: "professional", status: "later", note: "x" },
+  ];
+  const collections = [
+    { id: "a-beta", title: "T", short: "T", summary: "x", level: "jncia-junos", kind: "library", beta: true, unlistedInReview: 0 },
+    { id: "lib", title: "Course", short: "Course", summary: "x", level: "jncia-junos", kind: "course", unlistedInReview: 0 },
+    { id: "p-beta", title: "T", short: "T", summary: "x", level: "jncip-sp", kind: "library", beta: true, unlistedInReview: 0 },
+    { id: "a-lib", title: "L", short: "L", summary: "x", level: "jncia-junos", kind: "library", beta: false, unlistedInReview: 0 },
+  ];
+  const loaded = loadCatalog(makeDir(catalog({ levels, collections })), { production: false });
+  const tierOf = Object.fromEntries(loaded.collections.map((k) => [k.id, [k.access.id, k.beta]]));
+  assert.deepEqual(tierOf, { "a-beta": ["open", true], lib: ["open", false], "p-beta": ["open", true], "a-lib": ["free-account", false] });
+  const vague = [{ ...collections[0], beta: "yes" }];
+  expectProblem(problems(catalog({ levels, collections: vague })), "beta must be true or false");
 });
 
 test("a lab in a tier the site cannot deliver yet cannot be released", () => {

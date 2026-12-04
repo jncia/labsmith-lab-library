@@ -116,13 +116,6 @@ accessRule:
     specialist: free-account
     professional: subscription
     expert: subscription
-  # Owner direction, 2026-12-03: "No account needed for troubleshooting category labs. Not just free, no account is
-  # needed please." At every level.
-  troubleshooting:
-    associate: open
-    specialist: open
-    professional: open
-    expert: open
 
 collections:
   - id: jncia-course
@@ -145,7 +138,11 @@ collections:
     short: Troubleshooting
     summary: Find-the-fault labs for working engineers. Each starts broken, with several faults chained across several routers, and opens its stages one at a time.
     level: jncis-sp
-    kind: troubleshooting
+    kind: library
+    # In beta, so its labs need no account while the beta lasts (owner, 2026-12-04: "I don't want troubleshooting
+    # labs to be no account forever ... make beta labs no account"). Beta is never shown as a category. When the
+    # beta ends, drop this line and seal the labs again in the tier the rule gives (free-account at JNCIS level).
+    beta: true
     # Puzzles 2 to 10, qualified or being rebuilt, not listed yet.
     unlistedInReview: 9
 

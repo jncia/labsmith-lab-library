@@ -26,7 +26,7 @@ content/catalog/
 | `levels[]` | certification levels with `stage` and `status`: `available` (has a released lab), `in-review`, `planned`, `later` |
 | `access[]` | access tiers (`open`, `free-account`, `course`, `subscription`) with `delivered`: whether the site can hand out a download in that tier today |
 | `accessRule` | which tier each collection `kind` (`course`, `library`) gets at each level `stage` (`associate`, `specialist`, `professional`, `expert`) |
-| `collections[]` | sets of labs with `kind`, `level` and `unlistedInReview`, a count shown while none of a set is listed; access follows from the rule and is never set by hand |
+| `collections[]` | sets of labs with `kind`, `level` and `unlistedInReview`, a count shown while none of a set is listed; access follows from the rule and is never set by hand. Optional `beta: true`: the set is in beta, and its labs need no account while it lasts (see Access) |
 | `topicGroups[]` | the catalog's topic filter |
 | `labs[]` | `id`, `collection`, `status` (`in-review` or `released`), and for a released lab `learnerReadOn` and `download`. Optional `needsApp`: the earliest version of the app that can start the lab, shown on its page; a released lab cannot need a newer app than `client.version` |
 
@@ -45,6 +45,11 @@ The rule (owner direction, 2026-11-20):
 | --- | --- | --- |
 | Course labs | free, no account | with the course purchase |
 | Practice library | free account | Full Mesh Labs subscription |
+
+**Beta** (owner direction, 2026-12-04: "I don't want troubleshooting labs to be no account forever ... make beta
+labs no account"). A collection with `beta: true` is `open` whatever the rule gives, for as long as the flag stays.
+Beta is never shown as a category: the labs stay in their own collection and topic. Its labs are sealed `open`, so
+ending a beta means dropping the flag, sealing each lab again in the tier the rule gives, and replacing its file.
 
 The app itself needs no account. Two tiers are delivered: `open` and, since 30 November 2026,
 `free-account`. Course entitlement and subscriptions are not built, so a lab in either of those tiers can be
