@@ -45,7 +45,7 @@ export type ClientRelease = {
 
 export const STAGES = ["associate", "specialist", "professional", "expert"] as const;
 export type Stage = (typeof STAGES)[number];
-export const COLLECTION_KINDS = ["course", "library"] as const;
+export const COLLECTION_KINDS = ["course", "library", "troubleshooting"] as const;
 export type CollectionKind = (typeof COLLECTION_KINDS)[number];
 
 export type Level = {

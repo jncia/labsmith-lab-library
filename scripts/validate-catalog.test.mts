@@ -80,6 +80,7 @@ function catalog(overrides: Record<string, unknown> = {}) {
     accessRule: {
       course: { associate: "open", specialist: "open", professional: "course", expert: "course" },
       library: { associate: "free-account", specialist: "free-account", professional: "subscription", expert: "subscription" },
+      troubleshooting: { associate: "open", specialist: "open", professional: "open", expert: "open" },
     },
     collections: [{ id: "lib", title: "Course", short: "Course", summary: "Course labs.", level: "jncia-junos", kind: "course", unlistedInReview: 0 }],
     topicGroups: [{ id: "static", name: "Static routing" }],
