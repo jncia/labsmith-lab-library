@@ -86,6 +86,7 @@ export default function Home() {
     stages: l.stages.length,
     minutes: l.estimatedMinutes,
     access: l.collection.access.short,
+    accessId: l.collection.access.id,
     status: l.release.status,
     searchText: [l.title, l.summary, ...l.topics, ...l.stages.map((s) => s.title), l.collection.title]
       .join(" ")

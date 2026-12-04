@@ -17,6 +17,8 @@ export type CatalogCard = {
   stages: number;
   minutes: number;
   access: string;
+  /** The access tier's id: `open` needs no account. */
+  accessId: string;
   status: "in-review" | "released";
   searchText: string;
 };
@@ -64,11 +66,16 @@ export function LabCatalog({
   const [level, setLevel] = useState<string>("all");
   const [collection, setCollection] = useState<string>("all");
   const [topic, setTopic] = useState<string>("all");
-  // A link can open the list on one topic, such as /?topic=troubleshooting#labs.
+  // "none": only labs that need no account to download.
+  const [account, setAccount] = useState<"any" | "none">("any");
+  // A link can open the list on one topic, such as /?topic=troubleshooting#labs, or on labs that need no account,
+  // /?account=none#labs.
   useEffect(() => {
-    const wanted = new URLSearchParams(window.location.search).get("topic");
+    const address = new URLSearchParams(window.location.search);
+    const wanted = address.get("topic");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the address after the static page loads
     if (wanted && topics.some((t) => t.id === wanted)) setTopic(wanted);
+    if (address.get("account") === "none") setAccount("none");
   }, [topics]);
 
   const shown = useMemo(() => {
@@ -78,12 +85,13 @@ export function LabCatalog({
         (level === "all" || l.level === level) &&
         (collection === "all" || l.collection === collection) &&
         (topic === "all" || l.topicGroups.includes(topic)) &&
+        (account === "any" || l.accessId === "open") &&
         words.every((w) => l.searchText.includes(w)),
     );
-  }, [labs, query, level, collection, topic]);
+  }, [labs, query, level, collection, topic, account]);
 
   const usedTopics = topics.filter((t) => labs.some((l) => l.topicGroups.includes(t.id)));
-  const filtered = query || level !== "all" || collection !== "all" || topic !== "all";
+  const filtered = query || level !== "all" || collection !== "all" || topic !== "all" || account !== "any";
 
   return (
     <div className="grid gap-5">
@@ -144,6 +152,17 @@ export function LabCatalog({
             ))}
           </div>
         </fieldset>
+        <fieldset className="grid gap-2">
+          <legend className="mb-1.5 text-sm font-semibold">Account</legend>
+          <div className="flex flex-wrap gap-2">
+            <Chip pressed={account === "any"} onClick={() => setAccount("any")}>
+              Any
+            </Chip>
+            <Chip pressed={account === "none"} onClick={() => setAccount("none")} title="Download straight away: no sign-up and no email address.">
+              No account needed
+            </Chip>
+          </div>
+        </fieldset>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 text-sm text-quiet" aria-live="polite">
@@ -159,6 +178,7 @@ export function LabCatalog({
               setLevel("all");
               setCollection("all");
               setTopic("all");
+              setAccount("any");
             }}
           >
             Clear
