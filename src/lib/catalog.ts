@@ -45,7 +45,7 @@ export type ClientRelease = {
 
 export const STAGES = ["associate", "specialist", "professional", "expert"] as const;
 export type Stage = (typeof STAGES)[number];
-export const COLLECTION_KINDS = ["course", "library", "troubleshooting"] as const;
+export const COLLECTION_KINDS = ["course", "library"] as const;
 export type CollectionKind = (typeof COLLECTION_KINDS)[number];
 
 export type Level = {
@@ -74,8 +74,14 @@ export type Collection = {
   summary: string;
   level: string;
   kind: CollectionKind;
-  /** Follows from the access rule: the collection's kind and its level's stage. */
+  /** Follows from the access rule: the collection's kind and its level's stage, or `open` while in beta. */
   access: AccessTier;
+  /**
+   * In beta: its labs need no account until the beta ends, whatever the rule says (owner, 2026-12-04). Never
+   * shown as a category; the labs stay in their own collection and topic. Ending a beta means dropping the flag
+   * and sealing the labs again in the tier the rule gives.
+   */
+  beta: boolean;
   unlistedInReview: number;
 };
 
@@ -448,7 +454,9 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
     const kind = c.oneOf(ko, "kind", COLLECTION_KINDS, w);
     if (level && !levelIds.has(level)) c.add(w, `level ${level} is not in levels`);
     const stage = levelById.get(level)?.stage;
-    const tier = stage ? tierById.get(accessRule[kind]?.[stage]) : undefined;
+    if (ko.beta !== undefined && typeof ko.beta !== "boolean") c.add(w, "beta must be true or false");
+    const beta = ko.beta === true;
+    const tier = beta ? tierById.get("open") : stage ? tierById.get(accessRule[kind]?.[stage]) : undefined;
     return {
       id: c.str(ko, "id", w),
       title: c.str(ko, "title", w),
@@ -457,6 +465,7 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
       level,
       kind,
       access: tier ?? { id: "", name: "", short: "", note: "", delivered: false },
+      beta,
       unlistedInReview: c.num(ko, "unlistedInReview", w, { min: 0, int: true }),
     };
   });
