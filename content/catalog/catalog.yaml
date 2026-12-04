@@ -282,8 +282,8 @@ labs:
     download:
       url: https://github.com/jncia/full-mesh-labs-releases/releases/download/troubleshooting-v1/troubleshooting-01-site-1-offline-after-a-circuit-failure.labpack
       fileName: troubleshooting-01-site-1-offline-after-a-circuit-failure.labpack
-      bytes: 20308
-      sha256: da01fcc213afcc7346098f5290f9f8409b29ae9628cbfb1f0dd560b4b97b4441
+      bytes: 20527
+      sha256: 997de947064b5855f80dcb6bcad17bc8bec5ba82276470278a665cd1f2f9ff47
   - id: troubleshooting-11-bringing-site-1-home-after-the-repair
     collection: troubleshooting
     status: released
@@ -293,5 +293,5 @@ labs:
     download:
       url: https://github.com/jncia/full-mesh-labs-releases/releases/download/troubleshooting-v1/troubleshooting-11-bringing-site-1-home-after-the-repair.labpack
       fileName: troubleshooting-11-bringing-site-1-home-after-the-repair.labpack
-      bytes: 22697
-      sha256: 65904749a5474c45dd8dfc149273d382a28505bb32edf93515cde10f5009861c
+      bytes: 22948
+      sha256: 7247f4c73c2e1a38b74b8b677825d9c5498cc4e3d674eb7c46f80e1ca4ba1340
