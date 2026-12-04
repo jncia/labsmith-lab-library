@@ -225,8 +225,9 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
               <div>
                 <dt className="font-semibold">The router image</dt>
                 <dd className="m-0 text-quiet">
-                  {lab.requirements.image.vendor}&apos;s free {lab.requirements.image.product}{" "}
-                  {lab.requirements.image.version} image, about 4 GB. The app shows you where to get it, once.
+                  {lab.requirements.image.vendor}&apos;s free {lab.requirements.image.product} image, about 4 GB. The app
+                  shows you where to get it, once. This lab was made on {lab.requirements.image.version}; another release
+                  will most likely work too, and the app tells you when yours differs.
                 </dd>
               </div>
               <div>
