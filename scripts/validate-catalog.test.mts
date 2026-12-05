@@ -361,6 +361,10 @@ test("the extractor refuses unknown contracts and unqualified packets", () => {
   assert.throws(() => extract(packetDir({ ...PACKET, displayTopology: { ...PACKET.displayTopology, contractVersion: "labpack.display-topology.v2" } })), /displayTopology contract/);
   assert.throws(() => extract(packetDir({ ...PACKET, qualification: [{ ...PACKET.qualification[0], status: "parked" }] })), /is not qualified/);
   assert.throws(() => extract(packetDir({ ...PACKET, summary: "Copied from /Users/someone/x." })), /would leak/);
+  const copy = { ...PACKET, id: "course-copy-of-it" };
+  assert.throws(() => extract(packetDir(copy)), /qualification is for another lab/);
+  assert.equal(extract(packetDir(copy), PACKET.qualification[0].labId).id, "course-copy-of-it");
+  assert.throws(() => extract(packetDir(copy), "some-other-lab"), /qualification is for another lab/);
 });
 
 test("splitSummary moves a prerequisite sentence wherever it sits", () => {

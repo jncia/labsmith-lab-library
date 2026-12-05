@@ -1,7 +1,7 @@
 /*
  * Write a lab's public-safe metadata from a qualified LabPack packet.
  *
- *   node scripts/extract-lab-metadata.mts --out <catalog dir> [--register <collection id>] <packet dir>...
+ *   node scripts/extract-lab-metadata.mts --out <catalog dir> [--register <collection id>] [--copy-of <lab id>] <packet dir>...
  *
  * Reads only <packet dir>/lab.yaml and copies an ALLOW-LIST of fields into
  * <catalog dir>/labs/<id>.json: titles, summary, topics, stage titles and
@@ -13,6 +13,10 @@
  * With --register, the lab is also added to <catalog dir>/catalog.yaml as
  * `in-review` (an existing entry is left as it is). Releasing a lab is a
  * hand edit of that entry after its learner read.
+ *
+ * --copy-of <lab id> applies to the packet that follows it: a lab republished
+ * under a new id (a course copy of a library lab, with only its text changed)
+ * is accepted when its qualification names that lab id, and no other.
  *
  * Packet paths are given on the command line and never written anywhere.
  */
@@ -92,7 +96,7 @@ function text(v: unknown, packet: string, what: string): string {
   fail(packet, `${what} must be text`);
 }
 
-export function extract(packet: string): LabMeta {
+export function extract(packet: string, copyOf = ""): LabMeta {
   const file = path.join(packet, "lab.yaml");
   if (!fs.existsSync(file)) fail(packet, "has no lab.yaml");
   const lab = asObj(YAML.parse(fs.readFileSync(file, "utf8")), packet, "lab.yaml");
@@ -104,7 +108,7 @@ export function extract(packet: string): LabMeta {
   const qual = asObj(quals[quals.length - 1], packet, "qualification");
   if (qual.contractVersion !== QUALIFICATION) fail(packet, `qualification contract ${String(qual.contractVersion)} is unknown`);
   if (qual.status !== "passed") fail(packet, `is not qualified (status ${String(qual.status)})`);
-  if (qual.labId !== lab.id) fail(packet, "qualification is for another lab");
+  if (qual.labId !== lab.id && !(copyOf && qual.labId === copyOf)) fail(packet, "qualification is for another lab");
 
   const targets = asObj(lab.terminalTargets, packet, "terminalTargets");
   if (targets.contractVersion !== TERMINAL_TARGETS) fail(packet, `terminalTargets contract ${String(targets.contractVersion)} is unknown`);
@@ -221,21 +225,26 @@ function register(catalogFile: string, id: string, collection: string) {
 function main(argv: string[]) {
   let out = "";
   let collection = "";
-  const packets: string[] = [];
+  const packets: { dir: string; copyOf: string }[] = [];
+  let copyOf = "";
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--out") out = argv[++i] ?? "";
     else if (argv[i] === "--register") collection = argv[++i] ?? "";
-    else packets.push(argv[i]);
+    else if (argv[i] === "--copy-of") copyOf = argv[++i] ?? "";
+    else {
+      packets.push({ dir: argv[i], copyOf });
+      copyOf = "";
+    }
   }
   if (!out || !packets.length) {
-    console.error("usage: node scripts/extract-lab-metadata.mts --out <catalog dir> [--register <collection id>] <packet dir>...");
+    console.error("usage: node scripts/extract-lab-metadata.mts --out <catalog dir> [--register <collection id>] [--copy-of <lab id>] <packet dir>...");
     process.exit(2);
   }
   fs.mkdirSync(path.join(out, "labs"), { recursive: true });
   let failed = 0;
   for (const packet of packets) {
     try {
-      const meta = extract(packet);
+      const meta = extract(packet.dir, packet.copyOf);
       fs.writeFileSync(path.join(out, "labs", `${meta.id}.json`), JSON.stringify(meta, null, 2) + "\n");
       const added = collection ? register(path.join(out, "catalog.yaml"), meta.id, collection) : false;
       console.log(`wrote labs/${meta.id}.json${added ? `, listed in ${collection} as in-review` : ""}`);

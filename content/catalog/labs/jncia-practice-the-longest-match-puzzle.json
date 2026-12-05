@@ -1,0 +1,142 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncia-practice-the-longest-match-puzzle",
+  "title": "The longest-match puzzle",
+  "summary": "Practises course lessons 4.4, 4.5, 18.1, 18.4 and 18.5: lay more specific static routes over an OSPF-learned /24 on the Lab router, predict which route each address uses before you look, then confirm it in the routing and forwarding tables.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Longest match",
+    "Route lookup",
+    "Discard and reject next hops",
+    "Forwarding table",
+    "Static routes"
+  ],
+  "topicGroups": [
+    "static"
+  ],
+  "estimatedMinutes": 30,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "A /25 that forwards",
+      "goal": "Lay a more specific route for the first half of the remote network over the OSPF /24, pointing at the Provider, so that lookups in that half prefer it."
+    },
+    {
+      "id": "stage-2",
+      "title": "A /26 that discards",
+      "goal": "Carve a quarter of the remote network out of the /25 so that traffic to it is silently dropped."
+    },
+    {
+      "id": "stage-3",
+      "title": "A /27 that rejects",
+      "goal": "Inside the discard range, make one smaller range actively refuse traffic so the sender is told."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab-router-main",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "ge-0/0/2",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "lab-router-main",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 2,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 1,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host",
+          "interface": "ge-0/0/2",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/3",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-11-18"
+  }
+}

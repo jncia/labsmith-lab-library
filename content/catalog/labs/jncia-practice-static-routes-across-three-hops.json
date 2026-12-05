@@ -1,0 +1,206 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncia-practice-static-routes-across-three-hops",
+  "title": "Static routes across three hops",
+  "summary": "Practises course Lessons 19.1, 18.2, 18.5 and 16.5: send the LAN's traffic to the Remote network through the Branch router with static routes in both directions, then trace the path from the LAN host and name each hop.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Static routes",
+    "Multi-hop paths",
+    "Return routes",
+    "Default route",
+    "Interface state"
+  ],
+  "topicGroups": [
+    "static"
+  ],
+  "estimatedMinutes": 35,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Point the Lab router at the Branch",
+      "goal": "With the direct Provider link down, the Lab router needs a way to reach the Remote network. Send it through the Branch router."
+    },
+    {
+      "id": "stage-2",
+      "title": "Route through the Branch",
+      "goal": "The Branch router sits in the middle of the new path. It must forward traffic both ways: on to the Remote network and back to the LAN."
+    },
+    {
+      "id": "stage-3",
+      "title": "Bring the replies back",
+      "goal": "The Provider holds the Remote network but does not know how to reach the LAN. Give it a return path through the Branch, then prove the path end to end."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab-router-main",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "context": "logical-system"
+    },
+    {
+      "id": "branch",
+      "label": "Branch router",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "ge-0/0/2",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "lab-router-main",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "ge-0/0/0",
+            "address": "192.0.2.1/26"
+          },
+          {
+            "interface": "ge-0/0/4",
+            "address": "192.0.2.249/30"
+          },
+          {
+            "interface": "ge-0/0/1",
+            "address": "192.0.2.253/30 (disabled)"
+          }
+        ]
+      },
+      {
+        "id": "branch",
+        "label": "Branch router",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "ge-0/0/5",
+            "address": "192.0.2.250/30"
+          },
+          {
+            "interface": "ge-0/0/7",
+            "address": "192.0.2.246/30"
+          }
+        ]
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "ge-0/0/3",
+            "address": "192.0.2.254/30"
+          },
+          {
+            "interface": "ge-0/0/6",
+            "address": "192.0.2.245/30"
+          },
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24 (Remote network cloud)"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host",
+          "interface": "ge-0/0/2",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/4",
+          "address": "192.0.2.249/30"
+        },
+        "b": {
+          "node": "branch",
+          "interface": "ge-0/0/5",
+          "address": "192.0.2.250/30"
+        },
+        "subnet": "192.0.2.248/30"
+      },
+      {
+        "a": {
+          "node": "branch",
+          "interface": "ge-0/0/7",
+          "address": "192.0.2.246/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/6",
+          "address": "192.0.2.245/30"
+        },
+        "subnet": "192.0.2.244/30"
+      },
+      {
+        "a": {
+          "node": "lab-router-main",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/3",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-11-19"
+  }
+}
