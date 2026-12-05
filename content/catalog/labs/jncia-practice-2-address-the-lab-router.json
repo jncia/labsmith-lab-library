@@ -2,7 +2,7 @@
   "schema": "labpack-site.lab.v1",
   "id": "jncia-practice-2-address-the-lab-router",
   "title": "Address the Lab router",
-  "summary": "Work out and configure IPv4 and IPv6 interface addresses, confirm them with routes, ping and ARP, see OSPF come up, and use a configuration group while a directly set value still wins. The logical systems lan-host and provider stand in for the LAN host and the Provider; do not change them.",
+  "summary": "Work out and configure IPv4 and IPv6 interface addresses, confirm them with routes, ping and ARP, see OSPF come up, and use a configuration group while a directly set value still wins. The LAN host and the Provider are there to test against; do not change them.",
   "prerequisites": null,
   "labType": "build",
   "level": "associate",

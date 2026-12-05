@@ -166,59 +166,59 @@ labs:
   - id: jncia-practice-1-change-the-router-safely
     collection: jncia-course
     status: released
-    learnerReadOn: 2026-11-24
+    learnerReadOn: 2026-12-05
     download:
-      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v1/jncia-practice-1-change-the-router-safely.labpack
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v2/jncia-practice-1-change-the-router-safely.labpack
       fileName: jncia-practice-1-change-the-router-safely.labpack
-      bytes: 13952
-      sha256: 2ce0021d861dc1cc847df3b05d357a7752f799628f02a14d3bb1e33097c4788e
+      bytes: 15094
+      sha256: 573615f631772fe4f03ddef6785ee413bf279939dfafcdb2b21531a51f5b2de4
   - id: jncia-practice-2-address-the-lab-router
     collection: jncia-course
     status: released
-    learnerReadOn: 2026-11-24
+    learnerReadOn: 2026-12-05
     download:
-      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v1/jncia-practice-2-address-the-lab-router.labpack
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v2/jncia-practice-2-address-the-lab-router.labpack
       fileName: jncia-practice-2-address-the-lab-router.labpack
-      bytes: 16525
-      sha256: 22b2e68ccee9c81f179b5a8db05f1f5cce4ed69f0bff91bb2a869e77eb79f315
+      bytes: 17751
+      sha256: a72f18300768c85a60ec330012721923340296610a6cc51b8cbf58f7f7ef3043
   - id: jncia-practice-3-find-and-fix-the-fault
     collection: jncia-course
     status: released
-    learnerReadOn: 2026-11-24
+    learnerReadOn: 2026-12-05
     # It begins with a port switched off, which a start in 0.1.0b2 waited for.
     needsApp: 0.1.0b3
     download:
-      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v1/jncia-practice-3-find-and-fix-the-fault.labpack
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v2/jncia-practice-3-find-and-fix-the-fault.labpack
       fileName: jncia-practice-3-find-and-fix-the-fault.labpack
-      bytes: 13446
-      sha256: 46cfe3efaa8623e11a35431521d7b66ea7b2b83656152344fabc579c2d18766f
+      bytes: 14052
+      sha256: c62534c3bfb519e0b12c8a0133e61ec6318a1fc5db1b9e3ea2f4912d25e43eff
   - id: jncia-practice-4-routes-by-hand
     collection: jncia-course
     status: released
-    learnerReadOn: 2026-11-24
+    learnerReadOn: 2026-12-05
     download:
-      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v1/jncia-practice-4-routes-by-hand.labpack
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v2/jncia-practice-4-routes-by-hand.labpack
       fileName: jncia-practice-4-routes-by-hand.labpack
-      bytes: 18304
-      sha256: 972168f531a7562152956236a3c24d7e66e42856e90fc4682bf9b5c2f4f2b7e2
+      bytes: 19140
+      sha256: 022d2ded25d4d1abb7d7185acc4ccf1e8076c9a8d335c816e1a4ca498232cc4d
   - id: jncia-practice-5-policy-on-ospf
     collection: jncia-course
     status: released
-    learnerReadOn: 2026-11-24
+    learnerReadOn: 2026-12-05
     download:
-      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v1/jncia-practice-5-policy-on-ospf.labpack
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v2/jncia-practice-5-policy-on-ospf.labpack
       fileName: jncia-practice-5-policy-on-ospf.labpack
-      bytes: 16607
-      sha256: 3e12a551e3a8fad8ccfcb465dfe033ed7678fc4546b64622683cc5032c8cb7ff
+      bytes: 17136
+      sha256: a7e15263e212015fc45ed8408dc58be27312b357d2c47d18c75c40d0a256b7f9
   - id: jncia-practice-6-filter-and-protect
     collection: jncia-course
     status: released
-    learnerReadOn: 2026-11-24
+    learnerReadOn: 2026-12-05
     download:
-      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v1/jncia-practice-6-filter-and-protect.labpack
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v2/jncia-practice-6-filter-and-protect.labpack
       fileName: jncia-practice-6-filter-and-protect.labpack
-      bytes: 13711
-      sha256: f240d87a2c5f1927803453273639f4bb7e80145a930ff3a040f200244b9bb697
+      bytes: 15067
+      sha256: 0f60a75191b5482a5b69d2f72aa842d2a9744d1eecf38380b1f5d53f510504ac
   - id: practice-library-05-groups-that-configure-many-interfaces
     collection: practice-library-v1
     status: released
