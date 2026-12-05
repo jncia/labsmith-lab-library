@@ -188,28 +188,28 @@ labs:
     # It begins with a port switched off, which a start in 0.1.0b2 waited for.
     needsApp: 0.1.0b3
     download:
-      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v2/jncia-practice-3-find-and-fix-the-fault.labpack
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v3/jncia-practice-3-find-and-fix-the-fault.labpack
       fileName: jncia-practice-3-find-and-fix-the-fault.labpack
-      bytes: 14052
-      sha256: c62534c3bfb519e0b12c8a0133e61ec6318a1fc5db1b9e3ea2f4912d25e43eff
+      bytes: 14045
+      sha256: 7530dab1108a4eba6b6e52673d6a4790bf68568eec22331f71a406dd9a28028c
   - id: jncia-practice-4-routes-by-hand
     collection: jncia-course
     status: released
     learnerReadOn: 2026-12-05
     download:
-      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v2/jncia-practice-4-routes-by-hand.labpack
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v3/jncia-practice-4-routes-by-hand.labpack
       fileName: jncia-practice-4-routes-by-hand.labpack
-      bytes: 19140
-      sha256: 022d2ded25d4d1abb7d7185acc4ccf1e8076c9a8d335c816e1a4ca498232cc4d
+      bytes: 19105
+      sha256: 1272658a4ff5c4d37d0bfe7278ced8370aaf999cdbd64743fcaafc2a48a0e512
   - id: jncia-practice-5-policy-on-ospf
     collection: jncia-course
     status: released
     learnerReadOn: 2026-12-05
     download:
-      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v2/jncia-practice-5-policy-on-ospf.labpack
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v3/jncia-practice-5-policy-on-ospf.labpack
       fileName: jncia-practice-5-policy-on-ospf.labpack
-      bytes: 17136
-      sha256: a7e15263e212015fc45ed8408dc58be27312b357d2c47d18c75c40d0a256b7f9
+      bytes: 17119
+      sha256: cb1ca0df9034ef02ab3c8c8824248c0f4f7d164063e2c1fd03286fc9e8fa7d65
   - id: jncia-practice-6-filter-and-protect
     collection: jncia-course
     status: released
@@ -219,6 +219,56 @@ labs:
       fileName: jncia-practice-6-filter-and-protect.labpack
       bytes: 15067
       sha256: 0f60a75191b5482a5b69d2f72aa842d2a9744d1eecf38380b1f5d53f510504ac
+  - id: jncia-practice-groups-that-configure-many-interfaces
+    collection: jncia-course
+    status: released
+    learnerReadOn: 2026-12-05
+    # Course copy of practice-library-05 (owner, 2026-12-05: "yes adopt library copies"); text changed, lab as qualified.
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v3/jncia-practice-groups-that-configure-many-interfaces.labpack
+      fileName: jncia-practice-groups-that-configure-many-interfaces.labpack
+      bytes: 17046
+      sha256: d11107182413dde469d8b9de23b2b594a26608e7186fc9904581a6941c8090c8
+  - id: jncia-practice-build-a-network-from-bare-cables
+    collection: jncia-course
+    status: released
+    learnerReadOn: 2026-12-05
+    # Course copy of practice-library-07 (owner, 2026-12-05: "yes adopt library copies"); text changed, lab as qualified.
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v3/jncia-practice-build-a-network-from-bare-cables.labpack
+      fileName: jncia-practice-build-a-network-from-bare-cables.labpack
+      bytes: 15128
+      sha256: ca0e71d3476ffb1d16d697ca50a924435e43522cf644b02e79211b6c16a14cc5
+  - id: jncia-practice-the-longest-match-puzzle
+    collection: jncia-course
+    status: released
+    learnerReadOn: 2026-12-05
+    # Course copy of practice-library-09 (owner, 2026-12-05: "yes adopt library copies"); text changed, lab as qualified.
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v3/jncia-practice-the-longest-match-puzzle.labpack
+      fileName: jncia-practice-the-longest-match-puzzle.labpack
+      bytes: 16650
+      sha256: 79c9660ac264da7b3849019a6d4239e3ee9e8a6e4cd107250f96192ae7fc11f6
+  - id: jncia-practice-static-routes-across-three-hops
+    collection: jncia-course
+    status: released
+    learnerReadOn: 2026-12-05
+    # Course copy of practice-library-10 (owner, 2026-12-05: "yes adopt library copies"); text changed, lab as qualified.
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v3/jncia-practice-static-routes-across-three-hops.labpack
+      fileName: jncia-practice-static-routes-across-three-hops.labpack
+      bytes: 16992
+      sha256: 524bc4c896c28e48d032b6b4e8c9c65daf2296881f962984bdc106596d0e6cfc
+  - id: jncia-practice-hand-out-a-default-route-by-policy
+    collection: jncia-course
+    status: released
+    learnerReadOn: 2026-12-05
+    # Course copy of practice-library-17 (owner, 2026-12-05: "yes adopt library copies"); text changed, lab as qualified.
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v3/jncia-practice-hand-out-a-default-route-by-policy.labpack
+      fileName: jncia-practice-hand-out-a-default-route-by-policy.labpack
+      bytes: 13794
+      sha256: 257db6c96f8acb7f48b8fa9d08c5a49690441e3157ea45094c569cf8c5910f1a
   - id: practice-library-05-groups-that-configure-many-interfaces
     collection: practice-library-v1
     status: released
