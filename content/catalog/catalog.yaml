@@ -345,3 +345,33 @@ labs:
       fileName: troubleshooting-11-bringing-site-1-home-after-the-repair.labpack
       bytes: 22948
       sha256: 7247f4c73c2e1a38b74b8b677825d9c5498cc4e3d674eb7c46f80e1ca4ba1340
+  - id: jncia-practice-n2-find-and-fix-three-routes
+    collection: jncia-course
+    status: released
+    learnerReadOn: 2026-12-05
+    # New course lab (owner, 2026-12-05: "yes approve the 10 labs"); learner-read, display text patched, lab as qualified.
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v4/jncia-practice-n2-find-and-fix-three-routes.labpack
+      fileName: jncia-practice-n2-find-and-fix-three-routes.labpack
+      bytes: 16882
+      sha256: 67a702557174f8a677c31fadf4b7af3460fb073f836e4c7515138ebda1c49c36
+  - id: jncia-practice-n3-choose-what-ospf-hears
+    collection: jncia-course
+    status: released
+    learnerReadOn: 2026-12-05
+    # New course lab (owner, 2026-12-05: "yes approve the 10 labs"); learner-read, display text patched, lab as qualified.
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v4/jncia-practice-n3-choose-what-ospf-hears.labpack
+      fileName: jncia-practice-n3-choose-what-ospf-hears.labpack
+      bytes: 18304
+      sha256: 3481dedb6c6038912335b117334e90aab65196729d7ee128deeddccc28db2955
+  - id: jncia-practice-n9-second-provider-link
+    collection: jncia-course
+    status: released
+    learnerReadOn: 2026-12-05
+    # New course lab (owner, 2026-12-05: "yes approve the 10 labs"); learner-read, display text patched, lab as qualified.
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncia-course-v4/jncia-practice-n9-second-provider-link.labpack
+      fileName: jncia-practice-n9-second-provider-link.labpack
+      bytes: 15864
+      sha256: 6479cd028fa7820c772566c7b1676aa5ddb893717efcbde4852529cd250412ce
