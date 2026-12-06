@@ -1,0 +1,144 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncia-practice-n2-find-and-fix-three-routes",
+  "title": "Find and fix: three routes that mislead",
+  "summary": "Three tickets arrive from the LAN. For each one, read the Lab router's route lookups, preferences and next hops, find the route that misleads, repair it with the smallest change, and prove the repair with a ping from the LAN host.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Longest-prefix match",
+    "Route preference",
+    "Static route next hop",
+    "Routing and forwarding tables",
+    "Troubleshooting routes",
+    "Ping"
+  ],
+  "topicGroups": [
+    "static",
+    "troubleshooting"
+  ],
+  "estimatedMinutes": 35,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "The LAN host can't reach 198.51.100.66",
+      "goal": "Ticket: the Remote network answers at 198.51.100.1, but 198.51.100.66 does not answer from the LAN. Find out why the Lab router does not forward that address along the Provider's route, and repair it with the smallest change. Lessons 4.4, 4.5, 18.1, 18.5."
+    },
+    {
+      "id": "stage-2",
+      "title": "10.200.0.1 is unreachable",
+      "goal": "Ticket: 10.200.0.1, an address the Provider holds, does not answer from the LAN. Find out why, and repair it with the smallest change. Lessons 18.5, 19.1."
+    },
+    {
+      "id": "stage-3",
+      "title": "Traffic for 198.18.1.0/24 goes the wrong way",
+      "goal": "Ticket: traffic for the partner network 198.18.1.0/24 does not reach the Provider, and the partner address does not answer from the LAN. Find out which route the Lab router prefers, and repair it so that the Provider's route is used. Lessons 18.1, 18.3, 18.4."
+    }
+  ],
+  "devices": [
+    {
+      "id": "router-main",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host-term",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider-term",
+      "label": "Provider neighbor",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host-term",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "ge-0/0/2",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "router-main",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider-term",
+        "label": "Provider neighbor",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host-term",
+          "interface": "ge-0/0/2",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "router-main",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "router-main",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider-term",
+          "interface": "ge-0/0/3",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-05"
+  }
+}
