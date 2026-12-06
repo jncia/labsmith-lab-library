@@ -1,0 +1,151 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncia-practice-n9-second-provider-link",
+  "title": "A second link to the Provider",
+  "summary": "Address both ends of a second point-to-point link for IPv4 and IPv6, then match the media MTU and the protocol MTU on both ends.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Interface names",
+    "IPv4 /30 addressing",
+    "IPv6 beside IPv4",
+    "Media MTU",
+    "Protocol MTU",
+    "Ping"
+  ],
+  "topicGroups": [
+    "addressing"
+  ],
+  "estimatedMinutes": 30,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Address the second link",
+      "goal": "Give both ends of the second link their IPv4 and IPv6 addresses from the address table, so that each end answers on both families. Configure the Lab router from its terminal and the Provider from its own."
+    },
+    {
+      "id": "stage-2",
+      "title": "Match the MTU on both ends",
+      "goal": "Make the Lab router's port on the second link run the same media MTU as the Provider's port, and set the same protocol MTU for IPv4 on both ends' unit 0, so both ends agree and the pings still answer."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab-router-terminal",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "ge-0/0/2",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "lab-router-terminal",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0 (Remote network)",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host",
+          "interface": "ge-0/0/2",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab-router-terminal",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab-router-terminal",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/3",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      },
+      {
+        "a": {
+          "node": "lab-router-terminal",
+          "interface": "ge-0/0/4",
+          "address": "192.0.2.249/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/5",
+          "address": "192.0.2.250/30"
+        },
+        "subnet": "192.0.2.248/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-06"
+  }
+}

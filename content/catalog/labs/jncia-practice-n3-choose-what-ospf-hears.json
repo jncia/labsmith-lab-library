@@ -1,0 +1,144 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncia-practice-n3-choose-what-ospf-hears",
+  "title": "Choose what OSPF hears, and how",
+  "summary": "Decide which of the Lab router's static routes the Provider learns through OSPF, and how those routes look when they arrive.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Prefix lists",
+    "OSPF export policy",
+    "Actions that don't end evaluation",
+    "Term order",
+    "Route-filter match types",
+    "Longest route-filter entry"
+  ],
+  "topicGroups": [
+    "static",
+    "ospf",
+    "policy"
+  ],
+  "estimatedMinutes": 45,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Name the networks to advertise",
+      "goal": "The Provider should learn 10.10.1.0/24 and 10.10.3.0/24 from the Lab router and no other of its statics. Name the two networks once in the prefix list LAB-NETS so they can be reused, and make the OSPF export policy export-lab choose them. (Lessons 20.1, 20.2, 20.5, 21.3.)"
+    },
+    {
+      "id": "stage-2",
+      "title": "Change a route without deciding it",
+      "goal": "The Provider should see 10.10.3.0/24 with metric 50 while 10.10.1.0/24 keeps its default metric, and the set of advertised routes must not change. Add a term to export-lab, evaluated first, that sets the metric on 10.10.3.0/24 but neither accepts nor rejects it. (Lessons 20.3, 20.4.)"
+    },
+    {
+      "id": "stage-3",
+      "title": "Only the longer routes",
+      "goal": "The Provider should also learn the routes inside 10.10.4.0/24 that are longer than /24 (10.10.4.0/25 and 10.10.4.128/26), but never 10.10.4.0/24 itself, and stage 1's result must still hold. Before you configure, predict with the prediction table which statics a draft term holding 10.10.0.0/16 upto /24 beside 10.10.4.0/24 longer would advertise. This prediction is practice and no check reads it; committed, that draft would also send 10.10.2.0/24 and stage 1's check would fail. (Lessons 20.6, 20.7.)"
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab-router-term",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host-term",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider-term",
+      "label": "Provider",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host-term",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 0,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "lab-router-term",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "203.0.113.1/32"
+          },
+          {
+            "interface": "lo0",
+            "address": "10.255.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider-term",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "Remote network",
+            "address": "198.51.100.0/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host-term",
+          "interface": "ge-0/0/2",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider-term",
+          "interface": "ge-0/0/3",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-05"
+  }
+}
