@@ -122,6 +122,10 @@
       }
     ]
   },
+  "size": {
+    "devices": 2,
+    "band": "S"
+  },
   "requirements": {
     "routers": 1,
     "image": {

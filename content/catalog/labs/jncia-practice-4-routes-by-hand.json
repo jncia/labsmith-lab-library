@@ -18,7 +18,8 @@
     "Routing instances"
   ],
   "topicGroups": [
-    "static"
+    "static",
+    "instances"
   ],
   "estimatedMinutes": 45,
   "stages": [
@@ -130,6 +131,10 @@
         "subnet": "192.0.2.252/30"
       }
     ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
   },
   "requirements": {
     "routers": 1,

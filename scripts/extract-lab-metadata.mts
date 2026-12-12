@@ -6,7 +6,8 @@
  * Reads only <packet dir>/lab.yaml and copies an ALLOW-LIST of fields into
  * <catalog dir>/labs/<id>.json: titles, summary, topics, stage titles and
  * goals, the drawing's nodes and links, terminal labels, image version,
- * memory and core figures, and the qualification status and date. Nothing
+ * memory and core figures, and the qualification status and date, with the
+ * protocol groups and size worked out from them (src/lib/tags.ts). Nothing
  * else crosses: no configs, solutions, checks, workbook, authoring records,
  * digests, run names or device output.
  *
@@ -25,6 +26,7 @@ import path from "node:path";
 import YAML from "yaml";
 import { LAB_SCHEMA, type LabMeta, type TopologyNode } from "../src/lib/catalog.ts";
 import { scanText } from "../src/lib/leak-markers.ts";
+import { sizeFor, topicGroupsFor } from "../src/lib/tags.ts";
 
 // The packet contracts this extractor understands. Anything else is refused,
 // never guessed at: a new contract version needs a reviewed change here.
@@ -35,21 +37,6 @@ const QUALIFICATION = "labsmith.learner-labpack-qualification.v0";
 const IMAGE_KINDS: Record<string, { vendor: string; product: string }> = {
   juniper_vjunosrouter: { vendor: "Juniper", product: "vJunos-router" },
 };
-
-// Broad groups for the catalog's topic filter, matched on the packet's own topics and title.
-// There is no group for configuration in general: every lab configures something,
-// so it would filter nothing (owner, 2026-12-02); configuration groups have their
-// own. A lab may match no group; the search still finds it. Troubleshooting is the
-// find-the-fault labs.
-const TOPIC_RULES: [string, RegExp][] = [
-  ["groups", /configuration groups?|apply-groups/i],
-  ["addressing", /\bip(?:v4|v6)? address|ipv4 addressing|interface addresses|subnet|ipv6|dual-stack|\barp\b|interface configuration|prefix lengths/i],
-  ["static", /static|default route|longest|route preference|qualified-next-hop|discard|forwarding table|return (?:route|path)|route lookup|backup path|multi-hop/i],
-  ["ospf", /ospf/i],
-  ["policy", /routing policy|route filter|policy terms|export policy|import policy|default route by policy/i],
-  ["filters", /firewall|filter terms|transit filter|loopback filter|routing engine|unicast rpf|input filters|source address match/i],
-  ["troubleshooting", /troubleshoot|find and fix|\bfaults?\b|diagnos|one-way/i],
-];
 
 type Obj = Record<string, unknown>;
 
@@ -165,8 +152,8 @@ export function extract(packet: string, copyOf = ""): LabMeta {
 
   const topics = asList(lab.topics, packet, "topics").map((t) => text(t, packet, "topic"));
   const title = text(lab.title, packet, "title");
-  const haystack = [title, ...topics].join(" ; ");
-  const topicGroups = TOPIC_RULES.filter(([, re]) => re.test(haystack)).map(([id]) => id);
+  // Protocol groups and size come from the lab itself (src/lib/tags.ts), never by hand.
+  const topicGroups = topicGroupsFor(title, topics);
 
   const qualDate = text(qual.date, packet, "qualification date");
   const meta: LabMeta = {
@@ -194,6 +181,7 @@ export function extract(packet: string, copyOf = ""): LabMeta {
     }),
     devices: devices as LabMeta["devices"],
     topology: { nodes, links },
+    size: sizeFor(nodes),
     requirements: {
       routers: labNodes.length,
       image: { ...image, version },

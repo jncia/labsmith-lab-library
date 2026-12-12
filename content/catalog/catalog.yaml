@@ -147,6 +147,9 @@ collections:
     # Puzzles 2 to 10, qualified or being rebuilt, not listed yet.
     unlistedInReview: 9
 
+# Protocol groups for the Topic filter, in chip order. Which labs fall in each is worked out from a lab's
+# title and topics by the rules in src/lib/tags.ts, never set by hand; every rule has an entry here and
+# every entry a rule (the validator checks both). Only groups with a listed lab show as chips.
 topicGroups:
   - id: troubleshooting
     name: Troubleshooting
@@ -155,13 +158,45 @@ topicGroups:
   - id: addressing
     name: Interfaces and addressing
   - id: static
-    name: Static routing
+    name: Static and aggregate routes
+  - id: instances
+    name: Routing instances
+  - id: tunnels
+    name: GRE tunnels
   - id: ospf
     name: OSPF
+  - id: isis
+    name: IS-IS
+  - id: bgp
+    name: BGP
   - id: policy
     name: Routing policy
+  - id: mpls
+    name: MPLS, RSVP and LDP
+  - id: sr
+    name: Segment routing
+  - id: l3vpn
+    name: Layer 3 VPNs
+  - id: l2vpn
+    name: Layer 2 VPNs, VPLS and EVPN
+  - id: fabric
+    name: EVPN-VXLAN and IP fabrics
+  - id: multicast
+    name: Multicast
+  - id: cos
+    name: Class of service
+  - id: switching
+    name: Switching and spanning tree
+  - id: ipv6
+    name: IPv6
   - id: filters
     name: Firewall filters
+  - id: security
+    name: Security and protection
+  - id: ha
+    name: High availability
+  - id: automation
+    name: Automation
 
 labs:
   - id: jncia-practice-1-change-the-router-safely

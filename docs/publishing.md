@@ -27,7 +27,7 @@ content/catalog/
 | `access[]` | access tiers (`open`, `free-account`, `course`, `subscription`) with `delivered`: whether the site can hand out a download in that tier today |
 | `accessRule` | which tier each collection `kind` (`course`, `library`) gets at each level `stage` (`associate`, `specialist`, `professional`, `expert`) |
 | `collections[]` | sets of labs with `kind`, `level` and `unlistedInReview`, a count shown while none of a set is listed; access follows from the rule and is never set by hand. Optional `beta: true`: the set is in beta, and its labs need no account while it lasts (see Access) |
-| `topicGroups[]` | the catalog's topic filter |
+| `topicGroups[]` | names and chip order of the protocol groups in the Topic filter. Which labs fall in each is computed by the rules in `src/lib/tags.ts`; every rule has an entry here and every entry a rule |
 | `labs[]` | `id`, `collection`, `status` (`in-review` or `released`), and for a released lab `learnerReadOn` and `download`. Optional `needsApp`: the earliest version of the app that can start the lab, shown on its page; a released lab cannot need a newer app than `client.version` |
 
 `labs/<id>.json` is written by the extractor, never by hand. It holds only an
@@ -36,6 +36,17 @@ prerequisites, topics, stage titles and goals, the drawing's nodes and links,
 terminal labels, image version, memory and cores, and the qualification status
 and date. Configs, solutions, checks, the workbook, authoring records, digests
 and run names never cross.
+
+Two tags are worked out from those fields, by `src/lib/tags.ts`, and written
+beside them: `topicGroups`, the protocol groups whose rules match the title or
+topics, and `size`, the routers in the drawing (hosts are not counted; stand-ins
+such as the Provider are) with its band, S for up to 3, M for 4–5, L for 6 or
+more. The validator works both out again and refuses a file that disagrees. After
+a rule change, `node scripts/retag-catalog.mts content/catalog` refreshes the
+files without their packets. Length (up to 45 min, 46–90, over 90) comes from
+`estimatedMinutes` wherever it is shown. The catalog's filters take these from
+the address too: `?topic=bgp`, `?size=L`, `?length=long`, `?level=jncis-sp`,
+`?account=none`.
 
 ## Access
 

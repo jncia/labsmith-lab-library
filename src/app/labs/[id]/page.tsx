@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
-import { StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
+import { FactTag, StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
 import { TopologyDrawing } from "@/components/topology-drawing";
 import { formatBytes } from "@/lib/catalog";
 import { NO_LABS_PLACEHOLDER } from "@/lib/hosting";
 import { downloadPath, getCatalog } from "@/lib/site";
+import { lengthBand, lengthName, sizeLabel } from "@/lib/tags";
 
 export const dynamicParams = false;
 
@@ -45,6 +46,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const others = lab.devices.filter((d) => d.context === "logical-system").map((d) => d.label);
   const released = lab.release.status === "released" && lab.release.download;
   const needsAccount = lab.collection.access.id === "free-account";
+  const hosts = lab.topology.nodes.filter((n) => n.shape === "host").length;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -72,6 +74,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={lab.release.status} />
           {lab.topicGroups.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
+          <FactTag>{sizeLabel(lab.size)}</FactTag>
+          <FactTag>{lengthName(lengthBand(lab.estimatedMinutes))}</FactTag>
           <span className="text-sm text-quiet">
             {level?.name} · {lab.collection.title}
           </span>
@@ -80,7 +84,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         <p className="m-0 max-w-3xl text-lg text-quiet">{lab.summary}</p>
         <p className="m-0 text-sm text-quiet">
           {lab.stages.length} {lab.stages.length === 1 ? "stage" : "stages"} · about {lab.estimatedMinutes} minutes of
-          work · {lab.devices.length} {lab.devices.length === 1 ? "router" : "routers"}
+          work · {lab.size.devices} {lab.size.devices === 1 ? "router" : "routers"}
+          {hosts ? ` and ${hosts === 1 ? "a host" : `${hosts} hosts`}` : ""}
         </p>
       </header>
 
@@ -91,7 +96,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         <TopologyDrawing lab={lab} />
         {others.length ? (
           <p className="m-0 max-w-3xl text-sm text-quiet">
-            All {lab.devices.length} routers run inside one vJunos-router virtual machine, so this lab needs about{" "}
+            {lab.size.devices === 2 ? "Both routers" : `All ${lab.size.devices} routers`}{hosts ? ` and ${hosts === 1 ? "the host" : `the ${hosts} hosts`}` : ""} run inside one
+            vJunos-router virtual machine, so this lab needs about{" "}
             {lab.requirements.minimumFreeMemoryGb} GB of free memory. The app opens a terminal on each of them: the{" "}
             {listNames([...(main ? [main.label] : []), ...others])}.
           </p>
