@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LabCatalog, type CatalogCard } from "@/components/lab-catalog";
 import { Faq } from "@/components/faq";
 import { Screenshot, type ShotName } from "@/components/screenshot";
+import { Video } from "@/components/video";
 import { formatBytes } from "@/lib/catalog";
 import { downloadPath, getCatalog } from "@/lib/site";
 
@@ -129,7 +130,7 @@ export default function Home() {
               </Link>
             </p>
           </div>
-          <Screenshot name="check-all-met" sizes="(min-width: 1152px) 1104px, calc(100vw - 32px)" priority />
+          <Video name="teaser" />
         </div>
       </section>
 
