@@ -38,7 +38,7 @@ levels:
     track: Service provider
     stage: specialist
     status: available
-    note: Troubleshooting labs now; course labs coming soon.
+    note: Course labs and troubleshooting labs.
   - id: jncis-ent
     name: JNCIS-ENT
     track: Enterprise
@@ -146,6 +146,14 @@ collections:
     beta: true
     # Puzzles 2 to 10, qualified or being rebuilt, not listed yet.
     unlistedInReview: 9
+  - id: jncis-sp-course
+    title: JNCIS-SP course labs
+    short: Course labs
+    summary: Labs that go with a video course, each practising one part of it.
+    level: jncis-sp
+    kind: course
+    # Labs in review that are not listed below yet. Kept for the publishing record; the site does not show it.
+    unlistedInReview: 0
 
 topicGroups:
   - id: troubleshooting
@@ -376,3 +384,39 @@ labs:
       fileName: jncia-practice-n9-second-provider-link.labpack
       bytes: 15864
       sha256: 6479cd028fa7820c772566c7b1676aa5ddb893717efcbde4852529cd250412ce
+  - id: jncis-sp-practice-01-bridge-the-customers-vlans
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-13
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v1/jncis-sp-practice-01-bridge-the-customers-vlans.labpack
+      fileName: jncis-sp-practice-01-bridge-the-customers-vlans.labpack
+      bytes: 17527
+      sha256: 904f28b602ffd7e74f60cdf322d12fd17d6a7109569de3c5d669268396f19102
+  - id: jncis-sp-practice-03-routes-before-any-protocol
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-13
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v1/jncis-sp-practice-03-routes-before-any-protocol.labpack
+      fileName: jncis-sp-practice-03-routes-before-any-protocol.labpack
+      bytes: 22232
+      sha256: f0f588916c38e720ea09c667b7004fd86f7acc3efa6d038bc34145e5f91aaa6c
+  - id: jncis-sp-practice-04-multiarea-ospf-on-four-routers
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-13
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v1/jncis-sp-practice-04-multiarea-ospf-on-four-routers.labpack
+      fileName: jncis-sp-practice-04-multiarea-ospf-on-four-routers.labpack
+      bytes: 22514
+      sha256: 0db8398dc711950d04950448f756b4039c6b5acbecb7a0050b88677a99d907f5
+  - id: jncis-sp-practice-05-is-is-in-two-areas
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-13
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v1/jncis-sp-practice-05-is-is-in-two-areas.labpack
+      fileName: jncis-sp-practice-05-is-is-in-two-areas.labpack
+      bytes: 19678
+      sha256: f45ec14007a3b9a8765395d2800adade9a9afda3ad1301b5bbd2310ef71572a1
