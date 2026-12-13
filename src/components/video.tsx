@@ -4,7 +4,6 @@
 // other browsers skip the HLS source they cannot play and take the MP4.
 
 const VIDEOS = {
-  teaser: { label: "Full Mesh Labs in 18 seconds" },
   intro: { label: "A practice lab from start to finish, in 3 minutes" },
 } as const;
 

@@ -3,16 +3,16 @@
  *
  *   node scripts/make-videos.mts <name> <Camtasia project folder>
  *
- * <name> is one of VIDEOS below. The script reads the project's export, its
- * narration timing (Build/segments.json and Assets/audio/narration/manifest.json)
- * and writes into public/video/:
+ * <name> is one of VIDEOS below. The script reads the project's export and, for a
+ * narrated video, its narration timing (Build/segments.json and
+ * Assets/audio/narration/manifest.json), and writes into public/video/:
  *
  *   <name>.mp4            H.264/AAC for most browsers, metadata first so it starts at once
  *   <name>/index.m3u8     the same video as HLS. Safari plays MP4 only from a server that
  *                         answers byte ranges, and the site's static hosting answers every
  *                         request with the whole file, so Safari gets HLS instead
  *   <name>-poster.webp    the frame shown before playing
- *   <name>.en.vtt         captions, from the narration's word timings
+ *   <name>.en.vtt         captions, from the narration's word timings (not for a silent loop)
  *
  * Needs ffmpeg. The project folder is read, never written, and no path from it
  * is written into the outputs. Before adding a video, watch it through: no
@@ -25,13 +25,29 @@ import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 
-type VideoSpec = { export: string; poster: number };
+type VideoSpec = {
+  export: string;
+  /** Seconds into the output. */
+  poster: number;
+  /**
+   * A silent loop cut from the export instead of the whole video: seconds `from` to `to`, cropped to `crop`
+   * (ffmpeg w:h:x:y), its last frame held `hold` seconds, then faded over `blend` seconds into its first
+   * frame so the loop has no seam.
+   */
+  loop?: { from: number; to: number; crop: string; hold: number; blend: number };
+};
 
 export const VIDEOS: Record<string, VideoSpec> = {
-  // 18 s teaser for the home page. Poster: "CHECKED." over all three checks met.
-  teaser: { export: "Export/Full Mesh Labs Teaser.mp4", poster: 9.6 },
   // 2:56 practice-lab walkthrough for the app page. Poster: the whole app window, a lab running and stage 1 complete.
   intro: { export: "Export/Practice Lab Intro.mp4", poster: 128 },
+  // 14 s silent loop for the home page, from the trailer's "Work it in Junos" and "Press Check" shots with
+  // their titles cropped off: the app window, show route, Check, the goals marked, held on the result. It
+  // ends before the trailer opens a What was seen. Poster: the MET goal picked out.
+  "home-loop": {
+    export: "Export/Full Mesh Labs Trailer.mp4",
+    poster: 11,
+    loop: { from: 35.3, to: 48.45, crop: "1600:678:160:302", hold: 1.6, blend: 0.6 },
+  },
 };
 
 export const VIDEO_DIR = "public/video";
@@ -132,10 +148,22 @@ async function main(name: string, project: string) {
   fs.mkdirSync(hls);
 
   // CRF 26 is indistinguishable from the 2.5 Mbit/s export on terminal text, at a fifth of the size.
-  // A keyframe every 4 s gives the HLS copy 4-second segments.
-  ffmpeg(["-i", source, "-map_metadata", "-1", "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p",
-    "-profile:v", "high", "-level", "4.1", "-g", "120", "-keyint_min", "120", "-sc_threshold", "0",
-    "-c:a", "aac", "-b:a", "96k", "-ac", "2", "-movflags", "+faststart", mp4]);
+  // A keyframe every 4 s (the exports are 30 frames a second) gives the HLS copy 4-second segments.
+  const video = ["-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-profile:v", "high",
+    "-level", "4.1", "-g", "120", "-keyint_min", "120", "-sc_threshold", "0"];
+  if (spec.loop) {
+    const { from, to, crop, hold, blend } = spec.loop;
+    const length = to - from + hold;
+    // The output starts `blend` seconds in and ends on the frame it started with: the cut's tail fades into its head.
+    const graph = `[0:v]crop=${crop},tpad=stop_mode=clone:stop_duration=${hold},split[a][b];[a]trim=start=${blend},setpts=PTS-STARTPTS[body];` +
+      `[b]trim=end=${blend},setpts=PTS-STARTPTS[head];` +
+      `[body][head]xfade=transition=fade:duration=${blend}:offset=${(length - 2 * blend).toFixed(3)}[v]`;
+    ffmpeg(["-ss", String(from), "-to", String(to), "-i", source, "-filter_complex", graph, "-map", "[v]", "-an",
+      "-map_metadata", "-1", ...video, "-movflags", "+faststart", mp4]);
+  } else {
+    ffmpeg(["-i", source, "-map_metadata", "-1", ...video, "-c:a", "aac", "-b:a", "96k", "-ac", "2",
+      "-movflags", "+faststart", mp4]);
+  }
   ffmpeg(["-i", mp4, "-c", "copy", "-f", "hls", "-hls_time", "4", "-hls_playlist_type", "vod", "-hls_segment_type", "fmp4",
     "-hls_fmp4_init_filename", "init.mp4", "-hls_segment_filename", path.join(hls, "seg-%03d.m4s"), path.join(hls, "index.m3u8")]);
 
@@ -143,8 +171,13 @@ async function main(name: string, project: string) {
   ffmpeg(["-ss", String(spec.poster), "-i", mp4, "-frames:v", "1", frame]);
   await sharp(frame).resize({ width: 1280 }).webp({ quality: 82, effort: 6 }).toFile(path.join(VIDEO_DIR, `${name}-poster.webp`));
 
-  fs.writeFileSync(path.join(VIDEO_DIR, `${name}.en.vtt`), vtt(captionCues(narration(project))));
-  for (const f of [mp4, path.join(VIDEO_DIR, `${name}-poster.webp`), path.join(VIDEO_DIR, `${name}.en.vtt`)]) {
+  // A loop is silent, so it has no captions.
+  const written = [mp4, path.join(VIDEO_DIR, `${name}-poster.webp`)];
+  if (!spec.loop) {
+    written.push(path.join(VIDEO_DIR, `${name}.en.vtt`));
+    fs.writeFileSync(written[2], vtt(captionCues(narration(project))));
+  }
+  for (const f of written) {
     console.log(`${f}  ${Math.round(fs.statSync(f).size / 1024)} KB`);
   }
   console.log(`${hls}/  ${fs.readdirSync(hls).length} files`);

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LabCatalog, type CatalogCard } from "@/components/lab-catalog";
 import { Faq } from "@/components/faq";
 import { Screenshot, type ShotName } from "@/components/screenshot";
-import { Video } from "@/components/video";
+import { LoopVideo } from "@/components/loop-video";
 import { formatBytes } from "@/lib/catalog";
 import { downloadPath, getCatalog } from "@/lib/site";
 
@@ -121,6 +121,15 @@ export default function Home() {
               >
                 Browse the labs
               </Link>
+              <Link
+                href="/client#watch"
+                className="inline-flex min-h-12 items-center gap-2 px-1 font-semibold text-ink underline underline-offset-2"
+              >
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden fill="currentColor">
+                  <path d="M4 2l10 6-10 6z" />
+                </svg>
+                Watch the 3-minute tour
+              </Link>
             </div>
             <p className="m-0 text-sm text-quiet">
               For Windows 11 with 12 GB of memory or more.{" "}
@@ -130,7 +139,7 @@ export default function Home() {
               </Link>
             </p>
           </div>
-          <Video name="teaser" />
+          <LoopVideo name="home-loop" />
         </div>
       </section>
 
