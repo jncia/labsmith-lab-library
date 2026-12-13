@@ -1,0 +1,198 @@
+WEBVTT
+
+00:00:01.160 --> 00:00:05.421
+Full Mesh Labs gives you real Junos
+routers on your own Windows PC,
+
+00:00:05.471 --> 00:00:08.996
+with a workbook beside them,
+and a Check that tells you what you got right.
+
+00:00:09.046 --> 00:00:12.707
+Here's how a practice lab works,
+start to finish.
+
+00:00:12.840 --> 00:00:15.149
+Start at fullmeshlabs.com.
+
+00:00:15.199 --> 00:00:18.937
+Open Labs, and filter by topic
+to find what you're studying.
+
+00:00:18.987 --> 00:00:22.006
+Each lab page tells you
+how many stages it has,
+
+00:00:22.056 --> 00:00:25.285
+about how long it takes,
+and draws the network you'll work on.
+
+00:00:25.335 --> 00:00:27.845
+Found one? Press Download the lab.
+
+00:00:27.895 --> 00:00:30.511
+It saves one small file.
+
+00:00:30.580 --> 00:00:33.307
+Next, get the free app for Windows 11.
+
+00:00:33.357 --> 00:00:38.298
+The installer takes about a minute,
+and it doesn't need an administrator password.
+
+00:00:38.426 --> 00:00:41.672
+When the app opens,
+a short guide walks you through setup.
+
+00:00:41.722 --> 00:00:44.023
+First, where will the router run?
+
+00:00:44.073 --> 00:00:45.590
+Choose This computer.
+
+00:00:45.640 --> 00:00:49.615
+The routers run right here,
+in the same window you study in.
+
+00:00:49.780 --> 00:00:53.359
+Open the lab file you downloaded,
+and the guide shows your lesson.
+
+00:00:53.409 --> 00:00:55.867
+Press the Check this computer button.
+
+00:00:55.917 --> 00:00:58.720
+It looks at Windows,
+virtualization and memory,
+
+00:00:58.770 --> 00:01:01.824
+and tells you when this computer is ready.
+
+00:01:01.910 --> 00:01:04.774
+The routers need Juniper's
+free router image.
+
+00:01:04.824 --> 00:01:07.360
+You download it yourself, just once.
+
+00:01:07.410 --> 00:01:10.480
+Press Open Juniper's page,
+accept the licence,
+
+00:01:10.530 --> 00:01:14.071
+and download. Full Mesh Labs
+watches your Downloads folder,
+
+00:01:14.121 --> 00:01:17.027
+finds the file,
+and checks it's the right one.
+
+00:01:17.200 --> 00:01:19.029
+Now you're ready to start.
+
+00:01:19.079 --> 00:01:22.497
+Press Start lab.
+Junos takes a while to boot,
+
+00:01:22.547 --> 00:01:27.259
+usually 10 to 25 minutes,
+so read the workbook while you wait.
+
+00:01:27.330 --> 00:01:31.651
+The workbook gives you the scenario,
+and the Diagram tab draws the network.
+
+00:01:31.701 --> 00:01:36.147
+In this lab there are three devices:
+the Lab router you configure,
+
+00:01:36.197 --> 00:01:39.750
+and two neighbours,
+the LAN host and the Provider.
+
+00:01:39.870 --> 00:01:42.891
+Each device has its own
+terminal tab along the top.
+
+00:01:42.941 --> 00:01:45.242
+Open two side by side if you like.
+
+00:01:45.292 --> 00:01:48.776
+Then you just work in Junos:
+show commands,
+
+00:01:48.826 --> 00:01:50.468
+configuration, commit.
+
+00:01:50.563 --> 00:01:52.597
+The lab is split into stages.
+
+00:01:52.647 --> 00:01:55.445
+When you think a stage
+is done, press Check.
+
+00:01:55.495 --> 00:01:58.997
+Each goal comes back as met, or not yet.
+
+00:01:59.047 --> 00:02:01.113
+Not yet isn't a fail.
+
+00:02:01.163 --> 00:02:04.801
+The What was seen line shows what
+the check found on the router,
+
+00:02:04.851 --> 00:02:06.991
+and the stage's hint points the way.
+
+00:02:07.041 --> 00:02:10.857
+Make your fix in the terminal,
+and the Check notices it by itself.
+
+00:02:10.907 --> 00:02:13.993
+All met, and the stage is complete.
+
+00:02:14.180 --> 00:02:15.294
+In find-the-fault labs,
+
+00:02:15.344 --> 00:02:19.098
+the later stages stay locked until
+you finish the one in front of you.
+
+00:02:19.148 --> 00:02:23.265
+Stuck? The hints come in steps:
+first where to look,
+
+00:02:23.315 --> 00:02:26.675
+then which device,
+and only then the answer.
+
+00:02:26.830 --> 00:02:28.973
+Want to go back, or jump ahead?
+
+00:02:29.023 --> 00:02:32.217
+Exercise progress lets you
+restart from any stage,
+
+00:02:32.267 --> 00:02:36.602
+reset the whole exercise,
+or check every stage at once.
+
+00:02:36.696 --> 00:02:39.044
+When you're done, press Stop lab.
+
+00:02:39.094 --> 00:02:43.330
+The app asks first. And if you close
+the app while a lab is running,
+
+00:02:43.380 --> 00:02:45.367
+it stops the lab for you.
+
+00:02:45.520 --> 00:02:49.150
+That's the whole loop:
+find a lab, start it,
+
+00:02:49.200 --> 00:02:50.379
+work it, and check it.
+
+00:02:50.429 --> 00:02:54.247
+Download the free app at fullmeshlabs.com.

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CopyButton } from "@/components/copy-button";
 import { GUIDE_STEPS, GuideStrip } from "@/components/guide-steps";
 import { Screenshot } from "@/components/screenshot";
+import { Video } from "@/components/video";
 import { formatBytes } from "@/lib/catalog";
 import { downloadPath, getCatalog } from "@/lib/site";
 
@@ -42,6 +43,16 @@ export default function ClientPage() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid content-start gap-10">
+          <section aria-labelledby="watch" className="grid gap-3">
+            <h2 id="watch" className="m-0 text-xl font-bold">
+              A practice lab, start to finish
+            </h2>
+            <p className="m-0 text-quiet">
+              Three minutes: find a lab, install the app, set up once, then work the lab and check it.
+            </p>
+            <Video name="intro" />
+          </section>
+
           <section aria-labelledby="setup" className="grid gap-4">
             <h2 id="setup" className="m-0 text-xl font-bold">
               Set up, in about five minutes plus one download
