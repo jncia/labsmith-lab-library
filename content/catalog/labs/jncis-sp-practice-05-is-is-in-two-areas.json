@@ -1,0 +1,190 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-05-is-is-in-two-areas",
+  "title": "IS-IS in two areas",
+  "summary": "Bring up IS-IS on a four-router ring that spans areas 49.0001 and 49.0002. Make R3 and R4 Level 1 routers, choose the DIS on the R1-R2 link, and leak one Level 2 route into Level 1. You configure R1, R2, R3 and R4, each from its own terminal.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "NETs and family iso",
+    "IS-IS levels",
+    "Adjacencies",
+    "Attached bit",
+    "DIS election",
+    "Route leaking"
+  ],
+  "topicGroups": [],
+  "estimatedMinutes": 50,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Bring up IS-IS",
+      "goal": "Configure R1, R2, R3 and R4, each from its own terminal. Run IS-IS on all four ring links and on the loopbacks, using the course NETs from the design values. Run R2-R3, R1-R4 and R3-R4 as point-to-point circuits. R1-R2 stays a broadcast segment. This gives the ring one link-state view across both areas. Lessons 14.1, 14.2 and 16.1."
+    },
+    {
+      "id": "stage-2",
+      "title": "Level 1 routers",
+      "goal": "Configure R3 and R4, each from its own terminal. Make both of them Level 1 routers so they stay inside their own areas. R3 and R4 are in different areas, so they lose their adjacency with each other. They leave their areas by the default route that the attached bit of their Level 1/2 neighbour gives them. Lessons 15.1 and 16.2."
+    },
+    {
+      "id": "stage-3",
+      "title": "Choose the DIS",
+      "goal": "Configure R1, from its own terminal. On the R1-R2 broadcast segment, make R1 the Level 2 DIS by giving it Level 2 priority 100. R1 should then win whichever router would win a tie on the default priority, so the choice no longer depends on MAC addresses. Lesson 15.3."
+    },
+    {
+      "id": "stage-4",
+      "title": "Leak a route down",
+      "goal": "Configure R2, from its own terminal. Use a policy to leak R4's loopback 10.0.0.4/32 from Level 2 into Level 1, so that R3 holds a specific route to it next to its default route. Lesson 16.3."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 0,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/0",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/1",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/2",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/3",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/4",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/5",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/6",
+          "address": "10.0.34.3/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/7",
+          "address": "10.0.34.4/24"
+        },
+        "subnet": "10.0.34.0/24"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-13"
+  }
+}
