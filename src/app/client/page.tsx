@@ -106,8 +106,9 @@ export default function ClientPage() {
                 <div className="grid gap-1">
                   <h3 className="m-0 text-base font-bold">Let the router start</h3>
                   <p className="m-0 text-quiet">
-                    Junos takes 10 to 25 minutes to start, and the screen can stay the same for a long stretch. That is
-                    normal. The workbook is open while you wait. Then work through each stage and press Check.
+                    Junos usually takes 10 to 25 minutes to start. The screen can stay the same for a while.
+                    If the router is still loading files after 45 minutes, the app can wait up to 90 minutes
+                    in total for that attempt. Read the workbook while you wait, then press Check after each stage.
                   </p>
                 </div>
               </li>

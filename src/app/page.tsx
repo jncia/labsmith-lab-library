@@ -66,7 +66,7 @@ const STEPS: { title: string; body: string; shot: ShotName }[] = [
   },
   {
     title: "Work, then Check",
-    body: "The routers take 10 to 25 minutes to start; read the workbook meanwhile. Then work stage by stage and press Check.",
+    body: "The routers usually take 10 to 25 minutes to start. Read the workbook while you wait. Then work stage by stage and press Check.",
     shot: "lab-check",
   },
 ];
