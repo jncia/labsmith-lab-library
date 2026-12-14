@@ -10,15 +10,15 @@ kind: release
 client:
   name: Full Mesh Labs
   channel: beta
-  version: 0.1.0b8
+  version: 0.1.0b9
   # Quoted: without the quotes YAML reads these letters and digits as a number.
-  build: "7348080"
+  build: "ab514f8"
   # The installer. The zip of the same version stays in the release for copies that update themselves.
-  fileName: FullMeshLabs-Setup-0.1.0b8.exe
-  bytes: 37880064
-  sha256: 9ec6afe9db9ff8c5101d7f72b48ec41f1a9d7982de1831425858fdedf288bf2c
+  fileName: FullMeshLabs-Setup-0.1.0b9.exe
+  bytes: 37899360
+  sha256: 0882899a1539b5246afe951245aca1582349bdb8351f34437e61dedec4cde0d6
   # The release file the Download button sends a visitor on to (docs/publishing.md).
-  url: https://github.com/jncia/full-mesh-labs-releases/releases/download/v0.1.0b8/FullMeshLabs-Setup-0.1.0b8.exe
+  url: https://github.com/jncia/full-mesh-labs-releases/releases/download/v0.1.0b9/FullMeshLabs-Setup-0.1.0b9.exe
   publisher: Benjamin Jacobson
   platform: Windows 11
   requirements:
