@@ -240,8 +240,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
               <div>
                 <dt className="font-semibold">Time</dt>
                 <dd className="m-0 text-quiet">
-                  About {lab.estimatedMinutes} minutes of work, after a start of 10 to 25 minutes while the router
-                  boots.
+                  About {lab.estimatedMinutes} minutes of work. Allow extra time for the router to start,
+                  usually 10 to 25 minutes.
                 </dd>
               </div>
             </dl>

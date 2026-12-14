@@ -49,8 +49,8 @@ export function Faq() {
       q: "How long does a lab take to start?",
       a: (
         <p className="m-0">
-          Junos takes 10 to 25 minutes to start, and the workbook is open while you wait. When you stop a lab nothing
-          you changed is kept, so each start is fresh.
+          Junos usually takes 10 to 25 minutes to start. You can read the workbook while you wait.
+          Stopping the lab discards your changes, so each start is fresh.
         </p>
       ),
     },
