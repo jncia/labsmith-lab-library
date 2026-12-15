@@ -12,7 +12,7 @@ const SHOTS = {
   checks: { widths: [702], ratio: 206 / 702, alt: "A Check's result: two goals marked MET, one marked NOT YET with a What was seen button." },
   "workbook-hint": { widths: [740], ratio: 396 / 740, alt: "A workbook stage: its goal, what done looks like, and a hint." },
   "first-run": { widths: [960, 1600], ratio: 840 / 1600, alt: "The app's first-run guide on its Lesson step, with course Lab 4 open: free, no account needed." },
-  "installer-welcome": { widths: [640, 994], ratio: 765 / 994, alt: "The Full Mesh Labs installer's first page: it installs for you in about a minute and needs no administrator password." },
+  "installer-welcome": { widths: [665], ratio: 511 / 665, alt: "Full Mesh Labs Setup offers Install and share or Install without sharing on the same page." },
   "installer-finished": { widths: [640, 994], ratio: 765 / 994, alt: "The installer's last page: Full Mesh Labs is installed, with Open Full Mesh Labs ticked." },
 } as const;
 
@@ -32,13 +32,14 @@ export function Screenshot({
 }) {
   const shot = SHOTS[name];
   const largest = shot.widths[shot.widths.length - 1];
-  const full = `/screenshots/${name}-${largest}.webp`;
+  const extension = name === "installer-welcome" ? "jpg" : "webp";
+  const full = `/screenshots/${name}-${largest}.${extension}`;
   return (
     <a href={full} target="_blank" rel="noopener" className="block" aria-label={`${shot.alt} Open full size.`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves these files as they are */}
       <img
         src={full}
-        srcSet={shot.widths.map((w) => `/screenshots/${name}-${w}.webp ${w}w`).join(", ")}
+        srcSet={shot.widths.map((w) => `/screenshots/${name}-${w}.${extension} ${w}w`).join(", ")}
         sizes={sizes}
         width={largest}
         height={Math.round(largest * shot.ratio)}

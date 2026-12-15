@@ -67,8 +67,11 @@ export default function ClientPage() {
                   <p className="m-0 text-quiet">
                     Open the file you downloaded. If Windows asks, the publisher is{" "}
                     <strong className="text-ink">{client.publisher}</strong>. Choose{" "}
-                    <strong className="text-ink">Install</strong>, then <strong className="text-ink">Finish</strong>.
-                    It needs no administrator password.
+                    <strong className="text-ink">Install and share</strong> or{" "}
+                    <strong className="text-ink">Install without sharing</strong>, then{" "}
+                    <strong className="text-ink">Finish</strong>. If you already chose, select{" "}
+                    <strong className="text-ink">Install</strong>. Both options install the same app without an administrator password.{" "}
+                    <a href="#privacy">What gets shared?</a>
                   </p>
                   <p className="m-0 text-sm text-quiet">
                     The app opens when the installer finishes. Afterwards it is in the Start menu and on the desktop.
