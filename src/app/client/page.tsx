@@ -6,6 +6,7 @@ import { Screenshot } from "@/components/screenshot";
 import { Video } from "@/components/video";
 import { formatBytes } from "@/lib/catalog";
 import { downloadPath, getCatalog } from "@/lib/site";
+import { STARTUP_GUIDANCE } from "@/lib/words";
 
 export const metadata: Metadata = {
   title: "Get the app",
@@ -51,6 +52,9 @@ export default function ClientPage() {
               Three minutes: find a lab, install the app, set up once, then work the lab and check it.
             </p>
             <Video name="intro" />
+            <p className="m-0 text-sm text-quiet">
+              The video shows an earlier version of the app. {STARTUP_GUIDANCE}
+            </p>
           </section>
 
           <section aria-labelledby="setup" className="grid gap-4">
@@ -109,7 +113,7 @@ export default function ClientPage() {
                 <div className="grid gap-1">
                   <h3 className="m-0 text-base font-bold">Let the router start</h3>
                   <p className="m-0 text-quiet">
-                    Junos usually takes 10 to 25 minutes to start. Read the workbook while you wait.
+                    {STARTUP_GUIDANCE} Read the workbook while you wait.
                     The app shows how far the router has progressed and gives it extra time to finish
                     the final checks. If files are still loading after 45 minutes, the app can wait
                     up to 90 minutes in total for that attempt.

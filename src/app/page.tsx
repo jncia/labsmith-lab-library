@@ -5,6 +5,7 @@ import { Screenshot, type ShotName } from "@/components/screenshot";
 import { LoopVideo } from "@/components/loop-video";
 import { formatBytes } from "@/lib/catalog";
 import { downloadPath, getCatalog } from "@/lib/site";
+import { STARTUP_GUIDANCE } from "@/lib/words";
 
 // The order follows what learners most want (market research, 2026-12-01):
 // Windows 11 with nothing else to set up, then the Check, then several routers
@@ -66,7 +67,7 @@ const STEPS: { title: string; body: string; shot: ShotName }[] = [
   },
   {
     title: "Work, then Check",
-    body: "The routers usually take 10 to 25 minutes to start. Read the workbook while you wait. Then work stage by stage and press Check.",
+    body: `${STARTUP_GUIDANCE} Read the workbook while you wait. Then work stage by stage and press Check.`,
     shot: "lab-check",
   },
 ];

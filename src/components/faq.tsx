@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCatalog } from "@/lib/site";
+import { STARTUP_GUIDANCE } from "@/lib/words";
 
 // Every answer here is checked against the app and the catalog. Figures come
 // from the catalog, so they change in one place.
@@ -49,7 +50,7 @@ export function Faq() {
       q: "How long does a lab take to start?",
       a: (
         <p className="m-0">
-          Junos usually takes 10 to 25 minutes to start. You can read the workbook while you wait.
+          {STARTUP_GUIDANCE} It may be ready sooner, and some computers take longer. You can read the workbook while you wait.
           Stopping the lab discards your changes, so each start is fresh.
         </p>
       ),
