@@ -18,7 +18,8 @@
     "Ping"
   ],
   "topicGroups": [
-    "addressing"
+    "addressing",
+    "ipv6"
   ],
   "estimatedMinutes": 30,
   "stages": [
@@ -133,6 +134,10 @@
         "subnet": "192.0.2.248/30"
       }
     ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
   },
   "requirements": {
     "routers": 1,

@@ -14,6 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
+import { sizeBand, sizeFor, TOPIC_GROUP_IDS, topicGroupsFor, type LabSize } from "./tags.ts";
 
 export const CATALOG_SCHEMA = "labpack-site.catalog.v1";
 export const LAB_SCHEMA = "labpack-site.lab.v1";
@@ -115,6 +116,8 @@ export type LabMeta = {
   stages: LabStage[];
   devices: { id: string; label: string; context: "main" | "logical-system" }[];
   topology: { nodes: TopologyNode[]; links: TopologyLink[] };
+  /** Routers and switches in the drawing, and their band: written by the extractor, checked here. */
+  size: LabSize;
   requirements: {
     routers: number;
     image: { vendor: string; product: string; version: string };
@@ -318,6 +321,23 @@ export function checkLabMeta(c: Checker, raw: unknown, where: string): LabMeta {
     const lo = c.obj(l, w);
     return { a: end(lo.a, `${w}.a`), b: end(lo.b, `${w}.b`), subnet: typeof lo.subnet === "string" ? lo.subnet : "" };
   });
+  // Tags are computed, never set by hand: a file that disagrees with the rules is stale or hand-edited.
+  const title = c.str(o, "title", where, { max: 90 });
+  const topics = c.strs(o, "topics", where, { min: 1 });
+  const topicGroups = c.strs(o, "topicGroups", where);
+  const wantGroups = topicGroupsFor(title, topics);
+  if (topicGroups.join(",") !== wantGroups.join(",")) {
+    c.add(where, `topicGroups must be what the rules give for its title and topics: [${wantGroups.join(", ")}], not [${topicGroups.join(", ")}] (re-run the extractor)`);
+  }
+  const sizeRaw = c.obj(o.size, `${where} size`);
+  const size: LabSize = {
+    devices: c.num(sizeRaw, "devices", `${where} size`, { min: 1, int: true }),
+    band: c.oneOf(sizeRaw, "band", ["S", "M", "L"] as const, `${where} size`),
+  };
+  const wantSize = sizeFor(nodes);
+  if (size.devices !== wantSize.devices || size.band !== sizeBand(size.devices)) {
+    c.add(`${where} size`, `must be what its drawing gives: ${wantSize.devices} routers, band ${wantSize.band} (re-run the extractor)`);
+  }
   const req = c.obj(o.requirements, `${where} requirements`);
   const image = c.obj(req.image, `${where} requirements.image`);
   const qual = c.obj(o.qualification, `${where} qualification`);
@@ -326,18 +346,19 @@ export function checkLabMeta(c: Checker, raw: unknown, where: string): LabMeta {
   return {
     schema: LAB_SCHEMA,
     id,
-    title: c.str(o, "title", where, { max: 90 }),
+    title,
     summary: c.str(o, "summary", where, { max: 600 }),
     prerequisites: o.prerequisites === null || o.prerequisites === undefined ? null : c.str(o, "prerequisites", where, { max: 400 }),
     labType: c.str(o, "labType", where),
     level: c.str(o, "level", where),
     certifications: c.strs(o, "certifications", where, { min: 1 }),
-    topics: c.strs(o, "topics", where, { min: 1 }),
-    topicGroups: c.strs(o, "topicGroups", where),
+    topics,
+    topicGroups,
     estimatedMinutes: c.num(o, "estimatedMinutes", where, { min: 5, int: true }),
     stages,
     devices,
     topology: { nodes, links },
+    size,
     requirements: {
       routers: c.num(req, "routers", `${where} requirements`, { min: 1, int: true }),
       image: {
@@ -445,6 +466,9 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
     return { id: c.str(to, "id", `topicGroups[${i}]`), name: c.str(to, "name", `topicGroups[${i}]`) };
   });
   const topicIds = new Set(topicGroups.map((t) => t.id));
+  // The chips and the rules must agree: every rule's group is named here, and nothing else.
+  for (const id of TOPIC_GROUP_IDS) if (!topicIds.has(id)) c.add("topicGroups", `${id} has a rule (src/lib/tags.ts) but no entry`);
+  for (const id of topicIds) if (!TOPIC_GROUP_IDS.includes(id)) c.add("topicGroups", `${id} has no rule in src/lib/tags.ts`);
 
   const collections: Collection[] = c.arr(m, "collections", "catalog.yaml", { min: 1 }).map((k, i) => {
     const w = `collections[${i}]`;

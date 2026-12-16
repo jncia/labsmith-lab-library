@@ -21,3 +21,10 @@ export function TroubleshootingTag() {
     </span>
   );
 }
+
+// A lab's size and length, beside its level and minutes. Plain and quiet: they help pick a lab, they are not warnings.
+export function FactTag({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-block rounded-full border border-line px-2 py-px text-xs font-semibold text-quiet">{children}</span>
+  );
+}

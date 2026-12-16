@@ -86,6 +86,7 @@ export default function Home() {
     topicGroups: l.topicGroups,
     stages: l.stages.length,
     minutes: l.estimatedMinutes,
+    size: l.size,
     access: l.collection.access.short,
     accessId: l.collection.access.id,
     status: l.release.status,

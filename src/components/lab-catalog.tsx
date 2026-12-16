@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
+import { FactTag, StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
+import { LENGTH_BANDS, lengthBand, lengthName, SIZE_BANDS, sizeLabel, type LabSize, type LengthBand, type SizeBand } from "@/lib/tags";
 import { labCount } from "@/lib/words";
 
 export type CatalogCard = {
@@ -16,6 +17,8 @@ export type CatalogCard = {
   topicGroups: string[];
   stages: number;
   minutes: number;
+  /** Routers in the drawing and their band, from the extractor. */
+  size: LabSize;
   access: string;
   /** The access tier's id: `open` needs no account. */
   accessId: string;
@@ -66,17 +69,26 @@ export function LabCatalog({
   const [level, setLevel] = useState<string>("all");
   const [collection, setCollection] = useState<string>("all");
   const [topic, setTopic] = useState<string>("all");
+  const [size, setSize] = useState<SizeBand | "all">("all");
+  const [length, setLength] = useState<LengthBand | "all">("all");
   // "none": only labs that need no account to download.
   const [account, setAccount] = useState<"any" | "none">("any");
-  // A link can open the list on one topic, such as /?topic=troubleshooting#labs, or on labs that need no account,
-  // /?account=none#labs.
+  // A link can open the list on one topic, such as /?topic=troubleshooting#labs, on labs that need no account,
+  // /?account=none#labs, or on a level, size or length: /?level=jncis-sp&size=L&length=long#labs.
   useEffect(() => {
     const address = new URLSearchParams(window.location.search);
     const wanted = address.get("topic");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the address after the static page loads
+    /* eslint-disable react-hooks/set-state-in-effect -- read once from the address after the static page loads */
     if (wanted && topics.some((t) => t.id === wanted)) setTopic(wanted);
     if (address.get("account") === "none") setAccount("none");
-  }, [topics]);
+    const wantedLevel = address.get("level");
+    if (wantedLevel && levels.some((l) => l.id === wantedLevel && !l.disabled)) setLevel(wantedLevel);
+    const wantedSize = SIZE_BANDS.find((b) => b.id === address.get("size")?.toUpperCase());
+    if (wantedSize) setSize(wantedSize.id);
+    const wantedLength = LENGTH_BANDS.find((b) => b.id === address.get("length")?.toLowerCase());
+    if (wantedLength) setLength(wantedLength.id);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [topics, levels]);
 
   const shown = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -85,13 +97,19 @@ export function LabCatalog({
         (level === "all" || l.level === level) &&
         (collection === "all" || l.collection === collection) &&
         (topic === "all" || l.topicGroups.includes(topic)) &&
+        (size === "all" || l.size.band === size) &&
+        (length === "all" || lengthBand(l.minutes) === length) &&
         (account === "any" || l.accessId === "open") &&
         words.every((w) => l.searchText.includes(w)),
     );
-  }, [labs, query, level, collection, topic, account]);
+  }, [labs, query, level, collection, topic, size, length, account]);
 
   const usedTopics = topics.filter((t) => labs.some((l) => l.topicGroups.includes(t.id)));
-  const filtered = query || level !== "all" || collection !== "all" || topic !== "all" || account !== "any";
+  // Only bands some lab falls in: a chip that can only empty the list helps nobody.
+  const usedSizes = SIZE_BANDS.filter((b) => labs.some((l) => l.size.band === b.id));
+  const usedLengths = LENGTH_BANDS.filter((b) => labs.some((l) => lengthBand(l.minutes) === b.id));
+  const filtered =
+    query || level !== "all" || collection !== "all" || topic !== "all" || size !== "all" || length !== "all" || account !== "any";
 
   return (
     <div className="grid gap-5">
@@ -152,6 +170,34 @@ export function LabCatalog({
             ))}
           </div>
         </fieldset>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <fieldset className="grid gap-2">
+            <legend className="mb-1.5 text-sm font-semibold">Size: routers in the lab</legend>
+            <div className="flex flex-wrap gap-2">
+              <Chip pressed={size === "all"} onClick={() => setSize("all")}>
+                Any size
+              </Chip>
+              {usedSizes.map((b) => (
+                <Chip key={b.id} pressed={size === b.id} onClick={() => setSize(b.id)}>
+                  {b.name} · {b.range}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="grid gap-2">
+            <legend className="mb-1.5 text-sm font-semibold">Length</legend>
+            <div className="flex flex-wrap gap-2">
+              <Chip pressed={length === "all"} onClick={() => setLength("all")}>
+                Any length
+              </Chip>
+              {usedLengths.map((b) => (
+                <Chip key={b.id} pressed={length === b.id} onClick={() => setLength(b.id)}>
+                  {b.name}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+        </div>
         <fieldset className="grid gap-2">
           <legend className="mb-1.5 text-sm font-semibold">Account</legend>
           <div className="flex flex-wrap gap-2">
@@ -178,6 +224,8 @@ export function LabCatalog({
               setLevel("all");
               setCollection("all");
               setTopic("all");
+              setSize("all");
+              setLength("all");
               setAccount("any");
             }}
           >
@@ -197,6 +245,8 @@ export function LabCatalog({
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusPill status={l.status} />
                   {l.topicGroups.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
+                  <FactTag>{sizeLabel(l.size)}</FactTag>
+                  <FactTag>{lengthName(lengthBand(l.minutes))}</FactTag>
                   <span className="text-xs font-semibold text-quiet">{l.collectionShort}</span>
                 </div>
                 <h3 className="m-0 text-[1.05rem] font-bold leading-snug group-hover:underline">{l.title}</h3>

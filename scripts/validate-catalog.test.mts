@@ -15,6 +15,7 @@ import { CatalogError, loadCatalog } from "../src/lib/catalog.ts";
 import { LEAK_MARKERS, scanText } from "../src/lib/leak-markers.ts";
 import { extract, splitSummary } from "./extract-lab-metadata.mts";
 import { scanFiles, validate } from "./validate-catalog.mts";
+import { TOPIC_GROUP_IDS } from "../src/lib/tags.ts";
 
 const LAB = {
   schema: "labpack-site.lab.v1",
@@ -46,9 +47,13 @@ const LAB = {
       },
     ],
   },
+  size: { devices: 2, band: "S" },
   requirements: { routers: 1, image: { vendor: "Juniper", product: "vJunos-router", version: "26.2R1.7" }, minimumFreeMemoryGb: 6, minimumCores: 4 },
   qualification: { status: "passed", date: "2026-11-18" },
 };
+
+// Every group the rules know, as catalog.yaml must list them.
+const TOPIC_GROUPS = TOPIC_GROUP_IDS.map((id) => ({ id, name: `Group ${id}` }));
 
 function catalog(overrides: Record<string, unknown> = {}) {
   return {
@@ -82,7 +87,7 @@ function catalog(overrides: Record<string, unknown> = {}) {
       library: { associate: "free-account", specialist: "free-account", professional: "subscription", expert: "subscription" },
     },
     collections: [{ id: "lib", title: "Course", short: "Course", summary: "Course labs.", level: "jncia-junos", kind: "course", unlistedInReview: 0 }],
-    topicGroups: [{ id: "static", name: "Static routing" }],
+    topicGroups: TOPIC_GROUPS,
     labs: [{ id: "fixture-lab", collection: "lib", status: "in-review" }],
     ...overrides,
   };
@@ -244,6 +249,31 @@ test("a development catalog never builds for production", () => {
   assert.deepEqual(problems(catalog({ kind: "development" }), undefined, { production: false }), []);
 });
 
+test("protocol groups are what the rules give, never set by hand", () => {
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topicGroups: ["static", "bgp"] } }), "topicGroups must be what the rules give for its title and topics: [static], not [static, bgp]");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topicGroups: [] } }), "topicGroups must be what the rules give");
+  // A topic edited without re-extracting leaves stale groups behind.
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topics: ["Static routes", "BGP path selection"] } }), "[static, bgp], not [static]");
+});
+
+test("catalog.yaml names every rule's group, and no group without a rule", () => {
+  expectProblem(problems(catalog({ topicGroups: TOPIC_GROUPS.filter((t) => t.id !== "isis") })), "isis has a rule (src/lib/tags.ts) but no entry");
+  expectProblem(problems(catalog({ topicGroups: [...TOPIC_GROUPS, { id: "rip", name: "RIP" }] })), "rip has no rule in src/lib/tags.ts");
+});
+
+test("size is the drawing's routers, never set by hand", () => {
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, size: { devices: 2, band: "L" } } }), "must be what its drawing gives: 2 routers, band S");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, size: { devices: 5, band: "M" } } }), "must be what its drawing gives: 2 routers, band S");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, size: { devices: 2, band: "XL" } } }), "band must be one of S, M, L");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, size: undefined } }), "size: must be a mapping");
+  // A host in the drawing is not counted.
+  const withHost = {
+    ...LAB,
+    topology: { ...LAB.topology, nodes: [...LAB.topology.nodes, { id: "lan-host", label: "LAN host", shape: "host", tier: 2, order: 0, locals: [] }] },
+  };
+  assert.deepEqual(problems(catalog(), { "fixture-lab": withHost }), []);
+});
+
 test("a lab file nobody lists is refused", () => {
   expectProblem(problems(catalog(), { "fixture-lab": LAB, stray: { ...LAB, id: "stray" } }), "labs/stray.json: is not listed");
 });
@@ -354,6 +384,28 @@ test("the extractor copies only the allow-list", () => {
   assert.equal(meta.prerequisites, "Static routes and ping.");
   assert.equal(meta.summary, "Add one route.");
   assert.deepEqual(meta.qualification, { status: "passed", date: "2026-11-18" });
+  assert.deepEqual(meta.topicGroups, ["static"]);
+  assert.deepEqual(meta.size, { devices: 2, band: "S" });
+});
+
+test("the extractor counts routers, not hosts, for the size", () => {
+  const routers = ["r1", "r2", "r3", "r4", "r5"];
+  const lab = {
+    ...PACKET,
+    terminalTargets: {
+      ...PACKET.terminalTargets,
+      targets: [
+        ...routers.map((id, i) => ({ id, label: id.toUpperCase(), node: "lab-router", context: i ? { kind: "logical-system", name: id } : { kind: "main" } })),
+        { id: "lan-host", label: "LAN host", node: "lab-router", context: { kind: "logical-system", name: "lan-host" } },
+      ],
+    },
+    displayTopology: {
+      ...PACKET.displayTopology,
+      nodes: [...routers.map((id) => ({ id, role: "router", locals: [] })), { id: "lan-host", role: "host", locals: [] }],
+      links: [],
+    },
+  };
+  assert.deepEqual(extract(packetDir(lab)).size, { devices: 5, band: "M" });
 });
 
 test("the extractor refuses unknown contracts and unqualified packets", () => {
