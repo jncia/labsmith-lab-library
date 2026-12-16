@@ -109,9 +109,10 @@ export default function ClientPage() {
                 <div className="grid gap-1">
                   <h3 className="m-0 text-base font-bold">Let the router start</h3>
                   <p className="m-0 text-quiet">
-                    Junos usually takes 10 to 25 minutes to start. The screen can stay the same for a while.
-                    If the router is still loading files after 45 minutes, the app can wait up to 90 minutes
-                    in total for that attempt. Read the workbook while you wait, then press Check after each stage.
+                    Junos usually takes 10 to 25 minutes to start. Read the workbook while you wait.
+                    The app shows how far the router has progressed and gives it extra time to finish
+                    the final checks. If files are still loading after 45 minutes, the app can wait
+                    up to 90 minutes in total for that attempt.
                   </p>
                 </div>
               </li>
@@ -123,8 +124,12 @@ export default function ClientPage() {
               What to expect
             </h2>
             <ul className="m-0 grid list-disc gap-2 pl-5 text-quiet">
-              <li>Keep a laptop plugged in, and close games and screen recorders while the router starts. They can make the start stall.</li>
-              <li>If a start stalls, the app starts it again by itself.</li>
+              <li>Keep a laptop plugged in. If your computer is busy, closing games or screen recorders can help.</li>
+              <li>
+                The app uses a new virtual timer to help the router start faster. If startup stalls or
+                the router stops unexpectedly, the app retries once with the previous timer.
+                You don’t need to change any Windows settings.
+              </li>
               <li>
                 The app looks for a newer version when it opens. When there is one, it asks when to install it: now,
                 when you close, or the next time you open. You can turn the check off in Settings.
