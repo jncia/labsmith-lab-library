@@ -1,0 +1,247 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-09-label-switched-paths",
+  "title": "Label-switched paths",
+  "summary": "Enable MPLS and RSVP, signal an LSP on an explicit path, enable LDP and read its sessions and inet.3, and confirm a BGP route resolving over an LSP. Each router opens from its own terminal (R1, R2, R3, R4, NP and CE1), and the prompt shows which router you are on.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "MPLS",
+    "RSVP-signalled LSPs",
+    "Explicit paths",
+    "LDP",
+    "inet.3 and mpls.0",
+    "BGP over LSPs"
+  ],
+  "topicGroups": [],
+  "estimatedMinutes": 60,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "An RSVP path you place",
+      "goal": "Run MPLS and RSVP on the four ring links, and signal an LSP named exactly r1-to-r2 from R1 to R2's loopback the long way round the ring (R1, R4, R3, R2), with every hop fixed. This places traffic on a path the IGP would not choose. Configure R1, R2, R3 and R4. Lessons 24.1, 25.2, 26.1, 26.3."
+    },
+    {
+      "id": "stage-2",
+      "title": "Let LDP build the rest",
+      "goal": "Run LDP on the four ring links and on the loopbacks (lo0.1 on R1, lo0.0 on R2, lo0.3 on R3, lo0.4 on R4), so that every router learns labelled routes to the other loopbacks without configuring a path for each one. Configure R1, R2, R3 and R4. Lessons 25.1, 27.1, 27.2."
+    },
+    {
+      "id": "stage-3",
+      "title": "BGP rides the path",
+      "goal": "Make R2 advertise CE1's loopback 198.51.100.101/32, and only that prefix, to R1 over iBGP. R1's route must resolve over LSP r1-to-r2, so that NP reaches customer site 1 across R4 and R3, which carry no BGP. Configure R2 only. Lessons 24.4, 25.3."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    },
+    {
+      "id": "NP",
+      "label": "NP",
+      "context": "logical-system"
+    },
+    {
+      "id": "CE1",
+      "label": "CE1",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 0,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      },
+      {
+        "id": "NP",
+        "label": "NP",
+        "shape": "router",
+        "tier": 0,
+        "order": 4,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "CE1",
+        "label": "CE1",
+        "shape": "router",
+        "tier": 0,
+        "order": 5,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "198.51.100.101/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/0",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/1",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/2",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/3",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/4",
+          "address": "10.0.34.3/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/5",
+          "address": "10.0.34.4/24"
+        },
+        "subnet": "10.0.34.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/6",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/7",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      },
+      {
+        "a": {
+          "node": "NP",
+          "interface": "ge-0/0/8",
+          "address": "192.0.2.2/30"
+        },
+        "b": {
+          "node": "R1",
+          "interface": "ge-0/0/9",
+          "address": "192.0.2.1/30"
+        },
+        "subnet": "192.0.2.0/30"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/10",
+          "address": "192.0.2.5/30"
+        },
+        "b": {
+          "node": "CE1",
+          "interface": "ge-0/0/11",
+          "address": "192.0.2.6/30"
+        },
+        "subnet": "192.0.2.4/30"
+      }
+    ]
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-13"
+  }
+}

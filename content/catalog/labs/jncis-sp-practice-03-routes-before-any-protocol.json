@@ -39,7 +39,7 @@
     {
       "id": "stage-4",
       "title": "Send site 1 the other way",
-      "goal": "Configure R2. Course lessons 10.1, 10.2 and 10.3. Send traffic that arrives from customer site 1 (source 198.51.100.0/26) on R2's CE1 port through R3, whatever the main table says. Use a forwarding instance named via-r3 whose default route points to 10.0.23.3. Share R2's interface routes with that instance through a RIB group so its next hop resolves. All other traffic on that port must keep using the main table."
+      "goal": "Configure R2. Course lessons 10.1, 10.2 and 10.3. Send traffic that arrives from customer site 1 (source 198.51.100.0/26) on R2's CE1 port through R3, whatever the main table says. Use a forwarding instance named exactly via-r3, whose default route points to 10.0.23.3. Share all of R2's interface routes with that instance through a RIB group so its next hop resolves. All other traffic on that port must keep using the main table."
     }
   ],
   "devices": [

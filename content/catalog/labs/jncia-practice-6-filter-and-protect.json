@@ -25,12 +25,12 @@
     {
       "id": "stage-1",
       "title": "Filter transit traffic",
-      "goal": "Stop the LAN from reaching one slice of the Remote network while everything else still passes (lessons 22.1 to 22.5, 23.1)."
+      "goal": "Stop the LAN from reaching 198.51.100.64/26, one slice of the Remote network, while everything else still passes (lessons 22.1 to 22.5, 23.1)."
     },
     {
       "id": "stage-2",
       "title": "Protect the router",
-      "goal": "Stop the LAN pinging the Lab router's loopback while OSPF stays up (lessons 7.2, 7.3, 23.1, 23.2)."
+      "goal": "Stop the LAN pinging the Lab router's loopback, 203.0.113.1, while OSPF stays up. Block only those pings: the LAN host must still get answers from 192.0.2.1 (lessons 7.2, 7.3, 23.1, 23.2)."
     }
   ],
   "devices": [

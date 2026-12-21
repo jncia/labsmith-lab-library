@@ -36,7 +36,7 @@
     {
       "id": "stage-3",
       "title": "Traffic for 198.18.1.0/24 goes the wrong way",
-      "goal": "Ticket: traffic for the partner network 198.18.1.0/24 does not reach the Provider, and the partner address does not answer from the LAN. Find out which route the Lab router prefers, and repair it so that the Provider's route is used. Lessons 18.1, 18.3, 18.4."
+      "goal": "Ticket: traffic for the partner network 198.18.1.0/24 does not reach the Provider, and the partner address does not answer from the LAN. Find out which route the Lab router prefers, and repair it so that the Provider's route is used and is the only one left for that network. Lessons 18.1, 18.3, 18.4."
     }
   ],
   "devices": [

@@ -31,7 +31,7 @@
     {
       "id": "stage-2",
       "title": "Advertise by range",
-      "goal": "Change export-statics so the Provider learns every Lab static inside 10.10.0.0/16 of /24 or shorter, except 10.10.2.0/24. Order of the terms matters. (Lessons 20.4, 20.5, 20.6, 20.7.)"
+      "goal": "Change export-statics so the Provider learns every Lab static inside 10.10.0.0/16 with a prefix length from /16 to /24, except 10.10.2.0/24. Order of the terms matters. (Lessons 20.4, 20.5, 20.6, 20.7.)"
     },
     {
       "id": "stage-3",
