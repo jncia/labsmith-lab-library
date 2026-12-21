@@ -26,17 +26,17 @@
     {
       "id": "stage-1",
       "title": "Address the LAN",
-      "goal": "Give the LAN port the first usable address of 192.0.2.0/26 and the IPv6 address 2001:db8:1::1/64 so the LAN host can be reached on both families. (Lessons 2.2, 2.3, 3.2, 3.4, 4.2, 4.3, 13.1, 13.2.)"
+      "goal": "Give the LAN port, ge-0/0/0 unit 0, the first usable address of 192.0.2.0/26 and the IPv6 address 2001:db8:1::1/64, so the LAN host can be reached on both families. (Lessons 2.2, 2.3, 3.2, 3.4, 4.2, 4.3, 13.1, 13.2.)"
     },
     {
       "id": "stage-2",
       "title": "Address the provider link and the loopback",
-      "goal": "Address the provider link with the lower usable address of 192.0.2.252/30 and the loopback with 203.0.113.1/32, so OSPF to the Provider comes up and the Remote network answers. (Lessons 3.1, 13.2, 16.5.)"
+      "goal": "Give the provider link, ge-0/0/1 unit 0, the lower usable address of 192.0.2.252/30, and add 203.0.113.1/32 to the loopback, lo0 unit 0, so OSPF to the Provider comes up and the Remote network answers. (Lessons 3.1, 13.2, 16.5.)"
     },
     {
       "id": "stage-3",
       "title": "Describe the interfaces with a group",
-      "goal": "Use a configuration group named LAN-DESC so ge-0/0/0 is described LAN side, while ge-0/0/1 keeps its own directly set description Provider link even though the group also applies to it. (Lessons 13.4, 13.5, 13.6.)"
+      "goal": "Use a configuration group named LAN-DESC so ge-0/0/0 is described LAN side, while ge-0/0/1 keeps its own directly set description Provider link even though the group also applies to it. Set both descriptions on the physical interface, not under unit 0. (Lessons 13.4, 13.5, 13.6.)"
     }
   ],
   "devices": [
