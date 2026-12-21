@@ -24,17 +24,17 @@
     {
       "id": "stage-1",
       "title": "Point the Lab router at the Branch",
-      "goal": "With the direct Provider link down, the Lab router needs a way to reach the Remote network. Send it through the Branch router."
+      "goal": "With the direct Provider link down, the Lab router needs a way to reach the Remote network, 198.51.100.0/24. In the Lab router's tab, add a static route that sends it through the Branch router. Leave ge-0/0/1 disabled."
     },
     {
       "id": "stage-2",
       "title": "Route through the Branch",
-      "goal": "The Branch router sits in the middle of the new path. It must forward traffic both ways: on to the Remote network and back to the LAN."
+      "goal": "The Branch router sits in the middle of the new path. It must forward traffic both ways: on to the Remote network and back to the LAN. In the Branch router's tab, add a static route for each direction."
     },
     {
       "id": "stage-3",
       "title": "Bring the replies back",
-      "goal": "The Provider holds the Remote network but does not know how to reach the LAN. Give it a return path through the Branch, then prove the path end to end."
+      "goal": "The Provider holds the Remote network but does not know how to reach the LAN. In the Provider's tab, give it a static return route through the Branch, then prove the path end to end."
     }
   ],
   "devices": [
