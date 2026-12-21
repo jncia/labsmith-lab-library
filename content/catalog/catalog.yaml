@@ -10,15 +10,15 @@ kind: release
 client:
   name: Full Mesh Labs
   channel: beta
-  version: 0.1.0b7
+  version: 0.1.0b11
   # Quoted: without the quotes YAML reads these letters and digits as a number.
-  build: "83881e0"
+  build: "6c6fe76"
   # The installer. The zip of the same version stays in the release for copies that update themselves.
-  fileName: FullMeshLabs-Setup-0.1.0b7.exe
-  bytes: 37866856
-  sha256: 6f372604bec98216463ea041199bdad1b02dfcd619524258f77331a3c796432c
+  fileName: FullMeshLabs-Setup-0.1.0b11.exe
+  bytes: 37925968
+  sha256: de14db6b5b4d97abe68e4320eb19cb9bd8bf1ab06c588e51e41f9758482f2706
   # The release file the Download button sends a visitor on to (docs/publishing.md).
-  url: https://github.com/jncia/full-mesh-labs-releases/releases/download/v0.1.0b7/FullMeshLabs-Setup-0.1.0b7.exe
+  url: https://github.com/jncia/full-mesh-labs-releases/releases/download/v0.1.0b11/FullMeshLabs-Setup-0.1.0b11.exe
   publisher: Benjamin Jacobson
   platform: Windows 11
   requirements:
@@ -38,7 +38,7 @@ levels:
     track: Service provider
     stage: specialist
     status: available
-    note: Troubleshooting labs now; course labs coming soon.
+    note: Course labs and troubleshooting labs.
   - id: jncis-ent
     name: JNCIS-ENT
     track: Enterprise
@@ -146,6 +146,14 @@ collections:
     beta: true
     # Puzzles 2 to 10, qualified or being rebuilt, not listed yet.
     unlistedInReview: 9
+  - id: jncis-sp-course
+    title: JNCIS-SP course labs
+    short: Course labs
+    summary: Labs that go with a video course, each practising one part of it.
+    level: jncis-sp
+    kind: course
+    # Labs in review that are not listed below yet. Kept for the publishing record; the site does not show it.
+    unlistedInReview: 0
 
 # Protocol groups for the Topic filter, in chip order. Which labs fall in each is worked out from a lab's
 # title and topics by the rules in src/lib/tags.ts, never set by hand; every rule has an entry here and
@@ -411,3 +419,39 @@ labs:
       fileName: jncia-practice-n9-second-provider-link.labpack
       bytes: 15864
       sha256: 6479cd028fa7820c772566c7b1676aa5ddb893717efcbde4852529cd250412ce
+  - id: jncis-sp-practice-01-bridge-the-customers-vlans
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-13
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v1/jncis-sp-practice-01-bridge-the-customers-vlans.labpack
+      fileName: jncis-sp-practice-01-bridge-the-customers-vlans.labpack
+      bytes: 17527
+      sha256: 904f28b602ffd7e74f60cdf322d12fd17d6a7109569de3c5d669268396f19102
+  - id: jncis-sp-practice-03-routes-before-any-protocol
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-13
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v1/jncis-sp-practice-03-routes-before-any-protocol.labpack
+      fileName: jncis-sp-practice-03-routes-before-any-protocol.labpack
+      bytes: 22232
+      sha256: f0f588916c38e720ea09c667b7004fd86f7acc3efa6d038bc34145e5f91aaa6c
+  - id: jncis-sp-practice-04-multiarea-ospf-on-four-routers
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-13
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v1/jncis-sp-practice-04-multiarea-ospf-on-four-routers.labpack
+      fileName: jncis-sp-practice-04-multiarea-ospf-on-four-routers.labpack
+      bytes: 22514
+      sha256: 0db8398dc711950d04950448f756b4039c6b5acbecb7a0050b88677a99d907f5
+  - id: jncis-sp-practice-05-is-is-in-two-areas
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-13
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v1/jncis-sp-practice-05-is-is-in-two-areas.labpack
+      fileName: jncis-sp-practice-05-is-is-in-two-areas.labpack
+      bytes: 19678
+      sha256: f45ec14007a3b9a8765395d2800adade9a9afda3ad1301b5bbd2310ef71572a1

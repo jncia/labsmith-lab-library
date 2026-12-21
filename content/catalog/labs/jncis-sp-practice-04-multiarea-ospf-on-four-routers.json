@@ -1,0 +1,235 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-04-multiarea-ospf-on-four-routers",
+  "title": "Multiarea OSPF on four routers",
+  "summary": "Build OSPF in two areas across R1, R2, R3 and R4: the backbone triangle, R3's own area behind the ABR R2, an exported customer route, a stub area and a chosen DR. Each router opens from its own terminal, and the prompt shows which router you are on.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "OSPF areas",
+    "Router IDs",
+    "Adjacencies",
+    "ABR and summary LSAs",
+    "Export policy",
+    "Passive interfaces",
+    "Stub areas",
+    "DR and BDR election"
+  ],
+  "topicGroups": [
+    "ospf",
+    "policy"
+  ],
+  "estimatedMinutes": 60,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "The backbone triangle",
+      "goal": "Run OSPF in the backbone area on the diagonal and R1's two ring links, with each router identified by its loopback address, so that R1, R2 and R4 all become fully adjacent and learn each other's loopbacks. Configure R1, R2 and R4. (Course lessons 11.1, 11.2, 11.4, 13.1.)"
+    },
+    {
+      "id": "stage-2",
+      "title": "Add R3's area",
+      "goal": "Bring R3 into OSPF in its own area behind R2, so that R2 becomes an area border router and R3 an internal router that learns the backbone as inter-area routes. Configure R2 and R3. (Course lessons 12.1, 12.2, 13.1.)"
+    },
+    {
+      "id": "stage-3",
+      "title": "Bring in the customer",
+      "goal": "Advertise CE1's loopback, which R2 knows only as a static route, into OSPF as an external route, and bring the CE1 link into the backbone without sending OSPF hellos towards CE1, which runs no OSPF. Configure R2. (Course lessons 12.3, 13.2, 13.4.)"
+    },
+    {
+      "id": "stage-4",
+      "title": "Keep externals out of R3's area",
+      "goal": "Make R3's area a stub area so that external routes stay out of it and R2 gives R3 a default route with metric 10, while R3 still reaches the customer. Configure R2 and R3. (Course lesson 12.4.)"
+    },
+    {
+      "id": "stage-5",
+      "title": "Choose the DR",
+      "goal": "Make R4 the designated router on the diagonal by giving it priority 200, so that it wins every election there with R2 as backup, and confirm that every adjacency is Full again afterwards. Configure R4. (Course lesson 11.5.)"
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    },
+    {
+      "id": "CE1",
+      "label": "CE1",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 2,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 1,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "CE1",
+        "label": "CE1",
+        "shape": "router",
+        "tier": 3,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0",
+            "address": "198.51.100.101/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/0",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/1",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/2",
+          "address": "10.0.24.2/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/3",
+          "address": "10.0.24.4/24"
+        },
+        "subnet": "10.0.24.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/4",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/5",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/6",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/7",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/8",
+          "address": "192.0.2.5/30"
+        },
+        "b": {
+          "node": "CE1",
+          "interface": "ge-0/0/9",
+          "address": "192.0.2.6/30"
+        },
+        "subnet": "192.0.2.4/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-13"
+  }
+}

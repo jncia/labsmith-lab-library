@@ -1,0 +1,257 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-03-routes-before-any-protocol",
+  "title": "Routes before any protocol",
+  "summary": "Practise routes that exist without any routing protocol. On R2 you summarise customer site 1 with an aggregate and add a generated route. You then install both equal-cost paths between R2 and R4 and steer site 1's traffic through R3 with filter-based forwarding and a RIB group. You configure R2, R1 and R4, each from its own terminal. R3, CE1 and Host 1 stand in for the rest of the network: do not change them. The prompt shows which one you are on.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "Aggregate routes",
+    "Generated routes",
+    "Contributing routes",
+    "Equal-cost paths",
+    "Load-balancing policy",
+    "RIB groups",
+    "Filter-based forwarding"
+  ],
+  "topicGroups": [
+    "static",
+    "instances",
+    "policy",
+    "filters"
+  ],
+  "estimatedMinutes": 60,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Summarise the customer site",
+      "goal": "Configure R2 and R1. Course lesson 8.1. On R2, summarise customer site 1's routes as one route for the whole 198.51.100.0/24 block, built from the more specific routes R2 already holds. Give R1 a single static route to that block toward R2, so the provider side can reach the customer without one route per subnet."
+    },
+    {
+      "id": "stage-2",
+      "title": "A generated route beside it",
+      "goal": "Configure R2. Course lessons 8.1 and 8.2. Beside the summary, add a generated route for the loopback block 10.0.0.0/24 that forwards rather than rejects. Attach a policy so that only static routes can contribute to it, which keeps it tied to the paths you built by hand."
+    },
+    {
+      "id": "stage-3",
+      "title": "Use both equal paths, both ways",
+      "goal": "Configure R2 and R4. Course lessons 9.1 and 9.3. R2 and R4 sit on opposite sides of the ring, with two equally long paths between them: through R1 and through R3. Give R2 a static route to R4's loopback and R4 a static route to R2's loopback, each with both next hops. Then make each router install both next hops in its forwarding table, not just in its routing table."
+    },
+    {
+      "id": "stage-4",
+      "title": "Send site 1 the other way",
+      "goal": "Configure R2. Course lessons 10.1, 10.2 and 10.3. Send traffic that arrives from customer site 1 (source 198.51.100.0/26) on R2's CE1 port through R3, whatever the main table says. Use a forwarding instance named via-r3 whose default route points to 10.0.23.3. Share R2's interface routes with that instance through a RIB group so its next hop resolves. All other traffic on that port must keep using the main table."
+    }
+  ],
+  "devices": [
+    {
+      "id": "r2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "r1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "r3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "r4",
+      "label": "R4",
+      "context": "logical-system"
+    },
+    {
+      "id": "ce1",
+      "label": "CE1",
+      "context": "logical-system"
+    },
+    {
+      "id": "host1",
+      "label": "Host 1",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "host1",
+        "label": "Host 1",
+        "shape": "host",
+        "tier": 0,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "ce1",
+        "label": "CE1",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.5",
+            "address": "198.51.100.101/32"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "r1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 3,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "r4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 4,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "ce1",
+          "interface": "ge-0/0/2",
+          "address": "198.51.100.1/26"
+        },
+        "b": {
+          "node": "host1",
+          "interface": "ge-0/0/3",
+          "address": "198.51.100.10/26"
+        },
+        "subnet": "198.51.100.0/26"
+      },
+      {
+        "a": {
+          "node": "r2",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.5/30"
+        },
+        "b": {
+          "node": "ce1",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.6/30"
+        },
+        "subnet": "192.0.2.4/30"
+      },
+      {
+        "a": {
+          "node": "r1",
+          "interface": "ge-0/0/4",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "r2",
+          "interface": "ge-0/0/5",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "r2",
+          "interface": "ge-0/0/6",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "r3",
+          "interface": "ge-0/0/7",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "r1",
+          "interface": "ge-0/0/8",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "r4",
+          "interface": "ge-0/0/9",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      },
+      {
+        "a": {
+          "node": "r3",
+          "interface": "ge-0/0/10",
+          "address": "10.0.34.3/24"
+        },
+        "b": {
+          "node": "r4",
+          "interface": "ge-0/0/11",
+          "address": "10.0.34.4/24"
+        },
+        "subnet": "10.0.34.0/24"
+      }
+    ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-13"
+  }
+}

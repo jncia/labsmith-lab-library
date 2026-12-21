@@ -8,6 +8,7 @@ import { formatBytes } from "@/lib/catalog";
 import { NO_LABS_PLACEHOLDER } from "@/lib/hosting";
 import { downloadPath, getCatalog } from "@/lib/site";
 import { lengthBand, lengthName, sizeLabel } from "@/lib/tags";
+import { STARTUP_GUIDANCE } from "@/lib/words";
 
 export const dynamicParams = false;
 
@@ -246,8 +247,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
               <div>
                 <dt className="font-semibold">Time</dt>
                 <dd className="m-0 text-quiet">
-                  About {lab.estimatedMinutes} minutes of work, after a start of 10 to 25 minutes while the router
-                  boots.
+                  About {lab.estimatedMinutes} minutes of practice, plus startup time. {STARTUP_GUIDANCE}
                 </dd>
               </div>
             </dl>

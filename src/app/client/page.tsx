@@ -3,8 +3,10 @@ import Link from "next/link";
 import { CopyButton } from "@/components/copy-button";
 import { GUIDE_STEPS, GuideStrip } from "@/components/guide-steps";
 import { Screenshot } from "@/components/screenshot";
+import { Video } from "@/components/video";
 import { formatBytes } from "@/lib/catalog";
 import { downloadPath, getCatalog } from "@/lib/site";
+import { STARTUP_GUIDANCE } from "@/lib/words";
 
 export const metadata: Metadata = {
   title: "Get the app",
@@ -42,6 +44,19 @@ export default function ClientPage() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid content-start gap-10">
+          <section aria-labelledby="watch" className="grid gap-3">
+            <h2 id="watch" className="m-0 text-xl font-bold">
+              A practice lab, start to finish
+            </h2>
+            <p className="m-0 text-quiet">
+              Three minutes: find a lab, install the app, set up once, then work the lab and check it.
+            </p>
+            <Video name="intro" />
+            <p className="m-0 text-sm text-quiet">
+              The video shows an earlier version of the app. {STARTUP_GUIDANCE}
+            </p>
+          </section>
+
           <section aria-labelledby="setup" className="grid gap-4">
             <h2 id="setup" className="m-0 text-xl font-bold">
               Set up, in about five minutes plus one download
@@ -56,8 +71,11 @@ export default function ClientPage() {
                   <p className="m-0 text-quiet">
                     Open the file you downloaded. If Windows asks, the publisher is{" "}
                     <strong className="text-ink">{client.publisher}</strong>. Choose{" "}
-                    <strong className="text-ink">Install</strong>, then <strong className="text-ink">Finish</strong>.
-                    It needs no administrator password.
+                    <strong className="text-ink">Install and share</strong> or{" "}
+                    <strong className="text-ink">Install without sharing</strong>, then{" "}
+                    <strong className="text-ink">Finish</strong>. If you already chose, select{" "}
+                    <strong className="text-ink">Install</strong>. Both options install the same app without an administrator password.{" "}
+                    <a href="#privacy">What gets shared?</a>
                   </p>
                   <p className="m-0 text-sm text-quiet">
                     The app opens when the installer finishes. Afterwards it is in the Start menu and on the desktop.
@@ -95,8 +113,10 @@ export default function ClientPage() {
                 <div className="grid gap-1">
                   <h3 className="m-0 text-base font-bold">Let the router start</h3>
                   <p className="m-0 text-quiet">
-                    Junos takes 10 to 25 minutes to start, and the screen can stay the same for a long stretch. That is
-                    normal. The workbook is open while you wait. Then work through each stage and press Check.
+                    {STARTUP_GUIDANCE} Read the workbook while you wait.
+                    The app shows how far the router has progressed and gives it extra time to finish
+                    the final checks. If files are still loading after 45 minutes, the app can wait
+                    up to 90 minutes in total for that attempt.
                   </p>
                 </div>
               </li>
@@ -108,8 +128,12 @@ export default function ClientPage() {
               What to expect
             </h2>
             <ul className="m-0 grid list-disc gap-2 pl-5 text-quiet">
-              <li>Keep a laptop plugged in, and close games and screen recorders while the router starts. They can make the start stall.</li>
-              <li>If a start stalls, the app starts it again by itself.</li>
+              <li>Keep a laptop plugged in. If your computer is busy, closing games or screen recorders can help.</li>
+              <li>
+                The app uses a new virtual timer to help the router start faster. If startup stalls or
+                the router stops unexpectedly, the app retries once with the previous timer.
+                You don’t need to change any Windows settings.
+              </li>
               <li>
                 The app looks for a newer version when it opens. When there is one, it asks when to install it: now,
                 when you close, or the next time you open. You can turn the check off in Settings.
@@ -125,6 +149,45 @@ export default function ClientPage() {
             </ul>
           </section>
 
+          <section aria-labelledby="privacy" className="grid max-w-2xl gap-3 text-quiet">
+            <h2 id="privacy" className="m-0 scroll-mt-24 text-xl font-bold text-ink">
+              Optional usage statistics
+            </h2>
+            <p className="m-0">
+              Starting with Windows beta 0.1.0b10, you can help Benjamin Jacobson, the publisher of Full Mesh Labs,
+              find slow starts and confusing steps. Sharing is voluntary. Both install buttons give you the same app
+              and labs. If you upgrade from an older version, you may see the choice on Home.
+            </p>
+            <p className="m-0">
+              <strong className="text-ink">You control sharing.</strong> We rely on your consent. Until you choose
+              to share, the app sends no usage statistics. Withdraw at any time in Settings by turning
+              Optional usage statistics Off. This clears local milestone history and stops future reports.
+              A request already in progress may finish. Your choice is separate from updates, accounts and Feedback.
+            </p>
+            <p className="m-0">
+              <strong className="text-ink">What leaves your PC?</strong> Each message contains one event code.
+              We count first opens and returns, setup results, lab starts and outcomes, broad startup time ranges,
+              checks, progress, completion and trying a second lab. We include no account or device ID, lab name,
+              commands, files or answers. Your choice and a record of milestones, including a scrambled value
+              used to recognize a different lab, stay on this PC.
+            </p>
+            <p className="m-0">
+              <strong className="text-ink">How counts are stored.</strong> Cloudflare handles the connection,
+              including your IP address, and hosts the counters. Processing may take place outside the European
+              Economic Area, including in the US. See{" "}
+              <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">Cloudflare’s transfer safeguards</a>.
+              Our counter does not read or save the IP address. The active database stores only the day, event
+              and total for up to 90 calendar days. Backup copies may remain longer. We cannot separate your
+              contribution from past totals.
+            </p>
+            <p className="m-0">
+              For privacy questions, safeguards or requests for access, correction, deletion, restriction,
+              portability or objection where applicable, email{" "}
+              <a href="mailto:feedback@fullmeshlabs.com">feedback@fullmeshlabs.com</a>.
+              Withdrawal does not affect prior lawful processing. You can complain to your local data protection authority.
+            </p>
+          </section>
+
           <section aria-labelledby="help" className="grid gap-3">
             <h2 id="help" className="m-0 text-xl font-bold">
               If something goes wrong
@@ -132,7 +195,7 @@ export default function ClientPage() {
             <p className="m-0 max-w-2xl text-quiet">
               Use the <strong className="text-ink">Feedback</strong>{" "}button at the top of the app&apos;s window, write
               what happened and choose <strong className="text-ink">Send report</strong>. It comes straight to us, and
-              nothing is sent until you press it.
+              your report is sent only when you choose to send it.
             </p>
             <p className="m-0 max-w-2xl text-quiet">
               To remove the app, open Windows Settings, then Apps, Installed apps, and choose Uninstall beside Full

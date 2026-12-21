@@ -1,0 +1,208 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-01-bridge-the-customers-vlans",
+  "title": "Bridge the customer's VLANs",
+  "summary": "Carry a customer's VLAN 100 and VLAN 200 across the provider link between R2 and R3 with access ports, a trunk and bridge domains. Then give the VLANs a gateway on R2 with IRB, and move the customer's bridging into a virtual switch of its own. Practises JNCIS-SP sections 1 to 3.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "Bridge domains",
+    "Access and trunk ports",
+    "MAC learning",
+    "IRB",
+    "Virtual switch instances"
+  ],
+  "topicGroups": [
+    "switching"
+  ],
+  "estimatedMinutes": 45,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Access ports and a trunk",
+      "goal": "Make R2 and R3 bridge VLANs 100 and 200 for the customer. Each host-facing port carries one VLAN untagged, and the R2-R3 link carries both VLANs tagged. Configure R2 and R3. Practises lessons 1.1, 1.4, 2.2, 2.4 and 2.5."
+    },
+    {
+      "id": "stage-2",
+      "title": "Route between the VLANs",
+      "goal": "Give VLAN 100 and VLAN 200 their gateways on R2, 198.51.100.62/26 and 198.51.100.94/27, so hosts in different VLANs can reach each other. Configure R2 only. Practises lessons 3.1 and 3.2."
+    },
+    {
+      "id": "stage-3",
+      "title": "A virtual switch for the customer",
+      "goal": "Move R2's two bridge domains, their ports and their IRBs into a virtual switch named cust-a, so the customer's bridging is separate from the default switch. The hosts must still reach each other. Configure R2 only. Practises lesson 3.3."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "Host1a",
+      "label": "Host 1a",
+      "context": "logical-system"
+    },
+    {
+      "id": "Host1b",
+      "label": "Host 1b",
+      "context": "logical-system"
+    },
+    {
+      "id": "Host2",
+      "label": "Host 2",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 2,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "Host1a",
+        "label": "Host 1a",
+        "shape": "host",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "ge-0/0/1",
+            "address": "198.51.100.10/26"
+          }
+        ]
+      },
+      {
+        "id": "Host1b",
+        "label": "Host 1b",
+        "shape": "host",
+        "tier": 3,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "ge-0/0/3",
+            "address": "198.51.100.70/27"
+          }
+        ]
+      },
+      {
+        "id": "Host2",
+        "label": "Host 2",
+        "shape": "host",
+        "tier": 3,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "ge-0/0/7",
+            "address": "198.51.100.20/26"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/0",
+          "address": ""
+        },
+        "b": {
+          "node": "Host1a",
+          "interface": "ge-0/0/1",
+          "address": "198.51.100.10/26"
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/2",
+          "address": ""
+        },
+        "b": {
+          "node": "Host1b",
+          "interface": "ge-0/0/3",
+          "address": "198.51.100.70/27"
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/4",
+          "address": ""
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/5",
+          "address": ""
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/6",
+          "address": ""
+        },
+        "b": {
+          "node": "Host2",
+          "interface": "ge-0/0/7",
+          "address": "198.51.100.20/26"
+        },
+        "subnet": ""
+      }
+    ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-12"
+  }
+}

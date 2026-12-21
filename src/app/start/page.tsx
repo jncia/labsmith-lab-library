@@ -3,6 +3,7 @@ import Link from "next/link";
 import { STAGES } from "@/lib/catalog";
 import { Screenshot, type ShotName } from "@/components/screenshot";
 import { getCatalog } from "@/lib/site";
+import { STARTUP_GUIDANCE } from "@/lib/words";
 
 export const metadata: Metadata = {
   title: "Getting started",
@@ -28,7 +29,7 @@ const STEPS: { title: string; body: string; link?: { href: string; label: string
   },
   {
     title: "Start the lab and work through it",
-    body: "The routers take 10 to 25 minutes to start; read the workbook meanwhile. Then work stage by stage and press Check to see which goals you met. Stop lab when you finish: nothing you changed is kept, so every start is fresh.",
+    body: `${STARTUP_GUIDANCE} Read the workbook while you wait. Then work stage by stage and press Check to see which goals you met. Choose Stop lab when you finish. Your changes are discarded so every start is fresh.`,
     shot: "check-all-met",
   },
 ];

@@ -24,7 +24,7 @@ export const SCANNED = ["content/catalog", "content/dev-catalog", "src", "public
 export const LEGACY = ["content/labs", "content/labpacks"];
 // The two files that must spell the patterns out.
 export const SCAN_EXEMPT = ["src/lib/leak-markers.ts", "scripts/validate-catalog.test.mts"];
-const BINARY = /\.(?:ico|png|jpe?g|gif|webp|woff2?|ttf|otf|zip|pdf)$/i;
+const BINARY = /\.(?:ico|png|jpe?g|gif|webp|woff2?|ttf|otf|zip|pdf|mp4|m4s)$/i;
 
 function walk(root: string, rel: string, out: string[]) {
   const abs = path.join(root, rel);

@@ -2,8 +2,10 @@ import Link from "next/link";
 import { LabCatalog, type CatalogCard } from "@/components/lab-catalog";
 import { Faq } from "@/components/faq";
 import { Screenshot, type ShotName } from "@/components/screenshot";
+import { LoopVideo } from "@/components/loop-video";
 import { formatBytes } from "@/lib/catalog";
 import { downloadPath, getCatalog } from "@/lib/site";
+import { STARTUP_GUIDANCE } from "@/lib/words";
 
 // The order follows what learners most want (market research, 2026-12-01):
 // Windows 11 with nothing else to set up, then the Check, then several routers
@@ -65,7 +67,7 @@ const STEPS: { title: string; body: string; shot: ShotName }[] = [
   },
   {
     title: "Work, then Check",
-    body: "The routers take 10 to 25 minutes to start; read the workbook meanwhile. Then work stage by stage and press Check.",
+    body: `${STARTUP_GUIDANCE} Read the workbook while you wait. Then work stage by stage and press Check.`,
     shot: "lab-check",
   },
 ];
@@ -121,6 +123,15 @@ export default function Home() {
               >
                 Browse the labs
               </Link>
+              <Link
+                href="/client#watch"
+                className="inline-flex min-h-12 items-center gap-2 px-1 font-semibold text-ink underline underline-offset-2"
+              >
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden fill="currentColor">
+                  <path d="M4 2l10 6-10 6z" />
+                </svg>
+                Watch the 3-minute tour
+              </Link>
             </div>
             <p className="m-0 text-sm text-quiet">
               For Windows 11 with 12 GB of memory or more.{" "}
@@ -130,7 +141,7 @@ export default function Home() {
               </Link>
             </p>
           </div>
-          <Screenshot name="check-all-met" sizes="(min-width: 1152px) 1104px, calc(100vw - 32px)" priority />
+          <LoopVideo name="home-loop" />
         </div>
       </section>
 
