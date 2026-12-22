@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AccountDownload } from "@/components/account-download";
 import { CopyButton } from "@/components/copy-button";
 import { StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
 import { TopologyDrawing } from "@/components/topology-drawing";
@@ -10,6 +11,9 @@ import { downloadPath, getCatalog } from "@/lib/site";
 import { STARTUP_GUIDANCE } from "@/lib/words";
 
 export const dynamicParams = false;
+
+const BUTTON =
+  "inline-flex min-h-11 items-center justify-center rounded border border-accent bg-accent px-4 font-semibold text-on-accent no-underline";
 
 export function generateStaticParams() {
   const ids = getCatalog().labs.map((lab) => ({ id: lab.id }));
@@ -160,18 +164,13 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
             </p>
             {released && lab.release.download ? (
               <>
-                <a
-                  href={downloadPath("lab", lab.id)}
-                  className="inline-flex min-h-11 items-center justify-center rounded border border-accent bg-accent px-4 font-semibold text-on-accent no-underline"
-                >
-                  {needsAccount ? "Sign in and download" : "Download the lab"}
-                </a>
                 {needsAccount ? (
-                  <p className="m-0 text-sm text-quiet">
-                    The first time, a Full Mesh Labs page asks for your email and sends you a 6-digit code. If you have
-                    no account yet, the same code makes your free account. Then the download starts.
-                  </p>
-                ) : null}
+                  <AccountDownload href={downloadPath("lab", lab.id)} className={BUTTON} />
+                ) : (
+                  <a href={downloadPath("lab", lab.id)} className={BUTTON}>
+                    Download the lab
+                  </a>
+                )}
                 <p className="m-0 text-sm text-quiet">
                   <code>{lab.release.download.fileName}</code>, {formatBytes(lab.release.download.bytes)}. Double-click
                   it to open it in the app. Leave the file as it is.

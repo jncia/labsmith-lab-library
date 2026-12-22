@@ -79,8 +79,9 @@ export function Faq() {
       q: "How does the free account work?",
       a: (
         <p className="m-0">
-          There is no password. You enter your email, we send a 6-digit code, and the first code makes your account.
-          The app asks you to sign in the same way the first time you open a library lab.
+          There is no password. You enter your email and we send you a link that signs you in; the first one makes your
+          account. The app asks you to sign in the first time you open a library lab. Your account page shows the labs
+          you have downloaded. <Link href="/privacy" className="text-ink underline underline-offset-2">What we keep</Link>
         </p>
       ),
     },

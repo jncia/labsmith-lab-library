@@ -251,7 +251,8 @@ export function isIsoDate(value: unknown): value is string {
  * browser and asks any other to sign in first (the app repository's docs/ACCESS.md). An open lab is
  * never served from there, and a free-account lab is never served from anywhere else.
  */
-export const ACCOUNT_DOWNLOADS = "https://accounts.fullmeshlabs.com/download";
+export const ACCOUNTS = "https://accounts.fullmeshlabs.com";
+export const ACCOUNT_DOWNLOADS = `${ACCOUNTS}/download`;
 
 function checkDownload(c: Checker, v: unknown, where: string, extension: string): Download {
   const o = c.obj(v, where);
