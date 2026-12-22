@@ -222,8 +222,8 @@ export default function Home() {
         <div className="grid gap-2">
           <h2 className="m-0 text-2xl font-bold">Labs</h2>
           <p className="m-0 max-w-3xl text-quiet">
-            Labs that come with a course need no account. Library labs need a free account: you sign in with your
-            email and a code, with no password.
+            Labs that come with a course need no account. Library labs need a free account: we email you a
+            link that signs you in, with no password.
           </p>
         </div>
         {catalog.labs.length ? (

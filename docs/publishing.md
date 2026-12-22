@@ -50,6 +50,8 @@ The rule (owner direction, 2026-11-20):
 labs no account"). A collection with `beta: true` is `open` whatever the rule gives, for as long as the flag stays.
 Beta is never shown as a category: the labs stay in their own collection and topic. Its labs are sealed `open`, so
 ending a beta means dropping the flag, sealing each lab again in the tier the rule gives, and replacing its file.
+The troubleshooting labs were the first beta; it ended on 2026-12-21 (owner: "yes make the troubleshooting labs
+require sign in now"). No collection is in beta today.
 
 The app itself needs no account. Two tiers are delivered: `open` and, since 30 November 2026,
 `free-account`. Course entitlement and subscriptions are not built, so a lab in either of those tiers can be
@@ -62,8 +64,10 @@ listed as in review, but the validator refuses to release it. When a tier's deli
   must be exactly `https://accounts.fullmeshlabs.com/download/<lab id>`, and the validator refuses anything
   else (`ACCOUNT_DOWNLOADS` in `src/lib/catalog.ts`).
   - A signed-in browser gets the file straight away.
-  - Any other browser gets a page that signs it in with an email and a 6-digit code (the same code makes the
-    account the first time), then the file.
+  - Any other browser gets a page that emails a sign-in link and a 6-digit code (either makes the account the
+    first time), then the file.
+  - A signed-in browser carries the cookie `fml_in=1` on this domain. The site reads it to say "Account" and
+    "Download the lab" in place of "Sign in" and "Sign in and download"; it opens nothing.
   - The app checks the account again when the lab is opened.
   - The contract is `docs/ACCESS.md` in the app's own repository.
 
