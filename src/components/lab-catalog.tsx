@@ -11,8 +11,8 @@ export type CatalogCard = {
   summary: string;
   level: string;
   levelName: string;
-  collection: string;
-  collectionShort: string;
+  /** The set it belongs to, by the name its filter shows. */
+  set: string;
   topicGroups: string[];
   stages: number;
   minutes: number;
@@ -54,17 +54,17 @@ function Chip({
 export function LabCatalog({
   labs,
   levels,
-  collections,
+  sets,
   topics,
 }: {
   labs: CatalogCard[];
   levels: Option[];
-  collections: Option[];
+  sets: Option[];
   topics: Option[];
 }) {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<string>("all");
-  const [collection, setCollection] = useState<string>("all");
+  const [labSet, setLabSet] = useState<string>("all");
   const [topic, setTopic] = useState<string>("all");
   // "none": only labs that need no account to download.
   const [account, setAccount] = useState<"any" | "none">("any");
@@ -83,15 +83,15 @@ export function LabCatalog({
     return labs.filter(
       (l) =>
         (level === "all" || l.level === level) &&
-        (collection === "all" || l.collection === collection) &&
+        (labSet === "all" || l.set === labSet) &&
         (topic === "all" || l.topicGroups.includes(topic)) &&
         (account === "any" || l.accessId === "open") &&
         words.every((w) => l.searchText.includes(w)),
     );
-  }, [labs, query, level, collection, topic, account]);
+  }, [labs, query, level, labSet, topic, account]);
 
   const usedTopics = topics.filter((t) => labs.some((l) => l.topicGroups.includes(t.id)));
-  const filtered = query || level !== "all" || collection !== "all" || topic !== "all" || account !== "any";
+  const filtered = query || level !== "all" || labSet !== "all" || topic !== "all" || account !== "any";
 
   return (
     <div className="grid gap-5">
@@ -129,12 +129,12 @@ export function LabCatalog({
         <fieldset className="grid gap-2">
           <legend className="mb-1.5 text-sm font-semibold">Set</legend>
           <div className="flex flex-wrap gap-2">
-            <Chip pressed={collection === "all"} onClick={() => setCollection("all")}>
+            <Chip pressed={labSet === "all"} onClick={() => setLabSet("all")}>
               All
             </Chip>
-            {collections.map((c) => (
-              <Chip key={c.id} pressed={collection === c.id} onClick={() => setCollection(c.id)} title={c.note}>
-                {c.name}
+            {sets.map((s) => (
+              <Chip key={s.id} pressed={labSet === s.id} onClick={() => setLabSet(s.id)} title={s.note}>
+                {s.name}
               </Chip>
             ))}
           </div>
@@ -176,7 +176,7 @@ export function LabCatalog({
             onClick={() => {
               setQuery("");
               setLevel("all");
-              setCollection("all");
+              setLabSet("all");
               setTopic("all");
               setAccount("any");
             }}
@@ -197,7 +197,7 @@ export function LabCatalog({
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusPill status={l.status} />
                   {l.topicGroups.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
-                  <span className="text-xs font-semibold text-quiet">{l.collectionShort}</span>
+                  <span className="text-xs font-semibold text-quiet">{l.set}</span>
                 </div>
                 <h3 className="m-0 text-[1.05rem] font-bold leading-snug group-hover:underline">{l.title}</h3>
                 <p className="m-0 line-clamp-3 text-sm text-quiet">{l.summary}</p>
