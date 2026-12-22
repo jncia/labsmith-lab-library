@@ -4,6 +4,7 @@ import { Faq } from "@/components/faq";
 import { Screenshot, type ShotName } from "@/components/screenshot";
 import { LoopVideo } from "@/components/loop-video";
 import { formatBytes } from "@/lib/catalog";
+import { labSets } from "@/lib/lab-sets";
 import { downloadPath, getCatalog } from "@/lib/site";
 import { STARTUP_GUIDANCE } from "@/lib/words";
 
@@ -82,8 +83,7 @@ export default function Home() {
     summary: l.summary,
     level: l.collection.level,
     levelName: levelName.get(l.collection.level) ?? l.collection.level,
-    collection: l.collection.id,
-    collectionShort: l.collection.short,
+    set: l.collection.short,
     topicGroups: l.topicGroups,
     stages: l.stages.length,
     minutes: l.estimatedMinutes,
@@ -235,9 +235,7 @@ export default function Home() {
               disabled: !catalog.labs.some((x) => x.collection.level === l.id),
               note: l.note,
             }))}
-            collections={catalog.collections
-              .filter((c) => catalog.labs.some((x) => x.collection.id === c.id))
-              .map((c) => ({ id: c.id, name: c.short, note: c.summary }))}
+            sets={labSets(catalog.collections, new Set(catalog.labs.map((l) => l.collection.id)))}
             topics={catalog.topicGroups}
           />
         ) : (
