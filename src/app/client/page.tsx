@@ -237,7 +237,11 @@ export default function ClientPage() {
             )}
             <p className="m-0 text-sm text-quiet">
               Version {client.version} ({client.channel}). <code className="break-all">{client.fileName}</code>,{" "}
-              {formatBytes(client.bytes)}. Signed by {client.publisher}.
+              {formatBytes(client.bytes)}. Signed by {client.publisher}. Includes{" "}
+              <Link href="/open-source" className="text-quiet underline decoration-line underline-offset-2 hover:text-ink">
+                open-source software
+              </Link>
+              .
             </p>
             <details className="text-sm">
               <summary className="cursor-pointer text-quiet">SHA-256</summary>
