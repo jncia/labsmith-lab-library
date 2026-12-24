@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run validate && next build && node scripts/write-hosting-files.mts",
+    "build": "npm run validate && next build && node scripts/write-hosting-files.mts && node scripts/check-pages.mts",
     "preview": "wrangler dev",
     "deploy": "SITE_ENV=production npm run build && wrangler deploy",
     "lint": "eslint",
