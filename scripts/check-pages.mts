@@ -40,8 +40,7 @@ export function pageProblems(catalog: Catalog, outDir: string): string[] {
     if (facts.isAccessibleForFree !== !paid) problems.push(`${lab.id}: is ${paid ? "paid" : "free"}, but its page tells search engines otherwise`);
     if (paid && /"(?:offers|price)"/.test(data?.[1] ?? "")) problems.push(`${lab.id}: its page names an offer`);
     if (paid) {
-      const level = catalog.levels.find((l) => l.id === lab.collection.level);
-      const w = paidWords(lab.access, level?.name ?? lab.collection.title);
+      const w = paidWords(catalog, lab);
       says(w.comesWith);
       if (w.notOpen) says(w.notOpen);
     } else says(`${lab.access.name}.`);

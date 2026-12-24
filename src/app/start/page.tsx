@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isPaid, levelNames, levelsInTier } from "@/lib/access";
+import { isPaid, levelNames, levelsInTier, whatPaidOpens } from "@/lib/access";
 import { STAGES } from "@/lib/catalog";
 import { Screenshot, type ShotName } from "@/components/screenshot";
 import { getCatalog } from "@/lib/site";
@@ -119,7 +119,7 @@ export default function StartPage() {
           </table>
         </div>
         <p className="m-0 text-sm text-quiet">
-          The app itself is free and needs no account.{" "}
+          The app itself is free and needs no account. {whatPaidOpens(catalog)}{" "}
           {closed.length ? `Not open yet: ${closed.join(", and ")}.` : ""}
         </p>
         {freer.length ? (

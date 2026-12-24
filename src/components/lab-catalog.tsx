@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PaidTag, StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
-import { isPaid, wantedAccess } from "@/lib/access";
+import { isFoundBy, isPaid, wantedAccess } from "@/lib/access";
 import { labCount } from "@/lib/words";
 
 export type CatalogCard = {
@@ -63,7 +63,7 @@ export function LabCatalog({
   levels: Option[];
   sets: Option[];
   topics: Option[];
-  /** The access tiers that have labs. */
+  /** The access tiers that find a lab: the subscription finds the paid course labs too. */
   tiers: Option[];
 }) {
   const [query, setQuery] = useState("");
@@ -89,7 +89,7 @@ export function LabCatalog({
         (level === "all" || l.level === level) &&
         (labSet === "all" || l.set === labSet) &&
         (topic === "all" || l.topicGroups.includes(topic)) &&
-        (access === "all" || l.accessId === access) &&
+        (access === "all" || isFoundBy(access, l.accessId)) &&
         words.every((w) => l.searchText.includes(w)),
     );
   }, [labs, query, level, labSet, topic, access]);

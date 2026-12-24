@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import YAML from "yaml";
-import { isPaid, levelsInTier, paidInList, paidWords, tiersWithLabs, wantedAccess } from "../src/lib/access.ts";
+import { isFoundBy, isPaid, levelsInTier, paidInList, paidWords, tiersWithLabs, wantedAccess, whatPaidOpens } from "../src/lib/access.ts";
 import { ACCOUNT_DOWNLOADS, CatalogError, loadCatalog, type Catalog } from "../src/lib/catalog.ts";
 import { downloadRedirects } from "../src/lib/hosting.ts";
 import { pageProblems } from "./check-pages.mts";
@@ -122,29 +122,64 @@ test("a paid lab is listed always, and released only when the site can hand it o
 test("the words of a paid lab follow what can be got today", () => {
   const words = (state: State) => {
     const c = load(testDir(state));
-    const of = (id: string) => paidWords(c.access.find((a) => a.id === id)!, "JNCIP-SP");
-    return { course: of("course"), subscription: of("subscription"), list: paidInList(c) };
+    const of = (id: string) => paidWords(c, c.labs.find((l) => l.id === id)!);
+    return { course: of("test-professional-course-one"), subscription: of("test-professional-library-one"), list: paidInList(c) };
   };
   const closed = words("closed");
-  assert.deepEqual(closed.subscription, { comesWith: "Part of the Full Mesh Labs subscription.", notOpen: "The subscription is not open yet.", get: null });
-  assert.deepEqual(closed.course, { comesWith: "Comes with the JNCIP-SP course.", notOpen: "The JNCIP-SP course is not open yet.", get: null });
-  assert.match(closed.list!, /^Labs marked With a course or Subscription are paid.* Paid courses and the subscription are not open yet\.$/);
+  assert.deepEqual(closed.subscription, { comesWith: "Part of the Full Mesh Labs subscription.", notOpen: "The subscription is not open yet.", get: [] });
+  assert.deepEqual(closed.course, {
+    comesWith: "Comes with the JNCIP-SP course or the Full Mesh Labs subscription.",
+    notOpen: "The JNCIP-SP course and the subscription are not open yet.",
+    get: [],
+  });
+  assert.match(closed.list!, /^Labs marked “Course or subscription” or “Subscription” are paid.* Paid courses and the subscription are not open yet\.$/);
   const sale = words("on-sale");
-  assert.deepEqual(sale.subscription.get, { label: "Get the subscription", href: "https://example.com/subscription" });
-  assert.deepEqual(sale.course.get, { label: "Get the JNCIP-SP course", href: "https://example.com/course" });
+  const subscribe = { label: "Get the subscription", href: "https://example.com/subscription" };
+  assert.deepEqual(sale.subscription.get, [subscribe]);
+  assert.deepEqual(sale.course.get, [{ label: "Get the JNCIP-SP course", href: "https://example.com/course" }, subscribe]);
   assert.equal(sale.subscription.notOpen ?? sale.course.notOpen, null);
   assert.doesNotMatch(sale.list!, /not open/);
+});
+
+test("a course lab with only one of its two ways on sale offers that one and says the other is not open yet", () => {
+  const c = load(testDir("on-sale"));
+  const course = c.labs.find((l) => l.id === "test-expert-course-one")!;
+  const closed = (id: string) => paidWords({ ...c, access: c.access.map((a) => (a.id === id ? { ...a, onSale: false } : a)) }, course);
+  assert.deepEqual([closed("subscription").notOpen, closed("subscription").get.map((g) => g.label)], ["The subscription is not open yet.", ["Get the JNCIE-SP course"]]);
+  assert.deepEqual([closed("course").notOpen, closed("course").get.map((g) => g.label)], ["The JNCIE-SP course is not open yet.", ["Get the subscription"]]);
+});
+
+test("the subscription is every practice lab, wherever the tiers are explained", () => {
+  const c = load(COMMITTED);
+  assert.equal(whatPaidOpens(c), "The subscription opens every practice lab. A JNCIP or JNCIE course opens its own labs.");
+  assert.ok(paidInList(load(testDir("closed")))!.includes(whatPaidOpens(c)));
+  const said = (id: string) => c.access.filter((a) => a.id === id).map((a) => [a.short, a.note])[0];
+  assert.deepEqual(said("course"), ["Course or subscription", "Comes with its course or the Full Mesh Labs subscription."]);
+  assert.deepEqual(said("subscription"), ["Subscription", "Every practice lab, course labs included."]);
 });
 
 test("the list has one access filter for each tier that has labs, and an address can choose one", () => {
   const names = (c: Catalog) => tiersWithLabs(c.access, c.labs).map((a) => a.short);
   assert.deepEqual(names(load(COMMITTED)), ["No account", "Free account"]);
-  assert.deepEqual(names(load(testDir("closed"))), ["No account", "Free account", "With a course", "Subscription"]);
+  assert.deepEqual(names(load(testDir("closed"))), ["No account", "Free account", "Course or subscription", "Subscription"]);
   const known = ["open", "subscription"];
   assert.equal(wantedAccess("?access=subscription", known), "subscription");
   assert.equal(wantedAccess("?access=course", known), null);
   assert.equal(wantedAccess("?account=none", known), "open", "the address in use before this filter had tiers");
   assert.equal(wantedAccess("", known), null);
+});
+
+test("the subscription filter also finds the paid course labs, and no other filter finds more than its own", () => {
+  const { access, labs } = load(testDir("closed"));
+  const paid = labs.filter((l) => isPaid(l.access.id));
+  const course = paid.filter((l) => l.access.id === "course");
+  const found = (chosen: string, from = labs) => from.filter((l) => isFoundBy(chosen, l.access.id));
+  assert.deepEqual(found("subscription"), paid);
+  assert.ok(course.length > 0 && course.length < paid.length);
+  assert.deepEqual(found("course"), course);
+  for (const id of ["open", "free-account"]) assert.deepEqual(found(id), labs.filter((l) => l.access.id === id));
+  // With course labs alone in the list the subscription still has its button, because it opens them.
+  assert.deepEqual(tiersWithLabs(access, course).map((a) => a.id), ["course", "subscription"]);
 });
 
 test("the check of the built pages tells a paid page that is marked free, says too little or lacks its download", () => {

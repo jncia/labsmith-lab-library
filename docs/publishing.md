@@ -39,12 +39,12 @@ and run names never cross.
 
 ## Access
 
-The rule (owner direction, 2026-11-20; the JNCIS library changed from a free account to the subscription on
-2026-12-24):
+The rule (owner direction, 2026-11-20; on 2026-12-24 the JNCIS library changed from a free account to the
+subscription, and the subscription came to open every practice lab, course labs included):
 
 | | JNCIA | JNCIS | JNCIP and JNCIE |
 | --- | --- | --- | --- |
-| Course labs | free, no account | free, no account | with the course purchase |
+| Course labs | free, no account | free, no account | with the course purchase or the Full Mesh Labs subscription |
 | Practice library | free account | Full Mesh Labs subscription | Full Mesh Labs subscription |
 
 **Exceptions.** One lab can be freer than the rule, by an `exception` in its entry with the tier (`access`), the
@@ -87,14 +87,18 @@ refuses to release it. When a tier's delivery exists, set its `delivered: true` 
 
 ### Paid labs
 
+The subscription opens every practice lab; a course opens its own. A paid course lab is in the tier `course` and a
+paid library lab in the tier `subscription`; the site says of a course lab that either opens it, and the list's
+Subscription filter finds both.
+
 A paid lab is listed like any other and its whole page is open to everybody. The page says what the lab comes with,
 carries the tier as a tag, and is not marked as free for search engines. Two facts in the tier decide the rest:
 
 | `delivered` | `onSale` | The page |
 | --- | --- | --- |
-| `false` | `false` | the lab can only be in review: "Coming soon", and that the subscription or course is not open yet |
+| `false` | `false` | the lab can only be in review: "Coming soon", and what is not open yet: the subscription, or for a course lab the course and the subscription |
 | `true` | `false` | "Sign in and download" for people who have access already, and that it is not open yet |
-| `true` | `true` | the same button, and one that leads to `saleUrl` |
+| `true` | `true` | the same button, and one that leads to `saleUrl`; a course lab has one for each of its two ways that is on sale |
 
 The validator refuses `onSale: true` without a `saleUrl`, and for a tier that is not delivered.
 

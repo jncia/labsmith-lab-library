@@ -11,7 +11,7 @@ export function StatusPill({ status }: { status: "in-review" | "released" }) {
   );
 }
 
-// A paid lab says so first, wherever it is listed: "Subscription" or "With a course". A free lab has no such tag.
+// A paid lab says so first, wherever it is listed: "Subscription" or "Course or subscription". A free lab has no such tag.
 export function PaidTag({ children }: { children: React.ReactNode }) {
   return (
     <span className="inline-block rounded-full border border-accent bg-accent px-2 py-px text-xs font-semibold text-on-accent">

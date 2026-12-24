@@ -49,7 +49,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const others = lab.devices.filter((d) => d.context === "logical-system").map((d) => d.label);
   const released = lab.release.status === "released" && lab.release.download;
   const signIn = needsAccount(lab.access.id);
-  const paid = isPaid(lab.access.id) ? paidWords(lab.access, level?.name ?? lab.collection.title) : null;
+  const paid = isPaid(lab.access.id) ? paidWords(catalog, lab) : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -178,11 +178,11 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
                     Download the lab
                   </a>
                 )}
-                {paid?.get ? (
-                  <a href={paid.get.href} className={BUTTON_QUIET}>
-                    {paid.get.label}
+                {paid?.get.map((g) => (
+                  <a key={g.label} href={g.href} className={BUTTON_QUIET}>
+                    {g.label}
                   </a>
-                ) : null}
+                ))}
                 <p className="m-0 text-sm text-quiet">
                   <code>{lab.release.download.fileName}</code>, {formatBytes(lab.release.download.bytes)}. Double-click
                   it to open it in the app. Leave the file as it is.

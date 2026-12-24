@@ -58,7 +58,7 @@ export type Level = {
   note: string;
 };
 
-/** What a learner needs to download a lab: no account, a free account, the course, or a subscription. */
+/** What a learner needs to download a lab: no account, a free account, the course (or the subscription, which opens every lab), or the subscription. */
 export type AccessTier = {
   id: string;
   name: string;

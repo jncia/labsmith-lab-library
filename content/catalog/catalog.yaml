@@ -96,26 +96,29 @@ access:
     note: We email you a link that signs you in; there is no password.
     delivered: true
   - id: course
-    name: With the course
-    short: With a course
-    note: Comes with the course purchase.
+    name: With the course or the subscription
+    short: Course or subscription
+    note: Comes with its course or the Full Mesh Labs subscription.
     delivered: false
     onSale: false
   - id: subscription
     name: Full Mesh Labs subscription
     short: Subscription
-    note: Part of the Full Mesh Labs subscription.
+    note: Every practice lab, course labs included.
     delivered: false
     onSale: false
 
-# The access rule (owner direction, 2026-11-20; library labs at specialist level
-# changed on 2026-12-24, owner direction, from a free account to the
-# subscription). Course labs at associate and specialist level need no account;
-# at professional and expert level they come with the course purchase. Library
-# labs need a free account at associate level and a Full Mesh Labs subscription
-# at every level above it. A collection's access follows from its kind and its
-# level's stage; it is never set by hand. One lab can be freer than the rule by
-# a written `exception` (access, why, since), which `npm run validate` prints.
+# The access rule (owner direction, 2026-11-20 and 2026-12-24). Course labs need
+# no account at associate and specialist level; at professional and expert level
+# they come with the course purchase or the subscription. Library labs need a
+# free account at associate level and the subscription at every level above it.
+# Owner direction of 2026-12-24: library labs at specialist level need the
+# subscription (they needed a free account), and the subscription opens every
+# practice lab, so it opens the tier `course` as well.
+#
+# A collection's access follows from its kind and its level's stage; it is never
+# set by hand. One lab can be freer than the rule by a written `exception`
+# (access, why, since), which `npm run validate` prints.
 accessRule:
   course:
     associate: open
