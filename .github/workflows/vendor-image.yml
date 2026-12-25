@@ -1,0 +1,38 @@
+name: router image check
+
+# Every Monday: is Juniper's vJunos-router download still where the app sends
+# learners, and has Juniper released a newer version than the labs were made
+# on? See scripts/check-vendor-image.mts. A failed run is emailed by GitHub; a
+# newer release opens one issue.
+on:
+  schedule:
+    - cron: "17 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: check
+        run: node scripts/check-vendor-image.mts
+      # One issue per new release, even when the run also failed.
+      - if: always() && steps.check.outputs.newer != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEWER: ${{ steps.check.outputs.newer }}
+        run: |
+          title="Juniper has released $NEWER"
+          found=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search "\"$title\" in:title" --json title -q ".[] | select(.title == \"$title\") | .title")
+          if [ -z "$found" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "Juniper's downloads page now offers $NEWER, newer than the release the labs were made on. Learners who download the newest version will run labs on it. Try a lab or two on it and note anything that differs, then close this issue. Found by the weekly router image check."
+          fi
