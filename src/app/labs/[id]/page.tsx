@@ -3,17 +3,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AccountDownload } from "@/components/account-download";
 import { CopyButton } from "@/components/copy-button";
-import { StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
+import { PaidTag, StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
 import { TopologyDrawing } from "@/components/topology-drawing";
+import { isPaid, needsAccount, paidWords } from "@/lib/access";
 import { formatBytes } from "@/lib/catalog";
 import { NO_LABS_PLACEHOLDER } from "@/lib/hosting";
 import { downloadPath, getCatalog } from "@/lib/site";
-import { STARTUP_GUIDANCE } from "@/lib/words";
+import { listNames, STARTUP_GUIDANCE } from "@/lib/words";
 
 export const dynamicParams = false;
 
 const BUTTON =
   "inline-flex min-h-11 items-center justify-center rounded border border-accent bg-accent px-4 font-semibold text-on-accent no-underline";
+
+const BUTTON_QUIET =
+  "inline-flex min-h-11 items-center justify-center rounded border border-line bg-card px-4 font-semibold text-ink no-underline hover:bg-selected";
 
 export function generateStaticParams() {
   const ids = getCatalog().labs.map((lab) => ({ id: lab.id }));
@@ -35,11 +39,6 @@ export async function generateMetadata({ params }: PageProps<"/labs/[id]">): Pro
   };
 }
 
-function listNames(names: string[]) {
-  if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
 export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const { id } = await params;
   const lab = findLab(id);
@@ -49,7 +48,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const main = lab.devices.find((d) => d.context === "main");
   const others = lab.devices.filter((d) => d.context === "logical-system").map((d) => d.label);
   const released = lab.release.status === "released" && lab.release.download;
-  const needsAccount = lab.collection.access.id === "free-account";
+  const signIn = needsAccount(lab.access.id);
+  const paid = isPaid(lab.access.id) ? paidWords(catalog, lab) : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -60,7 +60,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
     educationalLevel: level?.name,
     teaches: lab.topics.join(", "),
     timeRequired: `PT${lab.estimatedMinutes}M`,
-    isAccessibleForFree: true,
+    isAccessibleForFree: !paid,
   };
 
   return (
@@ -76,6 +76,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
       <header className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={lab.release.status} />
+          {paid ? <PaidTag>{lab.access.short}</PaidTag> : null}
           {lab.topicGroups.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
           <span className="text-sm text-quiet">
             {level?.name} · {lab.collection.title}
@@ -159,22 +160,33 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         <aside className="grid content-start gap-4 lg:sticky lg:top-4">
           <div className="grid gap-3 rounded-lg border border-line bg-card p-4">
             <h2 className="m-0 text-lg font-bold">Download</h2>
-            <p className="m-0 text-sm text-quiet">
-              <strong className="text-ink">{lab.collection.access.name}.</strong> {lab.collection.access.note}
-            </p>
+            {paid ? (
+              <p className="m-0 text-sm text-quiet">
+                <strong className="text-ink">{paid.comesWith}</strong> {paid.notOpen}
+              </p>
+            ) : (
+              <p className="m-0 text-sm text-quiet">
+                <strong className="text-ink">{lab.access.name}.</strong> {lab.access.note}
+              </p>
+            )}
             {released && lab.release.download ? (
               <>
-                {needsAccount ? (
-                  <AccountDownload href={downloadPath("lab", lab.id)} className={BUTTON} />
+                {signIn ? (
+                  <AccountDownload href={downloadPath("lab", lab.id)} className={BUTTON} paid={Boolean(paid)} />
                 ) : (
                   <a href={downloadPath("lab", lab.id)} className={BUTTON}>
                     Download the lab
                   </a>
                 )}
+                {paid?.get.map((g) => (
+                  <a key={g.label} href={g.href} className={BUTTON_QUIET}>
+                    {g.label}
+                  </a>
+                ))}
                 <p className="m-0 text-sm text-quiet">
                   <code>{lab.release.download.fileName}</code>, {formatBytes(lab.release.download.bytes)}. Double-click
                   it to open it in the app. Leave the file as it is.
-                  {needsAccount ? " The app asks you to sign in with the same email the first time you open it." : ""}
+                  {signIn ? " The app asks you to sign in with the same email the first time you open it." : ""}
                 </p>
                 {lab.release.needsApp ? (
                   <p className="m-0 text-sm text-quiet">

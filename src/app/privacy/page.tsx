@@ -43,13 +43,13 @@ export default function PrivacyPage() {
       </Part>
 
       <Part id="account" title="If you make an account">
-        <p className="m-0">A free account opens the library labs. We keep:</p>
+        <p className="m-0">Some labs need an account. If you make one, we keep:</p>
         <ul className="m-0 grid list-disc gap-1 pl-5">
           <li>your email address, and the date you made the account</li>
-          <li>which library labs you downloaded here, when, and how many times</li>
+          <li>which labs you downloaded with your account, when, and how many times</li>
           <li>for each computer where you sign in to the app, the date you signed in and the date it last checked your access</li>
           <li>whether you want an email when new labs come out</li>
-          <li>anything you have bought, if paid access is ever added to your account</li>
+          <li>what you have bought or been given, so that its labs open for you</li>
         </ul>
         <p className="m-0">
           We use this to sign you in, give you the labs your account includes and show you your own history. We do not
@@ -101,8 +101,8 @@ export default function PrivacyPage() {
       <Part id="who" title="Who else handles it">
         <p className="m-0">
           Cloudflare hosts this site and the account service, so it handles your internet address when you connect.
-          Resend delivers our emails, so it handles your email address. GitHub hosts the app and the course lab files you
-          download. They may process information outside your country, including in the United States.
+          Resend delivers our emails, so it handles your email address. GitHub hosts the app and the lab files that need no
+          account. They may process information outside your country, including in the United States.
         </p>
       </Part>
 
@@ -115,7 +115,7 @@ export default function PrivacyPage() {
           to ask for a copy of your information, to correct it, to have it deleted or to object to how it is used. You can also complain
           to your local data protection authority.
         </p>
-        <p className="m-0 text-sm">Last changed 21 December 2026.</p>
+        <p className="m-0 text-sm">Last changed 24 December 2026.</p>
       </Part>
     </div>
   );

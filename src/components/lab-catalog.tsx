@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
+import { PaidTag, StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
+import { isFoundBy, isPaid, wantedAccess } from "@/lib/access";
 import { labCount } from "@/lib/words";
 
 export type CatalogCard = {
@@ -17,7 +18,7 @@ export type CatalogCard = {
   stages: number;
   minutes: number;
   access: string;
-  /** The access tier's id: `open` needs no account. */
+  /** The access tier's id, which the Access filter goes by. */
   accessId: string;
   status: "in-review" | "released";
   searchText: string;
@@ -56,27 +57,30 @@ export function LabCatalog({
   levels,
   sets,
   topics,
+  tiers,
 }: {
   labs: CatalogCard[];
   levels: Option[];
   sets: Option[];
   topics: Option[];
+  /** The access tiers that find a lab: the subscription finds the paid course labs too. */
+  tiers: Option[];
 }) {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<string>("all");
   const [labSet, setLabSet] = useState<string>("all");
   const [topic, setTopic] = useState<string>("all");
-  // "none": only labs that need no account to download.
-  const [account, setAccount] = useState<"any" | "none">("any");
-  // A link can open the list on one topic, such as /?topic=troubleshooting#labs, or on labs that need no account,
-  // /?account=none#labs.
+  const [access, setAccess] = useState<string>("all");
+  // A link can open the list on one topic, such as /?topic=troubleshooting#labs, or on one kind of access
+  // (wantedAccess in src/lib/access.ts).
   useEffect(() => {
     const address = new URLSearchParams(window.location.search);
     const wanted = address.get("topic");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the address after the static page loads
     if (wanted && topics.some((t) => t.id === wanted)) setTopic(wanted);
-    if (address.get("account") === "none") setAccount("none");
-  }, [topics]);
+    const tier = wantedAccess(window.location.search, tiers.map((t) => t.id));
+    if (tier) setAccess(tier);
+  }, [topics, tiers]);
 
   const shown = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -85,13 +89,13 @@ export function LabCatalog({
         (level === "all" || l.level === level) &&
         (labSet === "all" || l.set === labSet) &&
         (topic === "all" || l.topicGroups.includes(topic)) &&
-        (account === "any" || l.accessId === "open") &&
+        (access === "all" || isFoundBy(access, l.accessId)) &&
         words.every((w) => l.searchText.includes(w)),
     );
-  }, [labs, query, level, labSet, topic, account]);
+  }, [labs, query, level, labSet, topic, access]);
 
   const usedTopics = topics.filter((t) => labs.some((l) => l.topicGroups.includes(t.id)));
-  const filtered = query || level !== "all" || labSet !== "all" || topic !== "all" || account !== "any";
+  const filtered = query || level !== "all" || labSet !== "all" || topic !== "all" || access !== "all";
 
   return (
     <div className="grid gap-5">
@@ -153,14 +157,16 @@ export function LabCatalog({
           </div>
         </fieldset>
         <fieldset className="grid gap-2">
-          <legend className="mb-1.5 text-sm font-semibold">Account</legend>
+          <legend className="mb-1.5 text-sm font-semibold">Access</legend>
           <div className="flex flex-wrap gap-2">
-            <Chip pressed={account === "any"} onClick={() => setAccount("any")}>
-              Any
+            <Chip pressed={access === "all"} onClick={() => setAccess("all")}>
+              All
             </Chip>
-            <Chip pressed={account === "none"} onClick={() => setAccount("none")} title="Download straight away: no sign-up and no email address.">
-              No account needed
-            </Chip>
+            {tiers.map((t) => (
+              <Chip key={t.id} pressed={access === t.id} onClick={() => setAccess(t.id)} title={t.note}>
+                {t.name}
+              </Chip>
+            ))}
           </div>
         </fieldset>
       </div>
@@ -178,7 +184,7 @@ export function LabCatalog({
               setLevel("all");
               setLabSet("all");
               setTopic("all");
-              setAccount("any");
+              setAccess("all");
             }}
           >
             Clear
@@ -196,6 +202,7 @@ export function LabCatalog({
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusPill status={l.status} />
+                  {isPaid(l.accessId) ? <PaidTag>{l.access}</PaidTag> : null}
                   {l.topicGroups.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
                   <span className="text-xs font-semibold text-quiet">{l.set}</span>
                 </div>

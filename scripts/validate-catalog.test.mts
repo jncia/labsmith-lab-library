@@ -74,12 +74,12 @@ function catalog(overrides: Record<string, unknown> = {}) {
     access: [
       { id: "open", name: "Free, no account", short: "No account", note: "No sign-up.", delivered: true },
       { id: "free-account", name: "Free account", short: "Free account", note: "Free with an account.", delivered: false },
-      { id: "course", name: "With the course", short: "With the course", note: "With the course.", delivered: false },
-      { id: "subscription", name: "LabPack subscription", short: "Subscription", note: "Subscription.", delivered: false },
+      { id: "course", name: "With the course", short: "With the course", note: "With the course.", delivered: false, onSale: false },
+      { id: "subscription", name: "LabPack subscription", short: "Subscription", note: "Subscription.", delivered: false, onSale: false },
     ],
     accessRule: {
       course: { associate: "open", specialist: "open", professional: "course", expert: "course" },
-      library: { associate: "free-account", specialist: "free-account", professional: "subscription", expert: "subscription" },
+      library: { associate: "free-account", specialist: "subscription", professional: "subscription", expert: "subscription" },
     },
     collections: [{ id: "lib", title: "Course", short: "Course", summary: "Course labs.", level: "jncia-junos", kind: "course", unlistedInReview: 0 }],
     topicGroups: [{ id: "static", name: "Static routing" }],
@@ -234,7 +234,7 @@ test("access is never set by hand, and the rule names only known tiers", () => {
   expectProblem(problems(catalog({ collections: handSet })), "access is not set by hand");
   const badRule = {
     course: { associate: "open", specialist: "open", professional: "course", expert: "vip" },
-    library: { associate: "free-account", specialist: "free-account", professional: "subscription", expert: "subscription" },
+    library: { associate: "free-account", specialist: "subscription", professional: "subscription", expert: "subscription" },
   };
   expectProblem(problems(catalog({ accessRule: badRule })), "vip is not in access");
 });
@@ -365,6 +365,40 @@ test("the extractor refuses unknown contracts and unqualified packets", () => {
   assert.throws(() => extract(packetDir(copy)), /qualification is for another lab/);
   assert.equal(extract(packetDir(copy), PACKET.qualification[0].labId).id, "course-copy-of-it");
   assert.throws(() => extract(packetDir(copy), "some-other-lab"), /qualification is for another lab/);
+});
+
+test("the extractor refuses a line of the worked answers, and a reveal it does not know", () => {
+  const dir = packetDir({ ...PACKET, stages: [{ ...PACKET.stages[0], goal: "Type set routing-options static route 0.0.0.0/0  next-hop 192.0.2.1 and look." }] });
+  assert.ok(extract(dir));
+  fs.mkdirSync(path.join(dir, "solutions/stage-1"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "solutions/stage-1/r1.set"), "# answer\nset routing-options static route 0.0.0.0/0 next-hop 192.0.2.1\n");
+  assert.throws(() => extract(dir), /would show a line of the worked answer/);
+  assert.throws(() => extract(packetDir({ ...PACKET, stageReveal: "by-date" })), /stageReveal by-date is unknown/);
+});
+
+test("the extractor reads no workbook, no answers' text and no hints into the public file", () => {
+  const secret = "The words only a learner with the lab may read";
+  const dir = packetDir({ ...PACKET, workbook: secret, stages: [{ ...PACKET.stages[0], hints: [{ level: "where", text: secret }], solution: secret, doneWhen: [secret] }] });
+  for (const f of ["workbook.md", "solutions.md"]) fs.writeFileSync(path.join(dir, f), secret);
+  assert.ok(!JSON.stringify(extract(dir)).includes(secret));
+});
+
+test("a field the site does not know is refused in a lab's public file", () => {
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, workbook: "Step 1" } }), "workbook is not a field of a lab's public metadata");
+  const stages = [{ ...LAB.stages[0], hints: ["Look at R1"] }];
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, stages } }), "stages[0].hints is not a field");
+});
+
+test("no part of a packet may lie in a folder the site is built from", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "packet-scan-"));
+  for (const f of ["public/a.labpack", "public/x/workbook.md", "public/x/solutions/stage-1/r1.set", "public/x/solutions.md", "public/about-workbooks.md"]) {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), "plain\n");
+  }
+  assert.deepEqual(
+    scanFiles(root, ["public"]).map((h) => h.file).sort(),
+    ["public/a.labpack", "public/x/solutions.md", "public/x/solutions/stage-1/r1.set", "public/x/workbook.md"],
+  );
 });
 
 test("splitSummary moves a prerequisite sentence wherever it sits", () => {

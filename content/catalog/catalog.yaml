@@ -79,6 +79,11 @@ levels:
 # What a learner needs to download a lab. `delivered` says whether the site can
 # hand out a download in that tier today; a lab in a tier that is not delivered
 # cannot be released (the validator refuses it).
+#
+# A paid tier also says `onSale`: whether a visitor can get it today. While it is
+# false, its labs say that it is not open yet, and someone who has access already
+# can still sign in and download. When it is true, `saleUrl` is the https address
+# a button on the lab's page leads to.
 access:
   - id: open
     name: Free, no account
@@ -91,21 +96,29 @@ access:
     note: We email you a link that signs you in; there is no password.
     delivered: true
   - id: course
-    name: With the course
-    short: With the course
-    note: Comes with the course purchase.
+    name: With the course or the subscription
+    short: Course or subscription
+    note: Comes with its course or the Full Mesh Labs subscription.
     delivered: false
+    onSale: false
   - id: subscription
     name: Full Mesh Labs subscription
     short: Subscription
-    note: Part of the Full Mesh Labs subscription.
+    note: Every practice lab, course labs included.
     delivered: false
+    onSale: false
 
-# The access rule (owner direction, 2026-11-20): course labs at associate and
-# specialist level need no account; library labs there need a free account.
-# At professional and expert level, course labs come with the course purchase
-# and library labs need a Full Mesh Labs subscription. A collection's access follows
-# from its kind and its level's stage; it is never set by hand.
+# The access rule (owner direction, 2026-11-20 and 2026-12-24). Course labs need
+# no account at associate and specialist level; at professional and expert level
+# they come with the course purchase or the subscription. Library labs need a
+# free account at associate level and the subscription at every level above it.
+# Owner direction of 2026-12-24: library labs at specialist level need the
+# subscription (they needed a free account), and the subscription opens every
+# practice lab, so it opens the tier `course` as well.
+#
+# A collection's access follows from its kind and its level's stage; it is never
+# set by hand. One lab can be freer than the rule by a written `exception`
+# (access, why, since), which `npm run validate` prints.
 accessRule:
   course:
     associate: open
@@ -114,7 +127,7 @@ accessRule:
     expert: course
   library:
     associate: free-account
-    specialist: free-account
+    specialist: subscription
     professional: subscription
     expert: subscription
 
@@ -141,7 +154,8 @@ collections:
     level: jncis-sp
     kind: library
     # These labs were open to everyone while they were in beta. Since 2026-12-21 they need a free account (owner:
-    # "yes make the troubleshooting labs require sign in now"), which is what the rule gives a library at this level.
+    # "yes make the troubleshooting labs require sign in now"). Since 2026-12-24 the rule gives a library at this
+    # level the subscription; the two labs that were out by then keep the free account, each by its own exception.
     # Puzzles 2 to 10, qualified or being rebuilt, not listed yet.
     unlistedInReview: 9
   - id: jncis-sp-course
@@ -332,6 +346,10 @@ labs:
       sha256: 8a6b14cc849c61ddd13f9cb3d154661161cff205bac62fb6c4af3a8df42ab178
   - id: troubleshooting-01-site-1-offline-after-a-circuit-failure
     collection: troubleshooting
+    exception:
+      access: free-account
+      why: It was already out with a free account when the rule for this level changed.
+      since: 2026-12-24
     status: released
     learnerReadOn: 2026-12-21
     # Stages that open one at a time and the hint ladder arrived in 0.1.0b5.
@@ -343,6 +361,10 @@ labs:
       sha256: d64c56f88db1cc4f1921f85f69fd7d80dd84b9aedb2504eeac3d5c14bb805090
   - id: troubleshooting-11-bringing-site-1-home-after-the-repair
     collection: troubleshooting
+    exception:
+      access: free-account
+      why: It was already out with a free account when the rule for this level changed.
+      since: 2026-12-24
     status: released
     learnerReadOn: 2026-12-21
     # Stages that open one at a time and the hint ladder arrived in 0.1.0b5.
