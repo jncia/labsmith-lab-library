@@ -17,9 +17,14 @@
     "BGP for IPv6",
     "Dual stack"
   ],
-  "topicGroups": [
-    "addressing",
-    "static"
+  "protocols": [
+    "isis",
+    "bgp",
+    "static",
+    "ipv6"
+  ],
+  "skills": [
+    "addressing"
   ],
   "estimatedMinutes": 60,
   "stages": [
@@ -194,6 +199,10 @@
         "subnet": ""
       }
     ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
   },
   "requirements": {
     "routers": 1,

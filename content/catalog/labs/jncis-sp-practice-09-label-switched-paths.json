@@ -17,7 +17,11 @@
     "inet.3 and mpls.0",
     "BGP over LSPs"
   ],
-  "topicGroups": [],
+  "protocols": [
+    "bgp",
+    "mpls"
+  ],
+  "skills": [],
   "estimatedMinutes": 60,
   "stages": [
     {
@@ -229,6 +233,10 @@
         "subnet": "192.0.2.4/30"
       }
     ]
+  },
+  "size": {
+    "devices": 6,
+    "band": "L"
   },
   "requirements": {
     "routers": 1,

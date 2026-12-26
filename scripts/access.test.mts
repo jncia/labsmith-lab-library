@@ -182,11 +182,11 @@ test("the subscription filter also finds the paid course labs, and no other filt
   assert.deepEqual(tiersWithLabs(access, course).map((a) => a.id), ["course", "subscription"]);
 });
 
-test("the check of the built pages tells a paid page that is marked free, says too little or lacks its download", () => {
+test("the check of the built pages tells a paid page that is marked free, says too little or lacks its download or a tag's link", () => {
   const all = load(testDir("closed"));
   const c = { ...all, labs: all.labs.filter((l) => l.id === "test-specialist-library-one") };
   const page = (free: boolean, text: string) =>
-    `<script type="application/ld+json">${JSON.stringify({ isAccessibleForFree: free })}</script><p>${text}</p><a href="/download/labs/test-specialist-library-one">x</a>`;
+    `<script type="application/ld+json">${JSON.stringify({ isAccessibleForFree: free })}</script><p>${text}</p><a href="/download/labs/test-specialist-library-one">x</a><a href="/?protocol=ospf#labs">OSPF</a>`;
   const good = "<strong>Part of the Full Mesh Labs subscription.</strong> <!-- -->The subscription is not open yet.";
   const problems = (html: string) => {
     const out = temp("pages");
@@ -200,6 +200,7 @@ test("the check of the built pages tells a paid page that is marked free, says t
   assert.match(problems(page(false, good).replace("}</script>", ',"offers":{"price":"0"}}</script>')), /names an offer/);
   assert.match(problems(page(false, "Part of the Full Mesh Labs subscription.")), /does not say "The subscription is not open yet\."/);
   assert.match(problems(page(false, good).replace("/download/", "/")), /no download button/);
+  assert.match(problems(page(false, good).replace("?protocol=", "?topic=")), /has no link to \/\?protocol=ospf#labs/);
 });
 
 test("the test catalog never builds for production and never writes over a folder that holds something", () => {

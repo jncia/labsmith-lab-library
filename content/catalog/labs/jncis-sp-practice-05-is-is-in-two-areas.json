@@ -17,7 +17,12 @@
     "DIS election",
     "Route leaking"
   ],
-  "topicGroups": [],
+  "protocols": [
+    "isis"
+  ],
+  "skills": [
+    "policy"
+  ],
   "estimatedMinutes": 50,
   "stages": [
     {
@@ -172,6 +177,10 @@
         "subnet": "10.0.34.0/24"
       }
     ]
+  },
+  "size": {
+    "devices": 4,
+    "band": "M"
   },
   "requirements": {
     "routers": 1,

@@ -15,6 +15,7 @@ import { CatalogError, loadCatalog } from "../src/lib/catalog.ts";
 import { LEAK_MARKERS, scanText } from "../src/lib/leak-markers.ts";
 import { extract, splitSummary } from "./extract-lab-metadata.mts";
 import { scanFiles, validate } from "./validate-catalog.mts";
+import { PROTOCOL_IDS, SKILL_IDS } from "../src/lib/tags.ts";
 
 const LAB = {
   schema: "labpack-site.lab.v1",
@@ -26,7 +27,8 @@ const LAB = {
   level: "associate",
   certifications: ["JNCIA-Junos"],
   topics: ["Static routes"],
-  topicGroups: ["static"],
+  protocols: ["static"],
+  skills: [],
   estimatedMinutes: 30,
   stages: [{ id: "stage-1", title: "One route", goal: "Add 198.51.100.0/24 via 192.0.2.254 and show route lists it." }],
   devices: [
@@ -46,9 +48,15 @@ const LAB = {
       },
     ],
   },
+  size: { devices: 2, band: "S" },
   requirements: { routers: 1, image: { vendor: "Juniper", product: "vJunos-router", version: "26.2R1.7" }, minimumFreeMemoryGb: 6, minimumCores: 4 },
   qualification: { status: "passed", date: "2026-11-18" },
 };
+
+// Every tag the rules know, as catalog.yaml must list them.
+const named = (ids: string[]) => ids.map((id) => ({ id, name: `Tag ${id}` }));
+const PROTOCOLS = named(PROTOCOL_IDS);
+const SKILLS = named(SKILL_IDS);
 
 function catalog(overrides: Record<string, unknown> = {}) {
   return {
@@ -82,7 +90,8 @@ function catalog(overrides: Record<string, unknown> = {}) {
       library: { associate: "free-account", specialist: "subscription", professional: "subscription", expert: "subscription" },
     },
     collections: [{ id: "lib", title: "Course", short: "Course", summary: "Course labs.", level: "jncia-junos", kind: "course", unlistedInReview: 0 }],
-    topicGroups: [{ id: "static", name: "Static routing" }],
+    protocols: PROTOCOLS,
+    skills: SKILLS,
     labs: [{ id: "fixture-lab", collection: "lib", status: "in-review" }],
     ...overrides,
   };
@@ -244,6 +253,43 @@ test("a development catalog never builds for production", () => {
   assert.deepEqual(problems(catalog({ kind: "development" }), undefined, { production: false }), []);
 });
 
+test("protocols and skills are what the rules give, never set by hand", () => {
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, protocols: ["static", "bgp"] } }), "protocols must be what the rules give for its title and topics: [static], not [static, bgp]");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, protocols: [] } }), "protocols must be what the rules give");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, skills: ["policy"] } }), "skills must be what the rules give for its title and topics: [], not [policy]");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, skills: undefined } }), "skills must be a list");
+  // A topic edited without re-extracting leaves stale tags behind.
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topics: ["Static routes", "BGP path selection", "Import policy"] } }), "[bgp, static], not [static]");
+  // The one list there was before is not a field any more.
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topicGroups: ["static"] } }), "topicGroups is not a field of a lab's public metadata");
+});
+
+test("a lab that no protocol or skill finds is refused", () => {
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topics: ["Ping"], protocols: [] } }), "has neither a protocol nor a skill");
+  assert.deepEqual(problems(catalog(), { "fixture-lab": { ...LAB, topics: ["Rollback"], protocols: [], skills: ["commit"] } }), []);
+});
+
+test("catalog.yaml names every rule's protocol and skill, and none without a rule", () => {
+  expectProblem(problems(catalog({ protocols: PROTOCOLS.filter((t) => t.id !== "isis") })), "protocols: isis has a rule (src/lib/tags.ts) but no entry");
+  expectProblem(problems(catalog({ protocols: [...PROTOCOLS, { id: "rip", name: "RIP" }] })), "protocols: rip has no rule in src/lib/tags.ts");
+  expectProblem(problems(catalog({ skills: SKILLS.filter((t) => t.id !== "ha") })), "skills: ha has a rule (src/lib/tags.ts) but no entry");
+  // In the wrong list, it is missing from one and has no rule in the other.
+  expectProblem(problems(catalog({ skills: [...SKILLS, { id: "bgp", name: "BGP" }] })), "skills: bgp has no rule in src/lib/tags.ts");
+});
+
+test("size is the drawing's routers, never set by hand", () => {
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, size: { devices: 2, band: "L" } } }), "must be what its drawing gives: 2 routers, band S");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, size: { devices: 5, band: "M" } } }), "must be what its drawing gives: 2 routers, band S");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, size: { devices: 2, band: "XL" } } }), "band must be one of S, M, L");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, size: undefined } }), "size: must be a mapping");
+  // A host in the drawing is not counted.
+  const withHost = {
+    ...LAB,
+    topology: { ...LAB.topology, nodes: [...LAB.topology.nodes, { id: "lan-host", label: "LAN host", shape: "host", tier: 2, order: 0, locals: [] }] },
+  };
+  assert.deepEqual(problems(catalog(), { "fixture-lab": withHost }), []);
+});
+
 test("a lab file nobody lists is refused", () => {
   expectProblem(problems(catalog(), { "fixture-lab": LAB, stray: { ...LAB, id: "stray" } }), "labs/stray.json: is not listed");
 });
@@ -354,6 +400,29 @@ test("the extractor copies only the allow-list", () => {
   assert.equal(meta.prerequisites, "Static routes and ping.");
   assert.equal(meta.summary, "Add one route.");
   assert.deepEqual(meta.qualification, { status: "passed", date: "2026-11-18" });
+  assert.deepEqual(meta.protocols, ["static"]);
+  assert.deepEqual(meta.skills, []);
+  assert.deepEqual(meta.size, { devices: 2, band: "S" });
+});
+
+test("the extractor counts routers, not hosts, for the size", () => {
+  const routers = ["r1", "r2", "r3", "r4", "r5"];
+  const lab = {
+    ...PACKET,
+    terminalTargets: {
+      ...PACKET.terminalTargets,
+      targets: [
+        ...routers.map((id, i) => ({ id, label: id.toUpperCase(), node: "lab-router", context: i ? { kind: "logical-system", name: id } : { kind: "main" } })),
+        { id: "lan-host", label: "LAN host", node: "lab-router", context: { kind: "logical-system", name: "lan-host" } },
+      ],
+    },
+    displayTopology: {
+      ...PACKET.displayTopology,
+      nodes: [...routers.map((id) => ({ id, role: "router", locals: [] })), { id: "lan-host", role: "host", locals: [] }],
+      links: [],
+    },
+  };
+  assert.deepEqual(extract(packetDir(lab)).size, { devices: 5, band: "M" });
 });
 
 test("the extractor refuses unknown contracts and unqualified packets", () => {

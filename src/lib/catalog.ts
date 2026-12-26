@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
 import { isFreer, isKnownTier, isPaid, needsAccount } from "./access.ts";
+import { PROTOCOL_IDS, protocolsFor, SKILL_IDS, sizeBand, sizeFor, skillsFor, type LabSize } from "./tags.ts";
 
 export const CATALOG_SCHEMA = "labpack-site.catalog.v1";
 export const LAB_SCHEMA = "labpack-site.lab.v1";
@@ -96,7 +97,8 @@ export type Collection = {
   unlistedInReview: number;
 };
 
-export type TopicGroup = { id: string; name: string };
+/** A protocol or a skill, as its filter and the labs name it. */
+export type Tag = { id: string; name: string };
 
 export type TopologyEnd = { node: string; interface: string; address: string };
 export type TopologyNode = {
@@ -121,11 +123,15 @@ export type LabMeta = {
   level: string;
   certifications: string[];
   topics: string[];
-  topicGroups: string[];
+  /** What runs on the routers, and what the learner practices: tag ids, written by the extractor, checked here. */
+  protocols: string[];
+  skills: string[];
   estimatedMinutes: number;
   stages: LabStage[];
   devices: { id: string; label: string; context: "main" | "logical-system" }[];
   topology: { nodes: TopologyNode[]; links: TopologyLink[] };
+  /** Routers and switches in the drawing, and their band: written by the extractor, checked here. */
+  size: LabSize;
   requirements: {
     routers: number;
     image: { vendor: string; product: string; version: string };
@@ -157,7 +163,8 @@ export type Catalog = {
   collections: Collection[];
   access: AccessTier[];
   accessRule: Record<CollectionKind, Record<Stage, string>>;
-  topicGroups: TopicGroup[];
+  protocols: Tag[];
+  skills: Tag[];
   labs: CatalogLab[];
 };
 
@@ -344,6 +351,29 @@ export function checkLabMeta(c: Checker, raw: unknown, where: string): LabMeta {
     const lo = c.obj(l, w);
     return { a: end(lo.a, `${w}.a`), b: end(lo.b, `${w}.b`), subnet: typeof lo.subnet === "string" ? lo.subnet : "" };
   });
+  // Tags are computed, never set by hand: a file that disagrees with the rules is stale or hand-edited.
+  const title = c.str(o, "title", where, { max: 90 });
+  const topics = c.strs(o, "topics", where, { min: 1 });
+  const computed = (key: "protocols" | "skills", want: string[]) => {
+    const have = c.strs(o, key, where);
+    if (have.join(",") !== want.join(",")) {
+      c.add(where, `${key} must be what the rules give for its title and topics: [${want.join(", ")}], not [${have.join(", ")}] (re-run the extractor)`);
+    }
+    return have;
+  };
+  const protocols = computed("protocols", protocolsFor(title, topics));
+  const skills = computed("skills", skillsFor(title, topics));
+  // No filter would find it: the rules miss a word, or lack a tag.
+  if (!protocols.length && !skills.length) c.add(where, "has neither a protocol nor a skill: its topics need a rule in src/lib/tags.ts");
+  const sizeRaw = c.obj(o.size, `${where} size`);
+  const size: LabSize = {
+    devices: c.num(sizeRaw, "devices", `${where} size`, { min: 1, int: true }),
+    band: c.oneOf(sizeRaw, "band", ["S", "M", "L"] as const, `${where} size`),
+  };
+  const wantSize = sizeFor(nodes);
+  if (size.devices !== wantSize.devices || size.band !== sizeBand(size.devices)) {
+    c.add(`${where} size`, `must be what its drawing gives: ${wantSize.devices} routers, band ${wantSize.band} (re-run the extractor)`);
+  }
   const req = c.obj(o.requirements, `${where} requirements`);
   const image = c.obj(req.image, `${where} requirements.image`);
   const qual = c.obj(o.qualification, `${where} qualification`);
@@ -352,18 +382,20 @@ export function checkLabMeta(c: Checker, raw: unknown, where: string): LabMeta {
   return {
     schema: LAB_SCHEMA,
     id,
-    title: c.str(o, "title", where, { max: 90 }),
+    title,
     summary: c.str(o, "summary", where, { max: 600 }),
     prerequisites: o.prerequisites === null || o.prerequisites === undefined ? null : c.str(o, "prerequisites", where, { max: 400 }),
     labType: c.str(o, "labType", where),
     level: c.str(o, "level", where),
     certifications: c.strs(o, "certifications", where, { min: 1 }),
-    topics: c.strs(o, "topics", where, { min: 1 }),
-    topicGroups: c.strs(o, "topicGroups", where),
+    topics,
+    protocols,
+    skills,
     estimatedMinutes: c.num(o, "estimatedMinutes", where, { min: 5, int: true }),
     stages,
     devices,
     topology: { nodes, links },
+    size,
     requirements: {
       routers: c.num(req, "routers", `${where} requirements`, { min: 1, int: true }),
       image: {
@@ -481,11 +513,19 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
     }
   }
 
-  const topicGroups: TopicGroup[] = c.arr(m, "topicGroups", "catalog.yaml", { min: 1 }).map((t, i) => {
-    const to = c.obj(t, `topicGroups[${i}]`);
-    return { id: c.str(to, "id", `topicGroups[${i}]`), name: c.str(to, "name", `topicGroups[${i}]`) };
-  });
-  const topicIds = new Set(topicGroups.map((t) => t.id));
+  // The chips and the rules must agree: every rule's tag is named here, and nothing else.
+  const tagNames = (key: "protocols" | "skills", ruled: string[]): Tag[] => {
+    const tags = c.arr(m, key, "catalog.yaml", { min: 1 }).map((t, i) => {
+      const to = c.obj(t, `${key}[${i}]`);
+      return { id: c.str(to, "id", `${key}[${i}]`), name: c.str(to, "name", `${key}[${i}]`) };
+    });
+    const ids = tags.map((t) => t.id);
+    for (const id of ruled) if (!ids.includes(id)) c.add(key, `${id} has a rule (src/lib/tags.ts) but no entry`);
+    for (const id of ids) if (!ruled.includes(id)) c.add(key, `${id} has no rule in src/lib/tags.ts`);
+    return tags;
+  };
+  const protocols = tagNames("protocols", PROTOCOL_IDS);
+  const skills = tagNames("skills", SKILL_IDS);
 
   const collections: Collection[] = c.arr(m, "collections", "catalog.yaml", { min: 1 }).map((k, i) => {
     const w = `collections[${i}]`;
@@ -592,7 +632,6 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
     // This folder is public: a field the site does not read could be a packet's workbook or answers.
     for (const extra of extraKeys(metaRaw, meta)) c.add(`labs/${id}.json`, `${extra} is not a field of a lab's public metadata`);
     if (meta.id && meta.id !== id) c.add(`labs/${id}.json`, `id is ${meta.id}, not ${id}`);
-    for (const g of meta.topicGroups) if (g && !topicIds.has(g)) c.add(`labs/${id}.json`, `topic group ${g} is not in topicGroups`);
     if (collection && meta.level && !levelIds.has(meta.level) && !levelIds.has(collection.level)) {
       c.add(`labs/${id}.json`, `level ${meta.level} is unknown`);
     }
@@ -626,7 +665,7 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
 
   if (c.problems.length) throw new CatalogError(c.problems);
   labs.sort((a, b) => a.collection.id.localeCompare(b.collection.id) || a.id.localeCompare(b.id, "en", { numeric: true }));
-  return { kind, dir, client, levels, collections, access, accessRule, topicGroups, labs };
+  return { kind, dir, client, levels, collections, access, accessRule, protocols, skills, labs };
 }
 
 /* --- helpers for pages -------------------------------------------------- */

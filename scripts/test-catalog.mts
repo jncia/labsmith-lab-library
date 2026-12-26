@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
 import { ACCOUNT_DOWNLOADS, type LabMeta } from "../src/lib/catalog.ts";
+import { protocolsFor, sizeFor, skillsFor } from "../src/lib/tags.ts";
 
 export const STATES = ["undelivered", "closed", "on-sale"] as const;
 export type State = (typeof STATES)[number];
@@ -43,6 +44,8 @@ function invented(id: string, title: string, level: string): LabMeta {
     b: { node: `r${b}`, interface: `ge-0/0/${a}`, address: `192.0.2.${a * 4 + 2}/30` },
     subnet: `192.0.2.${a * 4}/30`,
   });
+  const nodes = [node(1), node(2), node(3)];
+  const topics = ["Invented topic", "OSPF areas"];
   return {
     schema: "labpack-site.lab.v1",
     id,
@@ -52,15 +55,17 @@ function invented(id: string, title: string, level: string): LabMeta {
     labType: "build",
     level,
     certifications: [level],
-    topics: ["Invented topic", "OSPF areas"],
-    topicGroups: ["ospf"],
+    topics,
+    protocols: protocolsFor(title, topics),
+    skills: skillsFor(title, topics),
     estimatedMinutes: 60,
     stages: [
       { id: "stage-1", title: "The first invented stage", goal: "Bring the three routers up, so that each reaches the others." },
       { id: "stage-2", title: "The second invented stage", goal: "Make the far router reachable when the middle link is down." },
     ],
     devices: [1, 2, 3].map((n) => ({ id: `r${n}`, label: `R${n}`, context: n === 1 ? ("main" as const) : ("logical-system" as const) })),
-    topology: { nodes: [node(1), node(2), node(3)], links: [link(1, 2), link(2, 3)] },
+    topology: { nodes, links: [link(1, 2), link(2, 3)] },
+    size: sizeFor(nodes),
     requirements: { routers: 1, image: { vendor: "Juniper", product: "vJunos-router", version: "26.2R1.7" }, minimumFreeMemoryGb: 6, minimumCores: 4 },
     qualification: { status: "passed", date: "2026-12-24" },
   };

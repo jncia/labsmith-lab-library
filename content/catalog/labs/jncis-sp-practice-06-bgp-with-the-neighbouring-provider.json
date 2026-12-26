@@ -18,7 +18,10 @@
     "Local preference",
     "Import and export policy"
   ],
-  "topicGroups": [
+  "protocols": [
+    "bgp"
+  ],
+  "skills": [
     "policy"
   ],
   "estimatedMinutes": 60,
@@ -219,6 +222,10 @@
         "subnet": "10.0.14.0/24"
       }
     ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
   },
   "requirements": {
     "routers": 1,

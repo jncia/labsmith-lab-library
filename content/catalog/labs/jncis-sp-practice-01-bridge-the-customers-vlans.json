@@ -16,7 +16,10 @@
     "IRB",
     "Virtual switch instances"
   ],
-  "topicGroups": [],
+  "protocols": [
+    "switching"
+  ],
+  "skills": [],
   "estimatedMinutes": 45,
   "stages": [
     {
@@ -184,6 +187,10 @@
         "subnet": ""
       }
     ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
   },
   "requirements": {
     "routers": 1,

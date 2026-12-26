@@ -167,21 +167,60 @@ collections:
     # Labs in review that are not listed below yet. Kept for the publishing record; the site does not show it.
     unlistedInReview: 0
 
-topicGroups:
-  - id: troubleshooting
-    name: Troubleshooting
-  - id: groups
-    name: Configuration groups
-  - id: addressing
-    name: Interfaces and addressing
-  - id: static
-    name: Static routing
+# The names of the Protocol filter (what runs on the routers) and the Skill filter (what the learner practices),
+# in chip order. Which labs have each is worked out from a lab's title and topics by the rules in src/lib/tags.ts,
+# never set by hand; every rule has an entry here and every entry a rule (the validator checks both). Only those
+# with a listed lab show as chips.
+protocols:
   - id: ospf
     name: OSPF
+  - id: isis
+    name: IS-IS
+  - id: bgp
+    name: BGP
+  - id: ipv6
+    name: IPv6
+  - id: static
+    name: Static routing
+  - id: mpls
+    name: MPLS, RSVP and LDP
+  - id: sr
+    name: Segment routing
+  - id: l3vpn
+    name: Layer 3 VPNs
+  - id: l2vpn
+    name: Layer 2 VPNs and EVPN
+  - id: multicast
+    name: Multicast
+  - id: switching
+    name: VLANs and spanning tree
+  - id: tunnels
+    name: GRE tunnels
+  - id: fabric
+    name: VXLAN fabrics
+skills:
+  - id: troubleshooting
+    name: Troubleshooting
   - id: policy
     name: Routing policy
   - id: filters
     name: Firewall filters
+  - id: addressing
+    name: Interfaces and addressing
+  - id: security
+    name: Security
+  - id: ha
+    name: High availability
+  - id: commit
+    name: Commit and rollback
+  - id: instances
+    name: Routing instances
+  - id: groups
+    name: Configuration groups
+  - id: cos
+    name: Class of service
+  - id: automation
+    name: Automation
 
 labs:
   - id: jncia-practice-1-change-the-router-safely

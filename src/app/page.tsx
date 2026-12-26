@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LabCatalog, type CatalogCard } from "@/components/lab-catalog";
+import { labTags, TROUBLESHOOTING } from "@/components/lab-tags";
 import { Faq } from "@/components/faq";
 import { Screenshot, type ShotName } from "@/components/screenshot";
 import { LoopVideo } from "@/components/loop-video";
@@ -7,6 +8,7 @@ import { levelsInTier, paidInList, tiersWithLabs } from "@/lib/access";
 import { formatBytes } from "@/lib/catalog";
 import { labSets } from "@/lib/lab-sets";
 import { downloadPath, getCatalog } from "@/lib/site";
+import { tagHref } from "@/lib/tags";
 import { STARTUP_GUIDANCE } from "@/lib/words";
 
 // The order follows what learners most want (market research, 2026-12-01):
@@ -43,7 +45,7 @@ const FEATURES: { title: string; body: string[]; link?: { href: string; label: s
       "Every lab opens on a network that is already wired and running, with its scenario set up. You didn't build it, so you haven't seen the answer.",
       "Fault-finding labs start broken on purpose: find the fault from its symptoms, fix it, and let the Check confirm it.",
     ],
-    link: { href: "/?topic=troubleshooting#labs", label: "See the troubleshooting labs" },
+    link: { href: tagHref("skill", TROUBLESHOOTING), label: "See the troubleshooting labs" },
     shot: "diagram",
   },
   {
@@ -85,13 +87,14 @@ export default function Home() {
     level: l.collection.level,
     levelName: levelName.get(l.collection.level) ?? l.collection.level,
     set: l.collection.short,
-    topicGroups: l.topicGroups,
+    tags: labTags(l, catalog),
     stages: l.stages.length,
     minutes: l.estimatedMinutes,
+    size: l.size,
     access: l.access.short,
     accessId: l.access.id,
     status: l.release.status,
-    searchText: [l.title, l.summary, ...l.topics, ...l.stages.map((s) => s.title), l.collection.title]
+    searchText: [l.title, l.summary, ...l.topics, ...l.stages.map((s) => s.title), l.collection.title, ...labTags(l, catalog).map((t) => t.name)]
       .join(" ")
       .toLowerCase(),
   }));
@@ -239,7 +242,8 @@ export default function Home() {
               note: l.note,
             }))}
             sets={labSets(catalog.collections, new Set(catalog.labs.map((l) => l.collection.id)))}
-            topics={catalog.topicGroups}
+            protocols={catalog.protocols}
+            skills={catalog.skills}
             tiers={tiersWithLabs(catalog.access, catalog.labs).map((t) => ({ id: t.id, name: t.short, note: t.note }))}
           />
         ) : (
