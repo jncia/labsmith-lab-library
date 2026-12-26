@@ -19,8 +19,10 @@
     "Stub areas",
     "DR and BDR election"
   ],
-  "topicGroups": [
-    "ospf",
+  "protocols": [
+    "ospf"
+  ],
+  "skills": [
     "policy"
   ],
   "estimatedMinutes": 60,
@@ -28,12 +30,12 @@
     {
       "id": "stage-1",
       "title": "The backbone triangle",
-      "goal": "Run OSPF in the backbone area on the diagonal and R1's two ring links, with each router identified by its loopback address, so that R1, R2 and R4 all become fully adjacent and learn each other's loopbacks. Configure R1, R2 and R4. (Course lessons 11.1, 11.2, 11.4, 13.1.)"
+      "goal": "Run OSPF in the backbone area on the diagonal and R1's two ring links, with each router identified by its loopback address, so that R1, R2 and R4 all become fully adjacent and learn each other's loopbacks. The loopback is lo0.1 on R1, lo0.0 on R2 and lo0.4 on R4. Configure R1, R2 and R4. (Course lessons 11.1, 11.2, 11.4, 13.1.)"
     },
     {
       "id": "stage-2",
       "title": "Add R3's area",
-      "goal": "Bring R3 into OSPF in its own area behind R2, so that R2 becomes an area border router and R3 an internal router that learns the backbone as inter-area routes. Configure R2 and R3. (Course lessons 12.1, 12.2, 13.1.)"
+      "goal": "Bring R3 into OSPF in its own area, 0.0.0.1, behind R2, so that R2 becomes an area border router and R3 an internal router that learns the backbone as inter-area routes. R3's loopback is lo0.3. Configure R2 and R3. (Course lessons 12.1, 12.2, 13.1.)"
     },
     {
       "id": "stage-3",
@@ -48,7 +50,7 @@
     {
       "id": "stage-5",
       "title": "Choose the DR",
-      "goal": "Make R4 the designated router on the diagonal by giving it priority 200, so that it wins every election there with R2 as backup, and confirm that every adjacency is Full again afterwards. Configure R4. (Course lesson 11.5.)"
+      "goal": "Make R4 the designated router on the diagonal by giving it priority 200, so that it wins every election there with R2 as backup, and confirm that every adjacency is Full again afterwards. Configure R4. If R2 is the DR when you start, the priority alone does not move the role: R2 has to give it up first. (Course lesson 11.5.)"
     }
   ],
   "devices": [

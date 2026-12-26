@@ -16,25 +16,26 @@
     "IRB",
     "Virtual switch instances"
   ],
-  "topicGroups": [
+  "protocols": [
     "switching"
   ],
+  "skills": [],
   "estimatedMinutes": 45,
   "stages": [
     {
       "id": "stage-1",
       "title": "Access ports and a trunk",
-      "goal": "Make R2 and R3 bridge VLANs 100 and 200 for the customer. Each host-facing port carries one VLAN untagged, and the R2-R3 link carries both VLANs tagged. Configure R2 and R3. Practises lessons 1.1, 1.4, 2.2, 2.4 and 2.5."
+      "goal": "Make R2 and R3 bridge VLANs 100 and 200 for the customer. Each host-facing port carries one VLAN untagged, and the R2-R3 link carries both VLANs tagged. Use unit 0 on every port, and name the bridge domains exactly vlan100 and vlan200. Configure R2 and R3. Practises lessons 1.1, 1.4, 2.2, 2.4 and 2.5."
     },
     {
       "id": "stage-2",
       "title": "Route between the VLANs",
-      "goal": "Give VLAN 100 and VLAN 200 their gateways on R2, 198.51.100.62/26 and 198.51.100.94/27, so hosts in different VLANs can reach each other. Configure R2 only. Practises lessons 3.1 and 3.2."
+      "goal": "Give VLAN 100 and VLAN 200 their gateways on R2, irb.100 with 198.51.100.62/26 and irb.200 with 198.51.100.94/27, so hosts in different VLANs can reach each other. Configure R2 only. Practises lessons 3.1 and 3.2."
     },
     {
       "id": "stage-3",
       "title": "A virtual switch for the customer",
-      "goal": "Move R2's two bridge domains, their ports and their IRBs into a virtual switch named cust-a, so the customer's bridging is separate from the default switch. The hosts must still reach each other. Configure R2 only. Practises lesson 3.3."
+      "goal": "Move R2's two bridge domains, their ports and their IRBs into a virtual switch named exactly cust-a, so the customer's bridging is separate from the default switch. Keep the bridge domain names vlan100 and vlan200. The hosts must still reach each other. Configure R2 only. Practises lesson 3.3."
     }
   ],
   "devices": [

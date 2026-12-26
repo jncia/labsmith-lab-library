@@ -16,9 +16,10 @@
     "Forwarding table",
     "Static routes"
   ],
-  "topicGroups": [
+  "protocols": [
     "static"
   ],
+  "skills": [],
   "estimatedMinutes": 30,
   "stages": [
     {

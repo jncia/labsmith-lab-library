@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { levelsInTier, paidInList } from "@/lib/access";
 import { getCatalog } from "@/lib/site";
-import { STARTUP_GUIDANCE } from "@/lib/words";
+import { listNames, STARTUP_GUIDANCE } from "@/lib/words";
 
 // Every answer here is checked against the app and the catalog. Figures come
 // from the catalog, so they change in one place.
@@ -70,8 +71,9 @@ export function Faq() {
       q: "What does it cost?",
       a: (
         <p className="m-0">
-          The app is free. Labs that come with a course need no account. Library labs need a free Full Mesh Labs
-          account.
+          The app is free. {levelsInTier(catalog, "course", "open")} course labs are free and need no account.{" "}
+          {levelsInTier(catalog, "library", "free-account")} library labs are free with a Full Mesh Labs account.{" "}
+          {paidInList(catalog)}
         </p>
       ),
     },
@@ -79,8 +81,9 @@ export function Faq() {
       q: "How does the free account work?",
       a: (
         <p className="m-0">
-          There is no password. You enter your email, we send a 6-digit code, and the first code makes your account.
-          The app asks you to sign in the same way the first time you open a library lab.
+          There is no password. You enter your email and we send you a link that signs you in; the first one makes your
+          account. The app asks you to sign in the first time you open a lab that needs an account. Your account page shows the labs
+          you have downloaded. <Link href="/privacy" className="text-ink underline underline-offset-2">What we keep</Link>
         </p>
       ),
     },
@@ -88,7 +91,8 @@ export function Faq() {
       q: "Which certifications do the labs cover?",
       a: (
         <p className="m-0">
-          Today&apos;s labs are at associate level ({catalog.levels.filter((l) => catalog.labs.some((x) => x.collection.level === l.id)).map((l) => l.name).join(", ")}).
+          Today&apos;s labs cover{" "}
+          {listNames(catalog.levels.filter((l) => catalog.labs.some((x) => x.collection.level === l.id)).map((l) => l.name))}.
           Coming soon: {catalog.levels.filter((l) => !catalog.labs.some((x) => x.collection.level === l.id)).map((l) => l.name).join(", ")}.
           Each lab page lists what it practises.
         </p>

@@ -17,8 +17,10 @@
     "Discard routes",
     "Routing instances"
   ],
-  "topicGroups": [
-    "static",
+  "protocols": [
+    "static"
+  ],
+  "skills": [
     "instances"
   ],
   "estimatedMinutes": 45,
@@ -41,7 +43,7 @@
     {
       "id": "stage-4",
       "title": "Keep a second table",
-      "goal": "Create a virtual router named vr1 that holds 10.255.0.1/32 on lo0.1 in a routing table of its own. That table must know nothing of the Remote network, and the main table inet.0 must not hold 10.255.0.1/32. Lesson 19.5."
+      "goal": "Create a virtual router named vr1 that holds 10.255.0.1/32 on lo0.1 in a routing table of its own. That table must know nothing of the Remote network, so put no routes of your own in vr1, not even a default route. The main table inet.0 must not hold 10.255.0.1/32. Lesson 19.5."
     }
   ],
   "devices": [

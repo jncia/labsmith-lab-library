@@ -17,13 +17,16 @@
     "Load merge",
     "Rollback"
   ],
-  "topicGroups": [],
+  "protocols": [],
+  "skills": [
+    "commit"
+  ],
   "estimatedMinutes": 30,
   "stages": [
     {
       "id": "stage-1",
       "title": "Describe the ports",
-      "goal": "Label the LAN and provider-facing ports so an operator reading interface output knows what each is for."
+      "goal": "Label the LAN and provider-facing ports so an operator reading interface output knows what each is for. Put each description on the physical interface, not on its unit 0."
     },
     {
       "id": "stage-2",

@@ -3,13 +3,14 @@
  *
  *   node scripts/extract-lab-metadata.mts --out <catalog dir> [--register <collection id>] [--copy-of <lab id>] <packet dir>...
  *
- * Reads only <packet dir>/lab.yaml and copies an ALLOW-LIST of fields into
+ * Copies nothing but fields of <packet dir>/lab.yaml: it copies an ALLOW-LIST of fields into
  * <catalog dir>/labs/<id>.json: titles, summary, topics, stage titles and
  * goals, the drawing's nodes and links, terminal labels, image version,
  * memory and core figures, and the qualification status and date, with the
- * protocol groups and size worked out from them (src/lib/tags.ts). Nothing
+ * protocols, skills and size worked out from them (src/lib/tags.ts). Nothing
  * else crosses: no configs, solutions, checks, workbook, authoring records,
- * digests, run names or device output.
+ * digests, run names or device output. The worked answers beside it are read
+ * only to refuse a packet whose public fields repeat one of their lines.
  *
  * With --register, the lab is also added to <catalog dir>/catalog.yaml as
  * `in-review` (an existing entry is left as it is). Releasing a lab is a
@@ -26,7 +27,7 @@ import path from "node:path";
 import YAML from "yaml";
 import { LAB_SCHEMA, type LabMeta, type TopologyNode } from "../src/lib/catalog.ts";
 import { scanText } from "../src/lib/leak-markers.ts";
-import { sizeFor, topicGroupsFor } from "../src/lib/tags.ts";
+import { protocolsFor, sizeFor, skillsFor } from "../src/lib/tags.ts";
 
 // The packet contracts this extractor understands. Anything else is refused,
 // never guessed at: a new contract version needs a reviewed change here.
@@ -83,6 +84,17 @@ function text(v: unknown, packet: string, what: string): string {
   fail(packet, `${what} must be text`);
 }
 
+/** The lines of the packet's worked answers (solutions/<stage>/<device>.set), long enough to mean something. */
+function answerLines(packet: string): string[] {
+  const dir = path.join(packet, "solutions");
+  if (!fs.existsSync(dir)) return [];
+  return (fs.readdirSync(dir, { recursive: true }) as string[])
+    .filter((f) => f.endsWith(".set"))
+    .flatMap((f) => fs.readFileSync(path.join(dir, f), "utf8").split(/\r?\n/))
+    .map((l) => l.replace(/\s+/g, " ").trim().toLowerCase())
+    .filter((l) => /^(?:set|delete|insert|activate|deactivate) \S+ \S/.test(l));
+}
+
 export function extract(packet: string, copyOf = ""): LabMeta {
   const file = path.join(packet, "lab.yaml");
   if (!fs.existsSync(file)) fail(packet, "has no lab.yaml");
@@ -91,6 +103,8 @@ export function extract(packet: string, copyOf = ""): LabMeta {
   if (!PACKET_SCHEMA_VERSIONS.includes(lab.schemaVersion as number)) {
     fail(packet, `schemaVersion ${String(lab.schemaVersion)} is not one this extractor reads (${PACKET_SCHEMA_VERSIONS.join(", ")})`);
   }
+  // Words that a new kind of reveal means to hold back must not pass as open ones.
+  if (lab.stageReveal !== undefined && lab.stageReveal !== "progressive") fail(packet, `stageReveal ${String(lab.stageReveal)} is unknown`);
   const quals = asList(lab.qualification, packet, "qualification");
   const qual = asObj(quals[quals.length - 1], packet, "qualification");
   if (qual.contractVersion !== QUALIFICATION) fail(packet, `qualification contract ${String(qual.contractVersion)} is unknown`);
@@ -152,8 +166,6 @@ export function extract(packet: string, copyOf = ""): LabMeta {
 
   const topics = asList(lab.topics, packet, "topics").map((t) => text(t, packet, "topic"));
   const title = text(lab.title, packet, "title");
-  // Protocol groups and size come from the lab itself (src/lib/tags.ts), never by hand.
-  const topicGroups = topicGroupsFor(title, topics);
 
   const qualDate = text(qual.date, packet, "qualification date");
   const meta: LabMeta = {
@@ -165,7 +177,9 @@ export function extract(packet: string, copyOf = ""): LabMeta {
     level: text(lab.level, packet, "level"),
     certifications: asList(lab.certifications, packet, "certifications").map((c) => text(c, packet, "certification")),
     topics,
-    topicGroups,
+    // Tags come from the lab itself (src/lib/tags.ts), never by hand.
+    protocols: protocolsFor(title, topics),
+    skills: skillsFor(title, topics),
     estimatedMinutes: typeof lab.estimatedMinutes === "number" ? lab.estimatedMinutes : fail(packet, "estimatedMinutes must be a number"),
     stages: asList(lab.stages, packet, "stages").map((s, i) => {
       const so = asObj(s, packet, `stage ${i}`);
@@ -191,6 +205,9 @@ export function extract(packet: string, copyOf = ""): LabMeta {
     qualification: { status: "passed", date: qualDate },
   };
 
+  const words = JSON.stringify(meta).replace(/\s+/g, " ").toLowerCase();
+  const answer = answerLines(packet).find((l) => words.includes(JSON.stringify(l).slice(1, -1)));
+  if (answer) fail(packet, `public metadata would show a line of the worked answer: ${answer}`);
   const findings = scanText(JSON.stringify(meta, null, 2));
   if (findings.length) {
     fail(packet, `public metadata would leak: ${findings.map((f) => `${f.marker} (${f.excerpt})`).join("; ")}`);

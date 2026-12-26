@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NavLinks } from "@/components/nav-links";
 import { SiteMark } from "@/components/site-mark";
+import { ACCOUNT_PAGE } from "@/lib/site";
 
 export function SiteHeader() {
   return (
@@ -17,7 +18,7 @@ export function SiteHeader() {
         <span className="hidden rounded-full border border-line px-2 py-px text-xs font-semibold text-quiet sm:inline">
           beta
         </span>
-        <NavLinks />
+        <NavLinks accountPage={ACCOUNT_PAGE} />
       </div>
     </header>
   );

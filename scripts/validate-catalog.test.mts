@@ -15,7 +15,7 @@ import { CatalogError, loadCatalog } from "../src/lib/catalog.ts";
 import { LEAK_MARKERS, scanText } from "../src/lib/leak-markers.ts";
 import { extract, splitSummary } from "./extract-lab-metadata.mts";
 import { scanFiles, validate } from "./validate-catalog.mts";
-import { TOPIC_GROUP_IDS } from "../src/lib/tags.ts";
+import { PROTOCOL_IDS, SKILL_IDS } from "../src/lib/tags.ts";
 
 const LAB = {
   schema: "labpack-site.lab.v1",
@@ -27,7 +27,8 @@ const LAB = {
   level: "associate",
   certifications: ["JNCIA-Junos"],
   topics: ["Static routes"],
-  topicGroups: ["static"],
+  protocols: ["static"],
+  skills: [],
   estimatedMinutes: 30,
   stages: [{ id: "stage-1", title: "One route", goal: "Add 198.51.100.0/24 via 192.0.2.254 and show route lists it." }],
   devices: [
@@ -52,8 +53,10 @@ const LAB = {
   qualification: { status: "passed", date: "2026-11-18" },
 };
 
-// Every group the rules know, as catalog.yaml must list them.
-const TOPIC_GROUPS = TOPIC_GROUP_IDS.map((id) => ({ id, name: `Group ${id}` }));
+// Every tag the rules know, as catalog.yaml must list them.
+const named = (ids: string[]) => ids.map((id) => ({ id, name: `Tag ${id}` }));
+const PROTOCOLS = named(PROTOCOL_IDS);
+const SKILLS = named(SKILL_IDS);
 
 function catalog(overrides: Record<string, unknown> = {}) {
   return {
@@ -79,15 +82,16 @@ function catalog(overrides: Record<string, unknown> = {}) {
     access: [
       { id: "open", name: "Free, no account", short: "No account", note: "No sign-up.", delivered: true },
       { id: "free-account", name: "Free account", short: "Free account", note: "Free with an account.", delivered: false },
-      { id: "course", name: "With the course", short: "With the course", note: "With the course.", delivered: false },
-      { id: "subscription", name: "LabPack subscription", short: "Subscription", note: "Subscription.", delivered: false },
+      { id: "course", name: "With the course", short: "With the course", note: "With the course.", delivered: false, onSale: false },
+      { id: "subscription", name: "LabPack subscription", short: "Subscription", note: "Subscription.", delivered: false, onSale: false },
     ],
     accessRule: {
       course: { associate: "open", specialist: "open", professional: "course", expert: "course" },
-      library: { associate: "free-account", specialist: "free-account", professional: "subscription", expert: "subscription" },
+      library: { associate: "free-account", specialist: "subscription", professional: "subscription", expert: "subscription" },
     },
     collections: [{ id: "lib", title: "Course", short: "Course", summary: "Course labs.", level: "jncia-junos", kind: "course", unlistedInReview: 0 }],
-    topicGroups: TOPIC_GROUPS,
+    protocols: PROTOCOLS,
+    skills: SKILLS,
     labs: [{ id: "fixture-lab", collection: "lib", status: "in-review" }],
     ...overrides,
   };
@@ -239,7 +243,7 @@ test("access is never set by hand, and the rule names only known tiers", () => {
   expectProblem(problems(catalog({ collections: handSet })), "access is not set by hand");
   const badRule = {
     course: { associate: "open", specialist: "open", professional: "course", expert: "vip" },
-    library: { associate: "free-account", specialist: "free-account", professional: "subscription", expert: "subscription" },
+    library: { associate: "free-account", specialist: "subscription", professional: "subscription", expert: "subscription" },
   };
   expectProblem(problems(catalog({ accessRule: badRule })), "vip is not in access");
 });
@@ -249,16 +253,28 @@ test("a development catalog never builds for production", () => {
   assert.deepEqual(problems(catalog({ kind: "development" }), undefined, { production: false }), []);
 });
 
-test("protocol groups are what the rules give, never set by hand", () => {
-  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topicGroups: ["static", "bgp"] } }), "topicGroups must be what the rules give for its title and topics: [static], not [static, bgp]");
-  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topicGroups: [] } }), "topicGroups must be what the rules give");
-  // A topic edited without re-extracting leaves stale groups behind.
-  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topics: ["Static routes", "BGP path selection"] } }), "[static, bgp], not [static]");
+test("protocols and skills are what the rules give, never set by hand", () => {
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, protocols: ["static", "bgp"] } }), "protocols must be what the rules give for its title and topics: [static], not [static, bgp]");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, protocols: [] } }), "protocols must be what the rules give");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, skills: ["policy"] } }), "skills must be what the rules give for its title and topics: [], not [policy]");
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, skills: undefined } }), "skills must be a list");
+  // A topic edited without re-extracting leaves stale tags behind.
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topics: ["Static routes", "BGP path selection", "Import policy"] } }), "[bgp, static], not [static]");
+  // The one list there was before is not a field any more.
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topicGroups: ["static"] } }), "topicGroups is not a field of a lab's public metadata");
 });
 
-test("catalog.yaml names every rule's group, and no group without a rule", () => {
-  expectProblem(problems(catalog({ topicGroups: TOPIC_GROUPS.filter((t) => t.id !== "isis") })), "isis has a rule (src/lib/tags.ts) but no entry");
-  expectProblem(problems(catalog({ topicGroups: [...TOPIC_GROUPS, { id: "rip", name: "RIP" }] })), "rip has no rule in src/lib/tags.ts");
+test("a lab that no protocol or skill finds is refused", () => {
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, topics: ["Ping"], protocols: [] } }), "has neither a protocol nor a skill");
+  assert.deepEqual(problems(catalog(), { "fixture-lab": { ...LAB, topics: ["Rollback"], protocols: [], skills: ["commit"] } }), []);
+});
+
+test("catalog.yaml names every rule's protocol and skill, and none without a rule", () => {
+  expectProblem(problems(catalog({ protocols: PROTOCOLS.filter((t) => t.id !== "isis") })), "protocols: isis has a rule (src/lib/tags.ts) but no entry");
+  expectProblem(problems(catalog({ protocols: [...PROTOCOLS, { id: "rip", name: "RIP" }] })), "protocols: rip has no rule in src/lib/tags.ts");
+  expectProblem(problems(catalog({ skills: SKILLS.filter((t) => t.id !== "ha") })), "skills: ha has a rule (src/lib/tags.ts) but no entry");
+  // In the wrong list, it is missing from one and has no rule in the other.
+  expectProblem(problems(catalog({ skills: [...SKILLS, { id: "bgp", name: "BGP" }] })), "skills: bgp has no rule in src/lib/tags.ts");
 });
 
 test("size is the drawing's routers, never set by hand", () => {
@@ -384,7 +400,8 @@ test("the extractor copies only the allow-list", () => {
   assert.equal(meta.prerequisites, "Static routes and ping.");
   assert.equal(meta.summary, "Add one route.");
   assert.deepEqual(meta.qualification, { status: "passed", date: "2026-11-18" });
-  assert.deepEqual(meta.topicGroups, ["static"]);
+  assert.deepEqual(meta.protocols, ["static"]);
+  assert.deepEqual(meta.skills, []);
   assert.deepEqual(meta.size, { devices: 2, band: "S" });
 });
 
@@ -417,6 +434,40 @@ test("the extractor refuses unknown contracts and unqualified packets", () => {
   assert.throws(() => extract(packetDir(copy)), /qualification is for another lab/);
   assert.equal(extract(packetDir(copy), PACKET.qualification[0].labId).id, "course-copy-of-it");
   assert.throws(() => extract(packetDir(copy), "some-other-lab"), /qualification is for another lab/);
+});
+
+test("the extractor refuses a line of the worked answers, and a reveal it does not know", () => {
+  const dir = packetDir({ ...PACKET, stages: [{ ...PACKET.stages[0], goal: "Type set routing-options static route 0.0.0.0/0  next-hop 192.0.2.1 and look." }] });
+  assert.ok(extract(dir));
+  fs.mkdirSync(path.join(dir, "solutions/stage-1"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "solutions/stage-1/r1.set"), "# answer\nset routing-options static route 0.0.0.0/0 next-hop 192.0.2.1\n");
+  assert.throws(() => extract(dir), /would show a line of the worked answer/);
+  assert.throws(() => extract(packetDir({ ...PACKET, stageReveal: "by-date" })), /stageReveal by-date is unknown/);
+});
+
+test("the extractor reads no workbook, no answers' text and no hints into the public file", () => {
+  const secret = "The words only a learner with the lab may read";
+  const dir = packetDir({ ...PACKET, workbook: secret, stages: [{ ...PACKET.stages[0], hints: [{ level: "where", text: secret }], solution: secret, doneWhen: [secret] }] });
+  for (const f of ["workbook.md", "solutions.md"]) fs.writeFileSync(path.join(dir, f), secret);
+  assert.ok(!JSON.stringify(extract(dir)).includes(secret));
+});
+
+test("a field the site does not know is refused in a lab's public file", () => {
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, workbook: "Step 1" } }), "workbook is not a field of a lab's public metadata");
+  const stages = [{ ...LAB.stages[0], hints: ["Look at R1"] }];
+  expectProblem(problems(catalog(), { "fixture-lab": { ...LAB, stages } }), "stages[0].hints is not a field");
+});
+
+test("no part of a packet may lie in a folder the site is built from", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "packet-scan-"));
+  for (const f of ["public/a.labpack", "public/x/workbook.md", "public/x/solutions/stage-1/r1.set", "public/x/solutions.md", "public/about-workbooks.md"]) {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), "plain\n");
+  }
+  assert.deepEqual(
+    scanFiles(root, ["public"]).map((h) => h.file).sort(),
+    ["public/a.labpack", "public/x/solutions.md", "public/x/solutions/stage-1/r1.set", "public/x/workbook.md"],
+  );
 });
 
 test("splitSummary moves a prerequisite sentence wherever it sits", () => {

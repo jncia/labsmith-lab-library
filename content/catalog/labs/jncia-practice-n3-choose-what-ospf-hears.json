@@ -17,8 +17,10 @@
     "Route-filter match types",
     "Longest route-filter entry"
   ],
-  "topicGroups": [
-    "ospf",
+  "protocols": [
+    "ospf"
+  ],
+  "skills": [
     "policy"
   ],
   "estimatedMinutes": 45,

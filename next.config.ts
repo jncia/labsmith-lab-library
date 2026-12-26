@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
-import { loadCatalog } from "./src/lib/catalog.ts";
+import { ACCOUNTS, loadCatalog } from "./src/lib/catalog.ts";
 import { downloadRedirects, headerRules } from "./src/lib/hosting.ts";
 import { INDEXABLE } from "./src/lib/indexing.ts";
 
@@ -16,7 +16,9 @@ export default function config(phase: string): NextConfig {
       return headerRules(INDEXABLE);
     },
     async redirects() {
-      return downloadRedirects(loadCatalog()).map((r) => ({ ...r, permanent: false }));
+      // ACCOUNTS_URL is the account service's stand-in on this computer (src/lib/site.ts).
+      const accounts = process.env.ACCOUNTS_URL || ACCOUNTS;
+      return downloadRedirects(loadCatalog()).map((r) => ({ ...r, destination: r.destination.replace(ACCOUNTS, accounts), permanent: false }));
     },
   };
 }

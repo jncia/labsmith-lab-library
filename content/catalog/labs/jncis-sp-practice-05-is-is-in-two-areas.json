@@ -17,20 +17,23 @@
     "DIS election",
     "Route leaking"
   ],
-  "topicGroups": [
+  "protocols": [
     "isis"
+  ],
+  "skills": [
+    "policy"
   ],
   "estimatedMinutes": 50,
   "stages": [
     {
       "id": "stage-1",
       "title": "Bring up IS-IS",
-      "goal": "Configure R1, R2, R3 and R4, each from its own terminal. Run IS-IS on all four ring links and on the loopbacks, using the course NETs from the design values. Run R2-R3, R1-R4 and R3-R4 as point-to-point circuits. R1-R2 stays a broadcast segment. This gives the ring one link-state view across both areas. Lessons 14.1, 14.2 and 16.1."
+      "goal": "Configure R1, R2, R3 and R4, each from its own terminal. Run IS-IS on all four ring links and on the loopbacks (lo0.1 on R1, lo0.0 on R2, lo0.3 on R3, lo0.4 on R4), using the course NETs from the design values. Run R2-R3, R1-R4 and R3-R4 as point-to-point circuits. R1-R2 stays a broadcast segment. This gives the ring one link-state view across both areas. Lessons 14.1, 14.2 and 16.1."
     },
     {
       "id": "stage-2",
       "title": "Level 1 routers",
-      "goal": "Configure R3 and R4, each from its own terminal. Make both of them Level 1 routers so they stay inside their own areas. R3 and R4 are in different areas, so they lose their adjacency with each other. They leave their areas by the default route that the attached bit of their Level 1/2 neighbour gives them. Lessons 15.1 and 16.2."
+      "goal": "Configure R3 and R4, each from its own terminal. Make both of them Level 1 routers so they stay inside their own areas. R3 and R4 are in different areas, so they lose their adjacency with each other. Leave the R3-R4 link and its addresses in place. They leave their areas by the default route that the attached bit of their Level 1/2 neighbour gives them. Lessons 15.1 and 16.2."
     },
     {
       "id": "stage-3",

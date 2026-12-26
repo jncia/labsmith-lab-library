@@ -9,12 +9,13 @@
  * build: the build is the publish gate.
  *
  * This file is imported by Next and run directly by Node (type stripping), so
- * it imports only Node built-ins and `yaml`.
+ * it imports only Node built-ins, `yaml` and our own small modules.
  */
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
-import { sizeBand, sizeFor, TOPIC_GROUP_IDS, topicGroupsFor, type LabSize } from "./tags.ts";
+import { isFreer, isKnownTier, isPaid, needsAccount } from "./access.ts";
+import { PROTOCOL_IDS, protocolsFor, SKILL_IDS, sizeBand, sizeFor, skillsFor, type LabSize } from "./tags.ts";
 
 export const CATALOG_SCHEMA = "labpack-site.catalog.v1";
 export const LAB_SCHEMA = "labpack-site.lab.v1";
@@ -58,7 +59,7 @@ export type Level = {
   note: string;
 };
 
-/** What a learner needs to download a lab: no account, a free account, the course, or a subscription. */
+/** What a learner needs to download a lab: no account, a free account, the course (or the subscription, which opens every lab), or the subscription. */
 export type AccessTier = {
   id: string;
   name: string;
@@ -66,7 +67,14 @@ export type AccessTier = {
   note: string;
   /** True only when the site can hand out a download in this tier today. */
   delivered: boolean;
+  /** Whether a visitor can get it today. A free tier always can be had; a paid one says so in the catalog. */
+  onSale: boolean;
+  /** Where a paid tier is got, once it is on sale. */
+  saleUrl: string | null;
 };
+
+/** One lab's own tier in place of the rule's, always a freer one, with the reason and the day it began. */
+export type AccessException = { access: string; why: string; since: string };
 
 export type Collection = {
   id: string;
@@ -75,7 +83,10 @@ export type Collection = {
   summary: string;
   level: string;
   kind: CollectionKind;
-  /** Follows from the access rule: the collection's kind and its level's stage, or `open` while in beta. */
+  /**
+   * Follows from the access rule: the collection's kind and its level's stage, or `open` while in beta. A lab can
+   * have a freer one by exception, so pages ask the lab (CatalogLab.access), never its collection.
+   */
   access: AccessTier;
   /**
    * In beta: its labs need no account until the beta ends, whatever the rule says (owner, 2026-12-04). Never
@@ -86,7 +97,8 @@ export type Collection = {
   unlistedInReview: number;
 };
 
-export type TopicGroup = { id: string; name: string };
+/** A protocol or a skill, as its filter and the labs name it. */
+export type Tag = { id: string; name: string };
 
 export type TopologyEnd = { node: string; interface: string; address: string };
 export type TopologyNode = {
@@ -111,7 +123,9 @@ export type LabMeta = {
   level: string;
   certifications: string[];
   topics: string[];
-  topicGroups: string[];
+  /** What runs on the routers, and what the learner practices: tag ids, written by the extractor, checked here. */
+  protocols: string[];
+  skills: string[];
   estimatedMinutes: number;
   stages: LabStage[];
   devices: { id: string; label: string; context: "main" | "logical-system" }[];
@@ -129,6 +143,9 @@ export type LabMeta = {
 
 export type CatalogLab = LabMeta & {
   collection: Collection;
+  /** What this lab needs: its collection's tier, or the freer one its exception names. */
+  access: AccessTier;
+  exception: AccessException | null;
   release: {
     status: ReleaseStatus;
     learnerReadOn: string | null;
@@ -146,7 +163,8 @@ export type Catalog = {
   collections: Collection[];
   access: AccessTier[];
   accessRule: Record<CollectionKind, Record<Stage, string>>;
-  topicGroups: TopicGroup[];
+  protocols: Tag[];
+  skills: Tag[];
   labs: CatalogLab[];
 };
 
@@ -250,11 +268,12 @@ export function isIsoDate(value: unknown): value is string {
 }
 
 /**
- * Where a free-account lab is downloaded: the account service, which hands the file to a signed-in
- * browser and asks any other to sign in first (the app repository's docs/ACCESS.md). An open lab is
- * never served from there, and a free-account lab is never served from anywhere else.
+ * Where every lab that is not open is downloaded: the account service, which asks a visitor to sign in
+ * first and hands the file to an account that may have it (the app repository's docs/ACCESS.md). An open
+ * lab is never served from there, and any other lab is never served from anywhere else.
  */
-export const ACCOUNT_DOWNLOADS = "https://accounts.fullmeshlabs.com/download";
+export const ACCOUNTS = "https://accounts.fullmeshlabs.com";
+export const ACCOUNT_DOWNLOADS = `${ACCOUNTS}/download`;
 
 function checkDownload(c: Checker, v: unknown, where: string, extension: string): Download {
   const o = c.obj(v, where);
@@ -269,6 +288,17 @@ function checkDownload(c: Checker, v: unknown, where: string, extension: string)
 }
 
 /* --- lab metadata ------------------------------------------------------- */
+
+/** The fields of `raw` that the checker did not take over into `kept`, by their place. */
+function extraKeys(raw: unknown, kept: unknown, at = ""): string[] {
+  if (Array.isArray(raw)) return raw.flatMap((v, i) => extraKeys(v, Array.isArray(kept) ? kept[i] : undefined, `${at}[${i}]`));
+  if (!raw || typeof raw !== "object") return [];
+  const known = (kept && typeof kept === "object" ? kept : {}) as Obj;
+  return Object.entries(raw).flatMap(([key, v]) => {
+    const place = at ? `${at}.${key}` : key;
+    return Object.hasOwn(known, key) ? extraKeys(v, known[key], place) : [place];
+  });
+}
 
 export function checkLabMeta(c: Checker, raw: unknown, where: string): LabMeta {
   const o = c.obj(raw, where);
@@ -324,11 +354,17 @@ export function checkLabMeta(c: Checker, raw: unknown, where: string): LabMeta {
   // Tags are computed, never set by hand: a file that disagrees with the rules is stale or hand-edited.
   const title = c.str(o, "title", where, { max: 90 });
   const topics = c.strs(o, "topics", where, { min: 1 });
-  const topicGroups = c.strs(o, "topicGroups", where);
-  const wantGroups = topicGroupsFor(title, topics);
-  if (topicGroups.join(",") !== wantGroups.join(",")) {
-    c.add(where, `topicGroups must be what the rules give for its title and topics: [${wantGroups.join(", ")}], not [${topicGroups.join(", ")}] (re-run the extractor)`);
-  }
+  const computed = (key: "protocols" | "skills", want: string[]) => {
+    const have = c.strs(o, key, where);
+    if (have.join(",") !== want.join(",")) {
+      c.add(where, `${key} must be what the rules give for its title and topics: [${want.join(", ")}], not [${have.join(", ")}] (re-run the extractor)`);
+    }
+    return have;
+  };
+  const protocols = computed("protocols", protocolsFor(title, topics));
+  const skills = computed("skills", skillsFor(title, topics));
+  // No filter would find it: the rules miss a word, or lack a tag.
+  if (!protocols.length && !skills.length) c.add(where, "has neither a protocol nor a skill: its topics need a rule in src/lib/tags.ts");
   const sizeRaw = c.obj(o.size, `${where} size`);
   const size: LabSize = {
     devices: c.num(sizeRaw, "devices", `${where} size`, { min: 1, int: true }),
@@ -353,7 +389,8 @@ export function checkLabMeta(c: Checker, raw: unknown, where: string): LabMeta {
     level: c.str(o, "level", where),
     certifications: c.strs(o, "certifications", where, { min: 1 }),
     topics,
-    topicGroups,
+    protocols,
+    skills,
     estimatedMinutes: c.num(o, "estimatedMinutes", where, { min: 5, int: true }),
     stages,
     devices,
@@ -439,13 +476,28 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
   const access: AccessTier[] = c.arr(m, "access", "catalog.yaml", { min: 1 }).map((a, i) => {
     const w = `access[${i}]`;
     const ao = c.obj(a, w);
+    const id = c.str(ao, "id", w);
+    if (id && !isKnownTier(id)) c.add(w, `${id} is not a tier this site knows`);
     if (typeof ao.delivered !== "boolean") c.add(w, "delivered must be true or false");
+    // A paid tier says whether it can be got today, and once it can, where. A free tier has nothing to sell.
+    const paid = isPaid(id);
+    const saleUrl = typeof ao.saleUrl === "string" ? ao.saleUrl : null;
+    if (paid) {
+      if (typeof ao.onSale !== "boolean") c.add(w, `${id} is a paid tier, so onSale must be true or false`);
+      if (ao.saleUrl !== undefined && ao.saleUrl !== null && !saleUrl?.startsWith("https://")) c.add(w, "saleUrl must be an https:// address");
+      if (ao.onSale === true && !saleUrl) c.add(w, `${id} is on sale, so it needs a saleUrl where it can be got`);
+      if (ao.onSale === true && ao.delivered !== true) c.add(w, `${id} is on sale, but the site cannot deliver its labs yet`);
+    } else if (ao.onSale !== undefined || ao.saleUrl !== undefined) {
+      c.add(w, `${id} is a free tier, so it has no onSale or saleUrl`);
+    }
     return {
-      id: c.str(ao, "id", w),
+      id,
       name: c.str(ao, "name", w),
       short: c.str(ao, "short", w),
       note: c.str(ao, "note", w),
       delivered: ao.delivered === true,
+      onSale: paid ? ao.onSale === true : true,
+      saleUrl,
     };
   });
   const tierById = new Map(access.map((a) => [a.id, a]));
@@ -461,14 +513,19 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
     }
   }
 
-  const topicGroups: TopicGroup[] = c.arr(m, "topicGroups", "catalog.yaml", { min: 1 }).map((t, i) => {
-    const to = c.obj(t, `topicGroups[${i}]`);
-    return { id: c.str(to, "id", `topicGroups[${i}]`), name: c.str(to, "name", `topicGroups[${i}]`) };
-  });
-  const topicIds = new Set(topicGroups.map((t) => t.id));
-  // The chips and the rules must agree: every rule's group is named here, and nothing else.
-  for (const id of TOPIC_GROUP_IDS) if (!topicIds.has(id)) c.add("topicGroups", `${id} has a rule (src/lib/tags.ts) but no entry`);
-  for (const id of topicIds) if (!TOPIC_GROUP_IDS.includes(id)) c.add("topicGroups", `${id} has no rule in src/lib/tags.ts`);
+  // The chips and the rules must agree: every rule's tag is named here, and nothing else.
+  const tagNames = (key: "protocols" | "skills", ruled: string[]): Tag[] => {
+    const tags = c.arr(m, key, "catalog.yaml", { min: 1 }).map((t, i) => {
+      const to = c.obj(t, `${key}[${i}]`);
+      return { id: c.str(to, "id", `${key}[${i}]`), name: c.str(to, "name", `${key}[${i}]`) };
+    });
+    const ids = tags.map((t) => t.id);
+    for (const id of ruled) if (!ids.includes(id)) c.add(key, `${id} has a rule (src/lib/tags.ts) but no entry`);
+    for (const id of ids) if (!ruled.includes(id)) c.add(key, `${id} has no rule in src/lib/tags.ts`);
+    return tags;
+  };
+  const protocols = tagNames("protocols", PROTOCOL_IDS);
+  const skills = tagNames("skills", SKILL_IDS);
 
   const collections: Collection[] = c.arr(m, "collections", "catalog.yaml", { min: 1 }).map((k, i) => {
     const w = `collections[${i}]`;
@@ -488,7 +545,7 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
       summary: c.str(ko, "summary", w),
       level,
       kind,
-      access: tier ?? { id: "", name: "", short: "", note: "", delivered: false },
+      access: tier ?? { id: "", name: "", short: "", note: "", delivered: false, onSale: false, saleUrl: null },
       beta,
       unlistedInReview: c.num(ko, "unlistedInReview", w, { min: 0, int: true }),
     };
@@ -506,6 +563,21 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
     seen.add(id);
     const collection = byCollection.get(c.str(eo, "collection", w));
     if (!collection) c.add(w, `collection must name one of ${[...byCollection.keys()].join(", ")}`);
+    // A written exception gives one lab a freer tier than the rule does, and never a dearer one.
+    let access = collection?.access;
+    let exception: AccessException | null = null;
+    if (eo.access !== undefined) c.add(w, "access is not set by hand: it follows from accessRule, or from an exception with its reason");
+    if (eo.exception !== undefined && eo.exception !== null) {
+      const xw = `${w} exception`;
+      const xo = c.obj(eo.exception, xw);
+      exception = { access: c.str(xo, "access", xw), why: c.str(xo, "why", xw, { max: 300 }), since: c.str(xo, "since", xw) };
+      if (exception.since && !isIsoDate(exception.since)) c.add(xw, "since must be a YYYY-MM-DD date");
+      const tier = tierById.get(exception.access);
+      if (exception.access && !tier) c.add(xw, `${exception.access} is not in access`);
+      else if (tier && access && !isFreer(tier.id, access.id)) {
+        c.add(xw, `${id} may only be freer than the rule makes it, and "${tier.name}" is not freer than "${access.name}"`);
+      } else if (tier) access = tier;
+    }
     const status = c.oneOf(eo, "status", ["in-review", "released"] as const, w);
     const learnerReadOn = eo.learnerReadOn === undefined || eo.learnerReadOn === null ? null : eo.learnerReadOn;
     let download: Download | null = null;
@@ -515,15 +587,15 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
       if (eo.download === undefined || eo.download === null) c.add(w, `${id} is released, so it needs a download`);
       else download = checkDownload(c, eo.download, `${w} download`, ".labpack");
       // A public file would hand out a gated lab: release only what the site can deliver in its tier.
-      if (collection && !collection.access.delivered) {
-        c.add(w, `${id} needs "${collection.access.name || "an unknown tier"}", which the site cannot deliver yet, so it cannot be released`);
+      if (access && !access.delivered) {
+        c.add(w, `${id} needs "${access.name || "an unknown tier"}", which the site cannot deliver yet, so it cannot be released`);
       }
-      // A free-account lab is handed out only by the account service; an open lab never by it.
+      // Only the account service hands out a lab that is not open, and it never hands out an open one.
       const gated = `${ACCOUNT_DOWNLOADS}/${id}`;
-      if (download && collection?.access.id === "free-account" && download.url !== gated) {
-        c.add(`${w} download`, `${id} needs a free account, so its url must be ${gated}`);
+      if (download && access && needsAccount(access.id) && download.url !== gated) {
+        c.add(`${w} download`, `${id} needs ${isPaid(access.id) ? "an account that has paid access" : "a free account"}, so its url must be ${gated}`);
       }
-      if (download && collection?.access.id === "open" && download.url.startsWith(ACCOUNT_DOWNLOADS)) {
+      if (download && access?.id === "open" && download.url.startsWith(ACCOUNT_DOWNLOADS)) {
         c.add(`${w} download`, `${id} needs no account, so it must not be served by the account service`);
       }
     } else if (eo.download !== undefined && eo.download !== null) {
@@ -557,13 +629,14 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
       return;
     }
     const meta = checkLabMeta(c, metaRaw, `labs/${id}.json`);
+    // This folder is public: a field the site does not read could be a packet's workbook or answers.
+    for (const extra of extraKeys(metaRaw, meta)) c.add(`labs/${id}.json`, `${extra} is not a field of a lab's public metadata`);
     if (meta.id && meta.id !== id) c.add(`labs/${id}.json`, `id is ${meta.id}, not ${id}`);
-    for (const g of meta.topicGroups) if (g && !topicIds.has(g)) c.add(`labs/${id}.json`, `topic group ${g} is not in topicGroups`);
     if (collection && meta.level && !levelIds.has(meta.level) && !levelIds.has(collection.level)) {
       c.add(`labs/${id}.json`, `level ${meta.level} is unknown`);
     }
-    if (collection) {
-      labs.push({ ...meta, collection, release: { status, learnerReadOn: typeof learnerReadOn === "string" ? learnerReadOn : null, download, needsApp } });
+    if (collection && access) {
+      labs.push({ ...meta, collection, access, exception, release: { status, learnerReadOn: typeof learnerReadOn === "string" ? learnerReadOn : null, download, needsApp } });
     }
   });
 
@@ -592,7 +665,7 @@ export function loadCatalog(dir: string = resolveCatalogDir(), env: { production
 
   if (c.problems.length) throw new CatalogError(c.problems);
   labs.sort((a, b) => a.collection.id.localeCompare(b.collection.id) || a.id.localeCompare(b.id, "en", { numeric: true }));
-  return { kind, dir, client, levels, collections, access, accessRule, topicGroups, labs };
+  return { kind, dir, client, levels, collections, access, accessRule, protocols, skills, labs };
 }
 
 /* --- helpers for pages -------------------------------------------------- */

@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AccountDownload } from "@/components/account-download";
 import { CopyButton } from "@/components/copy-button";
-import { FactTag, StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
+import { labTags, PaidTag, StatusPill, TagLink, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
 import { TopologyDrawing } from "@/components/topology-drawing";
+import { isPaid, needsAccount, paidWords } from "@/lib/access";
 import { formatBytes } from "@/lib/catalog";
 import { NO_LABS_PLACEHOLDER } from "@/lib/hosting";
 import { downloadPath, getCatalog } from "@/lib/site";
-import { lengthBand, lengthName, sizeLabel } from "@/lib/tags";
-import { STARTUP_GUIDANCE } from "@/lib/words";
+import { listNames, STARTUP_GUIDANCE } from "@/lib/words";
 
 export const dynamicParams = false;
+
+const BUTTON =
+  "inline-flex min-h-11 items-center justify-center rounded border border-accent bg-accent px-4 font-semibold text-on-accent no-underline";
+
+const BUTTON_QUIET =
+  "inline-flex min-h-11 items-center justify-center rounded border border-line bg-card px-4 font-semibold text-ink no-underline hover:bg-selected";
 
 export function generateStaticParams() {
   const ids = getCatalog().labs.map((lab) => ({ id: lab.id }));
@@ -32,11 +39,6 @@ export async function generateMetadata({ params }: PageProps<"/labs/[id]">): Pro
   };
 }
 
-function listNames(names: string[]) {
-  if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
 export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const { id } = await params;
   const lab = findLab(id);
@@ -46,8 +48,10 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const main = lab.devices.find((d) => d.context === "main");
   const others = lab.devices.filter((d) => d.context === "logical-system").map((d) => d.label);
   const released = lab.release.status === "released" && lab.release.download;
-  const needsAccount = lab.collection.access.id === "free-account";
+  const signIn = needsAccount(lab.access.id);
+  const paid = isPaid(lab.access.id) ? paidWords(catalog, lab) : null;
   const hosts = lab.topology.nodes.filter((n) => n.shape === "host").length;
+  const tags = labTags(lab, catalog);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -58,7 +62,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
     educationalLevel: level?.name,
     teaches: lab.topics.join(", "),
     timeRequired: `PT${lab.estimatedMinutes}M`,
-    isAccessibleForFree: true,
+    isAccessibleForFree: !paid,
   };
 
   return (
@@ -74,9 +78,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
       <header className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={lab.release.status} />
-          {lab.topicGroups.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
-          <FactTag>{sizeLabel(lab.size)}</FactTag>
-          <FactTag>{lengthName(lengthBand(lab.estimatedMinutes))}</FactTag>
+          {paid ? <PaidTag>{lab.access.short}</PaidTag> : null}
+          {lab.skills.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
           <span className="text-sm text-quiet">
             {level?.name} · {lab.collection.title}
           </span>
@@ -88,6 +91,13 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
           work · {lab.size.devices} {lab.size.devices === 1 ? "router" : "routers"}
           {hosts ? ` and ${hosts === 1 ? "a host" : `${hosts} hosts`}` : ""}
         </p>
+        <ul aria-label="Protocols and skills" className="m-0 flex list-none flex-wrap gap-2 p-0">
+          {tags.map((t) => (
+            <li key={t.id}>
+              <TagLink tag={t} />
+            </li>
+          ))}
+        </ul>
       </header>
 
       <section aria-labelledby="network" className="grid gap-3">
@@ -161,27 +171,33 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         <aside className="grid content-start gap-4 lg:sticky lg:top-4">
           <div className="grid gap-3 rounded-lg border border-line bg-card p-4">
             <h2 className="m-0 text-lg font-bold">Download</h2>
-            <p className="m-0 text-sm text-quiet">
-              <strong className="text-ink">{lab.collection.access.name}.</strong> {lab.collection.access.note}
-            </p>
+            {paid ? (
+              <p className="m-0 text-sm text-quiet">
+                <strong className="text-ink">{paid.comesWith}</strong> {paid.notOpen}
+              </p>
+            ) : (
+              <p className="m-0 text-sm text-quiet">
+                <strong className="text-ink">{lab.access.name}.</strong> {lab.access.note}
+              </p>
+            )}
             {released && lab.release.download ? (
               <>
-                <a
-                  href={downloadPath("lab", lab.id)}
-                  className="inline-flex min-h-11 items-center justify-center rounded border border-accent bg-accent px-4 font-semibold text-on-accent no-underline"
-                >
-                  {needsAccount ? "Sign in and download" : "Download the lab"}
-                </a>
-                {needsAccount ? (
-                  <p className="m-0 text-sm text-quiet">
-                    The first time, a Full Mesh Labs page asks for your email and sends you a 6-digit code. If you have
-                    no account yet, the same code makes your free account. Then the download starts.
-                  </p>
-                ) : null}
+                {signIn ? (
+                  <AccountDownload href={downloadPath("lab", lab.id)} className={BUTTON} paid={Boolean(paid)} />
+                ) : (
+                  <a href={downloadPath("lab", lab.id)} className={BUTTON}>
+                    Download the lab
+                  </a>
+                )}
+                {paid?.get.map((g) => (
+                  <a key={g.label} href={g.href} className={BUTTON_QUIET}>
+                    {g.label}
+                  </a>
+                ))}
                 <p className="m-0 text-sm text-quiet">
                   <code>{lab.release.download.fileName}</code>, {formatBytes(lab.release.download.bytes)}. Double-click
                   it to open it in the app. Leave the file as it is.
-                  {needsAccount ? " The app asks you to sign in with the same email the first time you open it." : ""}
+                  {signIn ? " The app asks you to sign in with the same email the first time you open it." : ""}
                 </p>
                 {lab.release.needsApp ? (
                   <p className="m-0 text-sm text-quiet">

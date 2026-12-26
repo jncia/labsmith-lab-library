@@ -18,9 +18,11 @@
     "Internal BGP full mesh",
     "Primary and backup paths"
   ],
-  "topicGroups": [
+  "protocols": [
+    "bgp"
+  ],
+  "skills": [
     "troubleshooting",
-    "bgp",
     "ha"
   ],
   "estimatedMinutes": 90,

@@ -18,9 +18,12 @@
     "Anti-spoofing filters",
     "Route preference"
   ],
-  "topicGroups": [
+  "protocols": [
+    "bgp"
+  ],
+  "skills": [
     "troubleshooting",
-    "bgp",
+    "policy",
     "filters",
     "security",
     "ha"

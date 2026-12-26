@@ -17,9 +17,11 @@
     "Traceroute",
     "OSPF adjacency"
   ],
-  "topicGroups": [
-    "troubleshooting",
+  "protocols": [
     "ospf"
+  ],
+  "skills": [
+    "troubleshooting"
   ],
   "estimatedMinutes": 30,
   "stages": [

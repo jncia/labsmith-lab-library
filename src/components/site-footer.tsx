@@ -8,6 +8,8 @@ export function SiteFooter() {
           <Link href="/#labs" className="hover:text-ink">Labs</Link>
           <Link href="/client" className="hover:text-ink">Get the app</Link>
           <Link href="/start" className="hover:text-ink">Getting started</Link>
+          <Link href="/privacy" className="hover:text-ink">Privacy</Link>
+          <Link href="/open-source" className="hover:text-ink">Open source</Link>
         </nav>
         <p className="max-w-3xl">
           Full Mesh Labs is an independent study site and app. It is not made, endorsed or supported by Juniper Networks or

@@ -16,25 +16,26 @@
     "Advertising a LAN and a loopback",
     "OSPF routes"
   ],
-  "topicGroups": [
+  "protocols": [
     "ospf"
   ],
+  "skills": [],
   "estimatedMinutes": 35,
   "stages": [
     {
       "id": "stage-1",
       "title": "Form the neighbour",
-      "goal": "Run OSPF area 0 on both ends of the provider link, on the Lab router's ge-0/0/1.0 and the Provider's ge-0/0/3.0, so the two routers become neighbours. Every route you learn later depends on this adjacency."
+      "goal": "Run OSPF area 0 on both ends of the provider link, so the two routers become neighbours: on ge-0/0/1.0 in the Lab router's tab, and on ge-0/0/3.0 in the Provider's tab. After both commits, allow up to a minute for the neighbours to reach Full. Every route you learn later depends on this adjacency."
     },
     {
       "id": "stage-2",
       "title": "Advertise the Lab router's networks",
-      "goal": "Put the Lab router's LAN and its loopback lo0.0 into OSPF area 0, so the Provider learns how to reach them. Nothing on those interfaces should become an OSPF neighbour."
+      "goal": "In the Lab router's tab, put its LAN interface ge-0/0/0.0 and its loopback lo0.0 into OSPF area 0, so the Provider learns how to reach them. Nothing on those interfaces should become an OSPF neighbour."
     },
     {
       "id": "stage-3",
       "title": "Learn the Remote network",
-      "goal": "Advertise the Provider's loopback unit into OSPF so the Lab router learns the Remote network 198.51.100.0/24, and the LAN host can reach 198.51.100.1 end to end."
+      "goal": "In the Provider's tab, advertise its loopback unit lo0.1 into OSPF area 0, so the Lab router learns the Remote network 198.51.100.0/24, and the LAN host can reach 198.51.100.1 end to end."
     }
   ],
   "devices": [

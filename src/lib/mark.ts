@@ -1,7 +1,6 @@
 // The Full Mesh mark: four routers, each linked to every other, on a navy
-// tile. Drawn as in the Full Mesh Academy design (brand foundations board,
-// 2026-11-20), which Benjamin chose for this site on 2026-11-24. The Academy
-// and Full Mesh Labs share the mark; only the wordmark's last word changes.
+// tile. Drawn as on the brand foundations board (2026-11-20). Only the
+// wordmark's last word may change; the mark stays the same.
 //
 // Small sizes are drawn heavier so the links survive at 16 and 32 pixels,
 // exactly as the design board does. One source for the header (SiteMark) and

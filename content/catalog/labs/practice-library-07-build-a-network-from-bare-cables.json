@@ -17,26 +17,28 @@
     "Return path",
     "ping"
   ],
-  "topicGroups": [
-    "addressing",
+  "protocols": [
     "static"
+  ],
+  "skills": [
+    "addressing"
   ],
   "estimatedMinutes": 35,
   "stages": [
     {
       "id": "stage-1",
       "title": "Address the LAN",
-      "goal": "Bring up the LAN link so the LAN host and the Lab router can talk across their cable."
+      "goal": "Bring up the LAN link so the LAN host and the Lab router can talk across their cable. On the Lab router tab, give ge-0/0/0 unit 0 the address 192.0.2.1/26. On the LAN host tab, give ge-0/0/2 unit 0 the address 192.0.2.10/26."
     },
     {
       "id": "stage-2",
       "title": "Address the provider link",
-      "goal": "Bring up the provider link so the Lab router can reach the Provider."
+      "goal": "Bring up the provider link so the Lab router can reach the Provider. On the Lab router tab, give ge-0/0/1 unit 0 the address 192.0.2.253/30. On the Provider tab, give ge-0/0/3 unit 0 the address 192.0.2.254/30."
     },
     {
       "id": "stage-3",
       "title": "Route there and back",
-      "goal": "Add forward and return routes so the LAN host reaches the Remote network and the Provider can reach the LAN host."
+      "goal": "Add forward and return routes so the LAN host reaches the Remote network and the Provider can reach the LAN host: a static default route on the LAN host tab, a static route to 198.51.100.0/24 on the Lab router tab, and a static route back to the LAN, 192.0.2.0/26, on the Provider tab."
     }
   ],
   "devices": [

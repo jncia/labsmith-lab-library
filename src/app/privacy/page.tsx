@@ -1,0 +1,122 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ACCOUNT_PAGE } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "What Full Mesh Labs keeps about you, why, for how long, and how to delete it.",
+};
+
+// Everything here is a statement about what the account service and the app do.
+// What an account keeps is the list in the app repository's docs/ACCESS.md
+// ("What is kept"): change the two together.
+
+function Part({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="grid gap-3 text-quiet">
+      <h2 id={id} className="m-0 scroll-mt-24 text-xl font-bold text-ink">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+const LINK = "font-semibold text-ink underline underline-offset-2";
+
+export default function PrivacyPage() {
+  return (
+    <div className="mx-auto grid max-w-3xl gap-8 px-4 pt-8 sm:px-6">
+      <header className="grid gap-3">
+        <h1 className="m-0 text-[1.9rem] leading-tight font-bold sm:text-[2.3rem]">Privacy</h1>
+        <p className="m-0 text-lg text-quiet">
+          What Full Mesh Labs keeps about you, why, and how to delete it. Benjamin Jacobson publishes Full Mesh Labs and
+          is responsible for this information.
+        </p>
+      </header>
+
+      <Part id="no-account" title="Without an account">
+        <p className="m-0">
+          You can read this site, install the app and do every lab that comes with a JNCIA or JNCIS course without
+          telling us who you are. Those labs never ask for an account.
+        </p>
+      </Part>
+
+      <Part id="account" title="If you make an account">
+        <p className="m-0">Some labs need an account. If you make one, we keep:</p>
+        <ul className="m-0 grid list-disc gap-1 pl-5">
+          <li>your email address, and the date you made the account</li>
+          <li>which labs you downloaded with your account, when, and how many times</li>
+          <li>for each computer where you sign in to the app, the date you signed in and the date it last checked your access</li>
+          <li>whether you want an email when new labs come out</li>
+          <li>what you have bought or been given, so that its labs open for you</li>
+        </ul>
+        <p className="m-0">
+          We use this to sign you in, give you the labs your account includes and show you your own history. We do not
+          sell it or use it for advertising.
+        </p>
+        <p className="m-0">
+          <a href={ACCOUNT_PAGE} className={LINK}>
+            Your account page
+          </a>{" "}
+          shows your access, the labs you downloaded and the computers you signed in. You can turn off the emails about new labs there, sign out a computer, or delete the account. Deleting it
+          removes everything listed here straight away. Backup copies last up to 30 days more.
+        </p>
+      </Part>
+
+      <Part id="signing-in" title="Signing in">
+        <p className="m-0">
+          There is no password. We email you a link and a code, which work once, for 15 minutes. To stop someone
+          flooding the service with requests, we count tries from each internet address for up to a day, in a scrambled form.
+          Cloudflare&apos;s Turnstile checks that a person is asking.
+        </p>
+        <p className="m-0">
+          A signed-in browser keeps two cookies for 30 days: one signs you in, and the other lets this site show
+          &ldquo;Account&rdquo; in place of &ldquo;Sign in&rdquo;. A third lasts 15 minutes while you wait for the email. We set no advertising
+          or tracking cookies.
+        </p>
+      </Part>
+
+      <Part id="app" title="The app">
+        <ul className="m-0 grid list-disc gap-1 pl-5">
+          <li>
+            <strong className="text-ink">Updates.</strong> The app asks our server for the newest version when it opens. We keep no
+            record of who asked.
+          </li>
+          <li>
+            <strong className="text-ink">Feedback.</strong> A report is sent only when you choose Send report. It holds your note and
+            technical details about the app and your computer. It is not linked to your account. We keep it on the
+            server for up to 90 days, and a copy arrives in our email.
+          </li>
+          <li>
+            <strong className="text-ink">Usage statistics.</strong> These are off unless you turn them on, and are not linked to your
+            account.{" "}
+            <Link href="/client#privacy" className={LINK}>
+              What is counted
+            </Link>
+          </li>
+        </ul>
+      </Part>
+
+      <Part id="who" title="Who else handles it">
+        <p className="m-0">
+          Cloudflare hosts this site and the account service, so it handles your internet address when you connect.
+          Resend delivers our emails, so it handles your email address. GitHub hosts the app and the lab files that need no
+          account. They may process information outside your country, including in the United States.
+        </p>
+      </Part>
+
+      <Part id="ask" title="Questions and requests">
+        <p className="m-0">
+          Email{" "}
+          <a href="mailto:feedback@fullmeshlabs.com" className={LINK}>
+            feedback@fullmeshlabs.com
+          </a>{" "}
+          to ask for a copy of your information, to correct it, to have it deleted or to object to how it is used. You can also complain
+          to your local data protection authority.
+        </p>
+        <p className="m-0 text-sm">Last changed 24 December 2026.</p>
+      </Part>
+    </div>
+  );
+}

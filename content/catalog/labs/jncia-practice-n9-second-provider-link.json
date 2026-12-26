@@ -17,9 +17,11 @@
     "Protocol MTU",
     "Ping"
   ],
-  "topicGroups": [
-    "addressing",
+  "protocols": [
     "ipv6"
+  ],
+  "skills": [
+    "addressing"
   ],
   "estimatedMinutes": 30,
   "stages": [
@@ -31,7 +33,7 @@
     {
       "id": "stage-2",
       "title": "Match the MTU on both ends",
-      "goal": "Make the Lab router's port on the second link run the same media MTU as the Provider's port, and set the same protocol MTU for IPv4 on both ends' unit 0, so both ends agree and the pings still answer."
+      "goal": "Make the Lab router's physical interface on the second link, ge-0/0/4, run the same media MTU as the Provider's end. Then set protocol MTU 1380 for IPv4 (family inet) on unit 0 at both ends, each from its own terminal, so both ends agree and the pings still answer."
     }
   ],
   "devices": [

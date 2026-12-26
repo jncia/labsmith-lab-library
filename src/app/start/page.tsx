@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { isPaid, levelNames, levelsInTier, whatPaidOpens } from "@/lib/access";
 import { STAGES } from "@/lib/catalog";
 import { Screenshot, type ShotName } from "@/components/screenshot";
 import { getCatalog } from "@/lib/site";
@@ -44,8 +45,7 @@ export default function StartPage() {
     catalog.accessRule.course[a] === catalog.accessRule.course[b] && catalog.accessRule.library[a] === catalog.accessRule.library[b];
   const close = () => {
     if (!run.length) return;
-    const names = catalog.levels.filter((l) => run.includes(l.stage)).map((l) => l.name.split("-")[0]);
-    groups.push({ label: [...new Set(names)].join(" and ") || run.join(" and "), stage: run[0] });
+    groups.push({ label: levelNames(catalog.levels, run) || run.join(" and "), stage: run[0] });
     run = [];
   };
   for (const stage of STAGES) {
@@ -53,6 +53,12 @@ export default function StartPage() {
     run.push(stage);
   }
   close();
+  const freer = catalog.labs.filter((l) => l.exception);
+  const needs = (id: string) => (isPaid(id) ? tier.get(id)?.short : tier.get(id)?.name);
+  const closed = catalog.access
+    .filter((a) => isPaid(a.id) && !a.onSale)
+    .map((a) => (a.id === "course" ? `the ${levelsInTier(catalog, "course", "course")} courses` : "the subscription"))
+    .reverse();
   return (
     <div className="mx-auto grid max-w-3xl gap-10 px-4 pt-8 sm:px-6">
       <header className="grid gap-3">
@@ -90,9 +96,9 @@ export default function StartPage() {
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="text-quiet">
-                <th className="px-4 py-2.5 font-semibold" />
+                <th className="px-2.5 py-2.5 sm:px-4 font-semibold" />
                 {groups.map((g) => (
-                  <th key={g.label} className="px-4 py-2.5 font-semibold">
+                  <th key={g.label} className="px-2.5 py-2.5 sm:px-4 font-semibold">
                     {g.label}
                   </th>
                 ))}
@@ -101,10 +107,10 @@ export default function StartPage() {
             <tbody>
               {(["course", "library"] as const).map((kind) => (
                 <tr key={kind} className="border-t border-line">
-                  <th className="px-4 py-2.5 font-semibold">{kind === "course" ? "Labs that come with a course" : "Library labs"}</th>
+                  <th className="px-2.5 py-2.5 sm:px-4 font-semibold">{kind === "course" ? "Labs that come with a course" : "Library labs"}</th>
                   {groups.map((g) => (
-                    <td key={g.label} className="px-4 py-2.5 text-quiet">
-                      {tier.get(catalog.accessRule[kind][g.stage])?.name}
+                    <td key={g.label} className="px-2.5 py-2.5 sm:px-4 text-quiet">
+                      {needs(catalog.accessRule[kind][g.stage])}
                     </td>
                   ))}
                 </tr>
@@ -112,7 +118,25 @@ export default function StartPage() {
             </tbody>
           </table>
         </div>
-        <p className="m-0 text-sm text-quiet">The app itself is free and needs no account.</p>
+        <p className="m-0 text-sm text-quiet">
+          The app itself is free and needs no account. {whatPaidOpens(catalog)}{" "}
+          {closed.length ? `Not open yet: ${closed.join(", and ")}.` : ""}
+        </p>
+        {freer.length ? (
+          <div className="grid gap-1 text-sm text-quiet">
+            <p className="m-0">These labs need less than the table says:</p>
+            <ul className="m-0 grid list-disc gap-1 pl-5">
+              {freer.map((l) => (
+                <li key={l.id}>
+                  <Link href={`/labs/${l.id}`} className="font-semibold text-ink underline underline-offset-2">
+                    {l.title}
+                  </Link>
+                  : {l.access.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </section>
 
       <section aria-labelledby="good-to-know" className="grid gap-3">

@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { LabCatalog, type CatalogCard } from "@/components/lab-catalog";
+import { labTags, TROUBLESHOOTING } from "@/components/lab-tags";
 import { Faq } from "@/components/faq";
 import { Screenshot, type ShotName } from "@/components/screenshot";
 import { LoopVideo } from "@/components/loop-video";
+import { levelsInTier, paidInList, tiersWithLabs } from "@/lib/access";
 import { formatBytes } from "@/lib/catalog";
+import { labSets } from "@/lib/lab-sets";
 import { downloadPath, getCatalog } from "@/lib/site";
+import { tagHref } from "@/lib/tags";
 import { STARTUP_GUIDANCE } from "@/lib/words";
 
 // The order follows what learners most want (market research, 2026-12-01):
@@ -41,7 +45,7 @@ const FEATURES: { title: string; body: string[]; link?: { href: string; label: s
       "Every lab opens on a network that is already wired and running, with its scenario set up. You didn't build it, so you haven't seen the answer.",
       "Fault-finding labs start broken on purpose: find the fault from its symptoms, fix it, and let the Check confirm it.",
     ],
-    link: { href: "/?topic=troubleshooting#labs", label: "See the troubleshooting labs" },
+    link: { href: tagHref("skill", TROUBLESHOOTING), label: "See the troubleshooting labs" },
     shot: "diagram",
   },
   {
@@ -82,16 +86,15 @@ export default function Home() {
     summary: l.summary,
     level: l.collection.level,
     levelName: levelName.get(l.collection.level) ?? l.collection.level,
-    collection: l.collection.id,
-    collectionShort: l.collection.short,
-    topicGroups: l.topicGroups,
+    set: l.collection.short,
+    tags: labTags(l, catalog),
     stages: l.stages.length,
     minutes: l.estimatedMinutes,
     size: l.size,
-    access: l.collection.access.short,
-    accessId: l.collection.access.id,
+    access: l.access.short,
+    accessId: l.access.id,
     status: l.release.status,
-    searchText: [l.title, l.summary, ...l.topics, ...l.stages.map((s) => s.title), l.collection.title]
+    searchText: [l.title, l.summary, ...l.topics, ...l.stages.map((s) => s.title), l.collection.title, ...labTags(l, catalog).map((t) => t.name)]
       .join(" ")
       .toLowerCase(),
   }));
@@ -102,7 +105,7 @@ export default function Home() {
       <section className="border-b border-line bg-card">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
           <div className="grid gap-5">
-            <p className="m-0 text-sm font-semibold text-quiet">Free Junos practice labs for Windows 11</p>
+            <p className="m-0 text-sm font-semibold text-quiet">Junos practice labs for Windows 11</p>
             <h1 className="m-0 max-w-3xl text-[2rem] leading-tight font-bold sm:text-[2.7rem]">
               Junos labs that run on your PC and check your work.
             </h1>
@@ -180,9 +183,10 @@ export default function Home() {
             </span>
           </li>
           <li className="grid gap-1 border-t border-line pt-3">
-            <strong>Free</strong>
+            <strong>Free to start</strong>
             <span className="text-sm text-quiet">
-              The app is free. Labs that come with a course need no account; library labs need a free account.
+              The app is free. {levelsInTier(catalog, "course", "open")} course labs need no account;{" "}
+              {levelsInTier(catalog, "library", "free-account")} library labs need only a free account.
             </span>
           </li>
           <li className="grid gap-1 border-t border-line pt-3">
@@ -223,8 +227,9 @@ export default function Home() {
         <div className="grid gap-2">
           <h2 className="m-0 text-2xl font-bold">Labs</h2>
           <p className="m-0 max-w-3xl text-quiet">
-            Labs that come with a course need no account. Library labs need a free account: you sign in with your
-            email and a code, with no password.
+            Each lab says what it needs. {levelsInTier(catalog, "course", "open")} course labs need no account. Labs
+            marked Free account need only that: we email you a link that signs you in, with no password.{" "}
+            {paidInList(catalog)}
           </p>
         </div>
         {catalog.labs.length ? (
@@ -236,10 +241,10 @@ export default function Home() {
               disabled: !catalog.labs.some((x) => x.collection.level === l.id),
               note: l.note,
             }))}
-            collections={catalog.collections
-              .filter((c) => catalog.labs.some((x) => x.collection.id === c.id))
-              .map((c) => ({ id: c.id, name: c.short, note: c.summary }))}
-            topics={catalog.topicGroups}
+            sets={labSets(catalog.collections, new Set(catalog.labs.map((l) => l.collection.id)))}
+            protocols={catalog.protocols}
+            skills={catalog.skills}
+            tiers={tiersWithLabs(catalog.access, catalog.labs).map((t) => ({ id: t.id, name: t.short, note: t.note }))}
           />
         ) : (
           <p className="m-0 rounded-lg border border-line bg-card p-6 text-quiet">The first labs appear here soon.</p>
@@ -257,7 +262,9 @@ export default function Home() {
         <div className="grid gap-4 rounded-lg border border-line bg-card p-6 sm:flex sm:items-center sm:justify-between sm:p-8">
           <div className="grid gap-1">
             <h2 className="m-0 text-xl font-bold">Start with a free lab today</h2>
-            <p className="m-0 text-quiet">Install the app, then open any course lab. No account needed.</p>
+            <p className="m-0 text-quiet">
+              Install the app, then open any {levelsInTier(catalog, "course", "open", "or")} course lab. No account needed.
+            </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <a

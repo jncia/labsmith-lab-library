@@ -1,18 +1,21 @@
 /*
- * The catalog's tag rules: protocol groups from topics, size and length bands.
+ * The catalog's tag rules: protocols and skills from topics, size and length bands, and the links that ask for them.
  *
  * Titles here are invented story titles; topics are the plain protocol words labs
  * carry. Run with `npm test`.
  */
 import assert from "node:assert/strict";
+import path from "node:path";
 import { test } from "node:test";
-import { LENGTH_BANDS, lengthBand, SIZE_BANDS, sizeBand, sizeFor, sizeLabel, TOPIC_GROUP_IDS, topicGroupsFor } from "../src/lib/tags.ts";
+import { loadCatalog } from "../src/lib/catalog.ts";
+import { LENGTH_BANDS, lengthBand, PROTOCOL_IDS, protocolsFor, SIZE_BANDS, sizeBand, sizeFor, SKILL_IDS, skillsFor, tagHref, wantedTags } from "../src/lib/tags.ts";
 
-const groups = (topics: string[], title = "A quiet Monday") => topicGroupsFor(title, topics);
+const tags = (topics: string[], title = "A quiet Monday") => [...protocolsFor(title, topics), ...skillsFor(title, topics)];
 
-test("each protocol group is found from topic words alone, under a story title", () => {
+test("each protocol and skill is found from topic words alone, under a story title", () => {
   const cases: [string[], string][] = [
     [["Troubleshooting", "Troubleshooting method", "Find and fix"], "troubleshooting"],
+    [["Commit check and commit", "Commit confirmed", "Rollback", "Rolling back", "Candidate and active configuration", "Comparing changes", "Load merge"], "commit"],
     [["Configuration groups", "apply-groups order"], "groups"],
     [["IPv4 addressing and subnets", "ARP"], "addressing"],
     [["Static routes", "Qualified next hops"], "static"],
@@ -21,8 +24,8 @@ test("each protocol group is found from topic words alone, under a story title",
     [["GRE tunnels", "Tunnel source and destination"], "tunnels"],
     [["Stub areas", "Not-so-stubby areas", "Type 7 LSAs"], "ospf"],
     [["NETs and family iso", "Attached bit", "Overload bit", "Wide metrics"], "isis"],
-    [["EBGP", "Route reflection", "Cluster IDs", "Local preference", "Add-path"], "bgp"],
-    [["Policy chains", "Route filters", "Community matching", "Prefix lists"], "policy"],
+    [["EBGP", "Route reflection", "Cluster IDs", "Local preference", "Add-path", "IBGP on loopbacks", "Next hop self", "BGP over LSPs", "BGP for IPv6", "BGP failover", "MED"], "bgp"],
+    [["Policy chains", "Route filters", "Community matching", "Prefix lists", "Customer prefix filters", "Route leaking"], "policy"],
     [["RSVP-TE", "CSPF", "LDP", "inet.3", "Bypass LSPs"], "mpls"],
     [["SRGB and node SIDs", "TI-LFA", "Mapping server"], "sr"],
     [["VRFs", "Route distinguishers and targets", "PE-CE BGP", "AS override"], "l3vpn"],
@@ -39,14 +42,14 @@ test("each protocol group is found from topic words alone, under a story title",
     [["Commit scripts", "Transient changes", "Script files"], "automation"],
   ];
   for (const [topics, group] of cases) {
-    for (const t of topics) assert.ok(groups([t]).includes(group), `"${t}" should be in ${group}, got [${groups([t]).join(", ")}]`);
+    for (const t of topics) assert.ok(tags([t]).includes(group), `"${t}" should give ${group}, got [${tags([t]).join(", ")}]`);
   }
-  // Every group has at least one case above.
+  // Every rule has at least one case above.
   const covered = new Set(cases.map(([, g]) => g));
-  assert.deepEqual(TOPIC_GROUP_IDS.filter((g) => !covered.has(g)), []);
+  assert.deepEqual([...PROTOCOL_IDS, ...SKILL_IDS].filter((g) => !covered.has(g)), []);
 });
 
-test("words that look alike do not put a lab in the wrong group", () => {
+test("words that look alike do not give a lab the wrong tag", () => {
   const notIn: [string, string][] = [
     ["Static MAC entries", "static"],
     ["Static rendezvous point", "static"],
@@ -65,14 +68,61 @@ test("words that look alike do not put a lab in the wrong group", () => {
     ["Default routes", "static"],
     ["Forwarding table", "static"],
     ["Policers", "cos"],
+    ["Commit scripts", "commit"],
+    // Words that BGP labs use too, but that do not mean BGP by themselves.
+    ["Hidden routes", "bgp"],
+    ["Path selection", "bgp"],
+    ["Import and export policy", "bgp"],
+    ["Hold time and keepalives", "bgp"],
+    ["External routes", "bgp"],
+    ["Media MTU", "bgp"],
+    ["Route preference", "bgp"],
   ];
-  for (const [topic, group] of notIn) assert.ok(!groups([topic]).includes(group), `"${topic}" should not be in ${group}`);
+  for (const [topic, group] of notIn) assert.ok(!tags([topic]).includes(group), `"${topic}" should not give ${group}`);
 });
 
-test("a lab's groups follow the rules' order and its title counts too", () => {
-  assert.deepEqual(groups(["Static routes", "OSPF export policy"]), ["static", "ospf", "policy"]);
-  assert.deepEqual(topicGroupsFor("Find and fix: the quiet branch", ["Static routes"]), ["troubleshooting", "static"]);
-  assert.deepEqual(groups(["Configuration mode", "Rollback"]), []);
+test("protocols say what runs on the routers, skills what the learner practices, and the title counts too", () => {
+  assert.deepEqual(protocolsFor("A quiet Monday", ["Static routes", "OSPF export policy"]), ["ospf", "static"]);
+  assert.deepEqual(skillsFor("A quiet Monday", ["Static routes", "OSPF export policy"]), ["policy"]);
+  assert.deepEqual(protocolsFor("Find and fix: the quiet branch", ["Static routes"]), ["static"]);
+  assert.deepEqual(skillsFor("Find and fix: the quiet branch", ["Static routes"]), ["troubleshooting"]);
+  assert.deepEqual(protocolsFor("Life beyond OSPF", ["IS-IS"]), ["isis"]);
+  // Configuring something is no skill of its own: every lab does it.
+  assert.deepEqual(tags(["Configuration mode", "Ping"]), []);
+  // An id is one kind only, so an old topic link has one meaning.
+  assert.deepEqual(PROTOCOL_IDS.filter((id) => SKILL_IDS.includes(id)), []);
+});
+
+test("the BGP filter finds every listed lab that uses BGP, and only those", () => {
+  const { labs } = loadCatalog(path.join(import.meta.dirname, "..", "content", "catalog"), { production: false });
+  const found = labs.filter((l) => l.protocols.includes("bgp")).map((l) => l.id);
+  for (const id of ["jncis-sp-practice-06", "jncis-sp-practice-08", "jncis-sp-practice-09", "troubleshooting-01", "troubleshooting-11"]) {
+    assert.ok(found.some((f) => f.startsWith(`${id}-`)), `the BGP filter should find ${id}`);
+  }
+  // A lab that never says BGP on its own page has no business under BGP.
+  for (const l of labs.filter((x) => x.protocols.includes("bgp"))) {
+    assert.match([l.title, l.summary, ...l.topics, ...l.stages.map((s) => `${s.title} ${s.goal}`)].join(" "), /BGP/, l.id);
+  }
+});
+
+test("an address opens the list on a protocol, a skill or both, and every old topic link still works", () => {
+  const known = { protocol: PROTOCOL_IDS, skill: SKILL_IDS };
+  const none = { protocol: null, skill: null };
+  assert.deepEqual(wantedTags("?protocol=bgp", known), { protocol: "bgp", skill: null });
+  assert.deepEqual(wantedTags("?skill=troubleshooting", known), { protocol: null, skill: "troubleshooting" });
+  assert.deepEqual(wantedTags("?protocol=BGP&skill=policy", known), { protocol: "bgp", skill: "policy" });
+  // The topics the site had before there were two lists, and the one it had renamed before that.
+  assert.deepEqual(wantedTags("?topic=troubleshooting", known), { protocol: null, skill: "troubleshooting" });
+  for (const id of ["static", "ospf"]) assert.deepEqual(wantedTags(`?topic=${id}`, known), { protocol: id, skill: null });
+  for (const id of ["groups", "addressing", "policy", "filters"]) assert.deepEqual(wantedTags(`?topic=${id}`, known), { protocol: null, skill: id });
+  assert.deepEqual(wantedTags("?topic=config", known), { protocol: null, skill: "commit" });
+  // The newer words win, an id in the wrong row or unknown asks for nothing, and so does a tag no listed lab has.
+  assert.deepEqual(wantedTags("?topic=ospf&protocol=isis", known), { protocol: "isis", skill: null });
+  for (const search of ["", "?topic=", "?topic=nothing", "?topic=constructor", "?protocol=troubleshooting", "?skill=bgp"]) assert.deepEqual(wantedTags(search, known), none, search);
+  assert.deepEqual(wantedTags("?protocol=bgp", { protocol: ["ospf"], skill: [] }), none);
+  // The links the site makes are ones it can read.
+  assert.equal(tagHref("protocol", "bgp"), "/?protocol=bgp#labs");
+  assert.deepEqual(wantedTags(new URL(tagHref("skill", "ha"), "https://example.com").search, known), { protocol: null, skill: "ha" });
 });
 
 test("size counts routers in the drawing, not hosts, in plain bands", () => {
@@ -86,7 +136,6 @@ test("size counts routers in the drawing, not hosts, in plain bands", () => {
   const nodes = [{ shape: "router" }, { shape: "router" }, { shape: "router" }, { shape: "host" }, { shape: "router" }];
   assert.deepEqual(sizeFor(nodes), { devices: 4, band: "M" });
   assert.deepEqual(SIZE_BANDS.map((b) => b.id), ["S", "M", "L"]);
-  assert.equal(sizeLabel({ devices: 6, band: "L" }), "Large · 6 routers");
 });
 
 test("length bands: up to 45 min, 46 to 90, over 90", () => {

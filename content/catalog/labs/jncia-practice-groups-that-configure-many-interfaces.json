@@ -16,7 +16,8 @@
     "Inheritance",
     "Directly set values"
   ],
-  "topicGroups": [
+  "protocols": [],
+  "skills": [
     "groups"
   ],
   "estimatedMinutes": 30,
@@ -24,17 +25,17 @@
     {
       "id": "stage-1",
       "title": "One group for every port",
-      "goal": "Give every Gigabit port on the Lab router the standard description Lab port without writing it on each port. Predict the inherited result before you commit. (Lessons 13.4, 13.5.)"
+      "goal": "Give every Gigabit port on the Lab router the standard description Lab port without writing it on each port. Use a configuration group named ports. The description goes on the physical interface, not on its unit 0. Predict the inherited result before you commit. (Lessons 13.4, 13.5.)"
     },
     {
       "id": "stage-2",
       "title": "The first group listed wins",
-      "goal": "Add a second group provider that gives ge-0/0/1 the description Provider link, while ge-0/0/0 keeps Lab port. Both groups match ge-0/0/1, so decide which must be listed first and predict the result. (Lessons 13.4, 13.5, 13.6.)"
+      "goal": "Add a second group named provider that gives the physical interface ge-0/0/1 the description Provider link, while the physical interface ge-0/0/0 keeps Lab port. Both groups match ge-0/0/1, so decide which must be listed first and predict the result. (Lessons 13.4, 13.5, 13.6.)"
     },
     {
       "id": "stage-3",
       "title": "A direct value beats every group",
-      "goal": "Make the group ports also give every ge unit 0 the description Lab unit, and set ge-0/0/1.0 directly to Provider unit. Predict which value each unit reports before committing. (Lessons 13.4, 13.6.)"
+      "goal": "Make the group ports also give unit 0 of every ge port the description Lab unit, and set the description Provider unit directly on unit 0 of ge-0/0/1, outside any group. The physical interfaces keep their own descriptions. Predict which value each unit reports before committing. (Lessons 13.4, 13.6.)"
     }
   ],
   "devices": [

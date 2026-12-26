@@ -1,0 +1,221 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-08-ipv6-across-the-network",
+  "title": "IPv6 across the network",
+  "summary": "Add IPv6 to a working IPv4 provider network: link and loopback addresses, Neighbor Discovery, static routes for a stub site, IPv6 in IS-IS, and an IPv6 BGP session with a neighbouring provider. Each terminal's prompt shows which router or host you are on.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "IPv6 addressing",
+    "Neighbor Discovery",
+    "IPv6 static routes",
+    "IS-IS for IPv6",
+    "BGP for IPv6",
+    "Dual stack"
+  ],
+  "protocols": [
+    "isis",
+    "bgp",
+    "static",
+    "ipv6"
+  ],
+  "skills": [
+    "addressing"
+  ],
+  "estimatedMinutes": 60,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Address IPv6",
+      "goal": "Give R1, R2 and R3 their IPv6 link and loopback addresses so that R2 finds its neighbours by Neighbor Discovery and IS-IS carries the loopbacks. (Lessons 22.1, 22.2.) The loopback is lo0.1 on R1, lo0.0 on R2 and lo0.3 on R3. Configure R1, R2 and R3 from their own terminals."
+    },
+    {
+      "id": "stage-2",
+      "title": "Route the stub site",
+      "goal": "Give CE1 a default IPv6 route (::/0) toward R2 and give R2 a static route for the customer block 2001:db8:2::/48 via CE1. (Lesson 22.4.) Configure CE1 and R2 from their own terminals."
+    },
+    {
+      "id": "stage-3",
+      "title": "IS-IS for both families",
+      "goal": "Make R1 and R3 reach the customer block by carrying 2001:db8:2::/48 in IS-IS from R2. Keep the IPv4 route 198.51.100.0/26 in IS-IS as well. (Lesson 23.2.) Configure R2 from its own terminal."
+    },
+    {
+      "id": "stage-4",
+      "title": "IPv6 BGP with the neighbour",
+      "goal": "Peer R1 with NP over IPv6, learn 2001:db8:3::/48, send the provider block 2001:db8:1::/48 and the customer block 2001:db8:2::/48, and put NP's block into IS-IS. Keep the IPv4 session and its routes working. (Lesson 23.3.) Configure R1 from its own terminal."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "NP",
+      "label": "NP",
+      "context": "logical-system"
+    },
+    {
+      "id": "CE1",
+      "label": "CE1",
+      "context": "logical-system"
+    },
+    {
+      "id": "Host1",
+      "label": "Host 1",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "NP",
+        "label": "NP",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": []
+      },
+      {
+        "id": "CE1",
+        "label": "CE1",
+        "shape": "router",
+        "tier": 3,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "Host1",
+        "label": "Host 1",
+        "shape": "host",
+        "tier": 4,
+        "order": 0,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "NP",
+          "interface": "ge-0/0/0",
+          "address": "2001:db8:3:1::2/64"
+        },
+        "b": {
+          "node": "R1",
+          "interface": "ge-0/0/1",
+          "address": "2001:db8:3:1::1/64"
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/2",
+          "address": "2001:db8:1:12::1/64"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/3",
+          "address": "2001:db8:1:12::2/64"
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/4",
+          "address": "2001:db8:1:23::2/64"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/5",
+          "address": "2001:db8:1:23::3/64"
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/6",
+          "address": "2001:db8:1:c1::1/64"
+        },
+        "b": {
+          "node": "CE1",
+          "interface": "ge-0/0/7",
+          "address": "2001:db8:1:c1::2/64"
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "CE1",
+          "interface": "ge-0/0/8",
+          "address": "2001:db8:2:1::1/64"
+        },
+        "b": {
+          "node": "Host1",
+          "interface": "ge-0/0/9",
+          "address": "2001:db8:2:1::10/64"
+        },
+        "subnet": ""
+      }
+    ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-13"
+  }
+}

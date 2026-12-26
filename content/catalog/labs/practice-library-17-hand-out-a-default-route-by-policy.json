@@ -16,9 +16,11 @@
     "Static discard route",
     "Reachability"
   ],
-  "topicGroups": [
-    "static",
+  "protocols": [
     "ospf",
+    "static"
+  ],
+  "skills": [
     "policy"
   ],
   "estimatedMinutes": 25,
@@ -26,7 +28,7 @@
     {
       "id": "stage-1",
       "title": "Send the default and use it",
-      "goal": "Make the Provider hand every customer a default route through OSPF, so the Lab router learns it as an external route and the LAN host can reach the Provider's unadvertised 10.200.0.1 through it."
+      "goal": "Make the Provider hand every customer a default route through OSPF, so the Lab router learns it as an external route and the LAN host can reach the Provider's unadvertised 10.200.0.1 through it. Make every change in the Provider's tab."
     }
   ],
   "devices": [
