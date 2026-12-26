@@ -1,0 +1,208 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-33-bfd-a-patient-gateway-and-restart",
+  "title": "BFD beyond OSPF, a patient gateway, and ready for a restart",
+  "summary": "Add BFD to IS-IS and to an internal BGP session, make R1 a stronger but patient second gateway for site 1, and finish graceful restart everywhere except where BFD already watches. You configure R3, R4, R1 and R2, each from its own terminal.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "BFD",
+    "IS-IS",
+    "IBGP",
+    "VRRP",
+    "VRRP preemption",
+    "Graceful restart"
+  ],
+  "protocols": [
+    "isis",
+    "bgp"
+  ],
+  "skills": [
+    "ha"
+  ],
+  "estimatedMinutes": 60,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "BFD for IS-IS and for IBGP",
+      "goal": "Work on R3, R4 and R1. Have BFD, at a 300 ms minimum interval with multiplier 3, watch the R3-R4 link under IS-IS on both R3 and R4, and the internal BGP session between R1 and R3 on both ends. A failure on either then shows in under a second instead of after the protocol's hold time. The BGP session runs between loopbacks, so its BFD session is multihop. Lesson 29.3."
+    },
+    {
+      "id": "stage-2",
+      "title": "A stronger router that waits",
+      "goal": "Work on R1 only. On R1's site 1 LAN port, replace the leftover group 2 with VRRP group 1 for 198.51.100.62 at priority 220, with preemption off, all in one commit. R1 is then a stronger backup that never takes the gateway from a working R2. Lesson 29.7."
+    },
+    {
+      "id": "stage-3",
+      "title": "Ready for a restart",
+      "goal": "Work on R1, R2, R3 and R4. Turn graceful restart on globally on R1 and R2 too, but keep it off where BFD already watches: for the R1-R3 BGP session on both ends, and for IS-IS on R3 and R4. BFD drops a neighbour in under a second, while graceful restart asks the neighbour to be kept, so the two must not both guard the same session. Lessons 29.3, 30.2, 30.3."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 0,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/0",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/1",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/2",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/3",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/4",
+          "address": "10.0.34.3/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/5",
+          "address": "10.0.34.4/24"
+        },
+        "subnet": "10.0.34.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/6",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/7",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/8",
+          "address": "198.51.100.60/26"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/9",
+          "address": "198.51.100.61/26"
+        },
+        "subnet": "198.51.100.0/26"
+      }
+    ]
+  },
+  "size": {
+    "devices": 4,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}

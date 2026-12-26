@@ -1,0 +1,190 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-34-find-and-fix-bundles-bfd-and-gateway",
+  "title": "Find and fix: bundles, BFD and the gateway",
+  "summary": "R1 and R2 are customer site 1's two gateways, joined by a bundle of two cables. Host 1 has lost the provider and four faults sit behind that one symptom. You find and repair them one at a time, each stage revealing the next. You configure R1 and R2, each from its own terminal; R3 and Host 1 stand in for the rest of the network and are not to be changed. Note: the four terminals open inside one physical router, and the prompt shows which one you are on. Stages follow JNCIS-SP lessons 28.5 (aggregated Ethernet and LACP), 29.5 (BFD) and 29.8 (VRRP).",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "Aggregated Ethernet",
+    "LACP",
+    "OSPF",
+    "BFD",
+    "BFD authentication",
+    "VRRP",
+    "IRB",
+    "Troubleshooting"
+  ],
+  "protocols": [
+    "ospf",
+    "switching"
+  ],
+  "skills": [
+    "troubleshooting",
+    "security",
+    "ha"
+  ],
+  "estimatedMinutes": 60,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "The bundle that will not start",
+      "goal": "Host 1 cannot reach 10.0.0.3 and the bundle between R1 and R2 is down at both ends. Find why on R1 and bring the bundle up so the gateways exchange routes again."
+    },
+    {
+      "id": "stage-2",
+      "title": "A cable that does no work",
+      "goal": "The bundle is up but one of its two cables is idle. Find why on R1's terminal and make both cables carry the bundle at both ends."
+    },
+    {
+      "id": "stage-3",
+      "title": "BFD says down, OSPF says Full",
+      "goal": "BFD reports the R1-R2 neighbour as down although OSPF is Full. Find why on R2 and bring both BFD sessions up with authentication."
+    },
+    {
+      "id": "stage-4",
+      "title": "Two masters, one address",
+      "goal": "Monitoring shows two VRRP masters for the gateway address 198.51.100.62. Find why R1 does not hear R2 and make R1 stand by."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "main"
+    },
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "logical-system"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "Host1",
+      "label": "Host 1",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 1,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "10.0.0.2/32"
+          },
+          {
+            "interface": "ae1.100",
+            "address": "198.51.100.61/26"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 2,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "Host1",
+        "label": "Host 1",
+        "shape": "host",
+        "tier": 2,
+        "order": 1,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ae0.12",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ae1.12",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "irb.100",
+          "address": "198.51.100.60/26"
+        },
+        "b": {
+          "node": "Host1",
+          "interface": "ge-0/0/5.0",
+          "address": "198.51.100.10/26"
+        },
+        "subnet": "198.51.100.0/26"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/6.0",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/7.0",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      }
+    ]
+  },
+  "size": {
+    "devices": 3,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}

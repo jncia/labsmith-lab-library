@@ -109,7 +109,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
           <p className="m-0 max-w-3xl text-sm text-quiet">
             {lab.size.devices === 2 ? "Both routers" : `All ${lab.size.devices} routers`}{hosts ? ` and ${hosts === 1 ? "the host" : `the ${hosts} hosts`}` : ""} run inside one
             vJunos-router virtual machine, so this lab needs about{" "}
-            {lab.requirements.minimumFreeMemoryGb} GB of free memory. The app opens a terminal on each of them: the{" "}
+            {lab.requirements.minimumFreeMemoryGb} GB of free memory. The app opens a terminal on each of them:{" "}
             {listNames([...(main ? [main.label] : []), ...others])}.
           </p>
         ) : null}

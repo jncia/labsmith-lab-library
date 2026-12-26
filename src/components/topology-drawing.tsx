@@ -4,7 +4,8 @@ import type { LabMeta, TopologyLink, TopologyNode } from "@/lib/catalog";
  * The lab's network, drawn from the packet's own display topology: tiers run
  * left to right, as in the packet's drawing, and nodes in a tier top to
  * bottom by their order. Every device is drawn as the router (or host) it is
- * to the learner. The device the learner configures has the strong outline.
+ * to the learner, and all alike: most labs have the learner configure several
+ * of them, and the stages say which.
  *
  * Links leave a box through ports spread along the side that faces the other
  * end, with a short straight stub, so two links never share a point. Each end
@@ -222,7 +223,6 @@ function DeviceIcon({ x, y, shape }: { x: number; y: number; shape: "router" | "
 export function TopologyDrawing({ lab }: { lab: LabMeta }) {
   const { nodes, links } = lab.topology;
   const { placed, ports, width, height } = layout(nodes, links);
-  const main = new Set(lab.devices.filter((d) => d.context === "main").map((d) => d.id));
   const labelOf = (id: string) => placed.get(id)?.label ?? id;
 
   return (
@@ -267,7 +267,6 @@ export function TopologyDrawing({ lab }: { lab: LabMeta }) {
             );
           })}
           {[...placed.values()].map((n) => {
-            const isMain = main.has(n.id);
             let ly = n.y + 46;
             return (
               <g key={n.id}>
@@ -277,8 +276,8 @@ export function TopologyDrawing({ lab }: { lab: LabMeta }) {
                   width={n.w}
                   height={n.h}
                   rx={6}
-                  className={isMain ? "fill-selected stroke-accent" : "fill-surface stroke-line"}
-                  strokeWidth={isMain ? 2.4 : 1.4}
+                  className="fill-surface stroke-line"
+                  strokeWidth={1.4}
                 />
                 <DeviceIcon x={n.x + 12} y={n.y + 12} shape={n.shape} />
                 <text x={n.x + 36} y={n.y + 25} className="fill-ink text-[14px] font-bold">
@@ -306,9 +305,6 @@ export function TopologyDrawing({ lab }: { lab: LabMeta }) {
         </svg>
       </div>
       <p className="m-0 text-sm text-quiet sm:hidden">Scroll the drawing sideways to see all of it.</p>
-      <figcaption className="text-sm text-quiet">
-        The strong outline marks the router you configure. Everything else is there for it to talk to.
-      </figcaption>
       <details className="rounded-lg border border-line bg-card text-sm">
         <summary className="cursor-pointer px-4 py-2.5 font-semibold">The links in text</summary>
         <div className="overflow-x-auto px-4 pb-3">

@@ -1,0 +1,169 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-23-peer-the-way-the-neighbour-asks",
+  "title": "Peer the way the neighbour asks",
+  "summary": "Your provider (AS 64500) runs two routers, R1 and R4, which are internal BGP peers over IS-IS. A neighbouring provider, NP (AS 64510), will not negotiate, so you peer the way it asks. You configure R1 and R4, each from its own terminal (stage 1: R1; stage 2: R4; stage 3: R1; stage 4: R1). NP stands in for the rest of the network: do not change it. All three terminals open inside one physical router, and the prompt shows which router you are on. They share that router, so a mistake made from one terminal can affect the others.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "EBGP multihop",
+    "Loopback peering",
+    "BGP authentication",
+    "Local AS",
+    "Hold time and keepalives",
+    "AS path loops",
+    "Hidden routes"
+  ],
+  "protocols": [
+    "bgp"
+  ],
+  "skills": [
+    "security"
+  ],
+  "estimatedMinutes": 50,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Loopback to loopback, with a key",
+      "goal": "On R1, bring up a session with NP's loopback 203.0.113.1 from R1's own loopback 10.0.0.1, reaching it through 192.0.2.2 and using the key from the design values. NP accepts nothing else. (Lessons 20.2, 20.3.) Configure this on R1."
+    },
+    {
+      "id": "stage-2",
+      "title": "The number NP still expects",
+      "goal": "Make R4 peer with NP at 192.0.2.14 as AS 64499, the former number NP still expects, while R4 stays in AS 64500 for everyone else. (Lesson 20.2.) Configure this on R4."
+    },
+    {
+      "id": "stage-3",
+      "title": "Notice sooner",
+      "goal": "Make R1 offer NP a hold time of 30 seconds, so that a dead session is noticed sooner. NP keeps its own default offer. (Lesson 17.4.) Configure this on R1. Before you start, fill in the first row of the prediction table."
+    },
+    {
+      "id": "stage-4",
+      "title": "Keep the evidence",
+      "goal": "Make R1 keep the routes from NP that BGP's loop check rejects, so the block with 64500 in its path becomes visible but is never used. (Lesson 18.4.) Configure this on R1."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "main"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    },
+    {
+      "id": "NP",
+      "label": "NP",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 1,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      },
+      {
+        "id": "NP",
+        "label": "NP",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "NP",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.2/30"
+        },
+        "b": {
+          "node": "R1",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.1/30"
+        },
+        "subnet": "192.0.2.0/30"
+      },
+      {
+        "a": {
+          "node": "NP",
+          "interface": "ge-0/0/2",
+          "address": "192.0.2.14/30"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/3",
+          "address": "192.0.2.13/30"
+        },
+        "subnet": "192.0.2.12/30"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/4",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/5",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      }
+    ]
+  },
+  "size": {
+    "devices": 3,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-22"
+  }
+}

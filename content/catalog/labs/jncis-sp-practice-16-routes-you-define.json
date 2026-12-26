@@ -1,0 +1,236 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-16-routes-you-define",
+  "title": "Routes you define, and when Junos uses them",
+  "summary": "R2 and R4 hold three routes that Junos does not use: an aggregate with nothing to summarise, a static route to a martian range, and a static route whose next hop is gone. Make each one work. Practises JNCIS-SP course lessons 8.1, 8.4 and 8.5.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "Static routes",
+    "Aggregate routes",
+    "Contributing routes",
+    "Martian addresses",
+    "Qualified next hop",
+    "Route preference",
+    "Hidden routes"
+  ],
+  "protocols": [
+    "static"
+  ],
+  "skills": [],
+  "estimatedMinutes": 45,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Give the summary a reason to exist",
+      "goal": "Configure R4 and R2. R4's summary for the server block is hidden because nothing contributes to it, and its default handling would answer with rejects. Give it a reason to exist, make it a summary that silently drops unknown server addresses, and let R2 send server-block traffic to R4. Lesson 8.1."
+    },
+    {
+      "id": "stage-2",
+      "title": "Allow the partner network",
+      "goal": "Configure R2 and R4. The partner network 240.1.1.0/24 lies in a range Junos refuses by default. Both routers already have a static route to it; make both use it without retyping the routes. Lesson 8.4."
+    },
+    {
+      "id": "stage-3",
+      "title": "A second next hop, ready to use",
+      "goal": "Configure R2. R2's only path to R4's identity goes through the disabled port. Give the same route a second next hop through R3, with its own preference of 7, so it works while the port is off and steps aside when the port returns. Lesson 8.5."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    },
+    {
+      "id": "CE1",
+      "label": "CE1",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          },
+          {
+            "interface": "lo0.3",
+            "address": "10.100.1.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 0,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      },
+      {
+        "id": "CE1",
+        "label": "CE1",
+        "shape": "router",
+        "tier": 0,
+        "order": 4,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/0",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/1",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/2",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/3",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/4",
+          "address": "10.0.24.2/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/5",
+          "address": "10.0.24.4/24"
+        },
+        "subnet": "10.0.24.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/6",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/7",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/8",
+          "address": "10.0.34.3/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/9",
+          "address": "10.0.34.4/24"
+        },
+        "subnet": "10.0.34.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/10",
+          "address": "192.0.2.5/30"
+        },
+        "b": {
+          "node": "CE1",
+          "interface": "ge-0/0/11",
+          "address": "192.0.2.6/30"
+        },
+        "subnet": "192.0.2.4/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-22"
+  }
+}
