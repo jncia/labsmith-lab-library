@@ -38,8 +38,8 @@ type VideoSpec = {
 };
 
 export const VIDEOS: Record<string, VideoSpec> = {
-  // 2:56 practice-lab walkthrough for the app page. Poster: the whole app window, a lab running and stage 1 complete.
-  intro: { export: "Export/Practice Lab Intro.mp4", poster: 128 },
+  // 2:54 practice-lab walkthrough for the app page. Poster: the whole app window, a lab running and stage 1 complete.
+  intro: { export: "Export/Practice Lab Intro.mp4", poster: 125.85 },
   // 14 s silent loop for the home page, from the trailer's "Work it in Junos" and "Press Check" shots with
   // their titles cropped off: the app window, show route, Check, the goals marked, held on the result. It
   // ends before the trailer opens a What was seen. Poster: the MET goal picked out.
@@ -58,7 +58,7 @@ export type Cue = { start: number; end: number; text: string };
 // Spoken forms that read better written.
 const WRITTEN: [RegExp, string][] = [
   [/\bfullmeshlabs dot com\b/gi, "fullmeshlabs.com"],
-  [/\bten to twenty five\b/gi, "10 to 25"],
+  [/\bten to fifteen\b/gi, "10 to 15"],
 ];
 
 /** Group the narration's words into caption cues of one or two short lines. */
