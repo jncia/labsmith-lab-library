@@ -81,6 +81,7 @@ export default function SubscriptionPage() {
   const { notOpen, get } = subscriptionOffer(catalog);
   const [buy] = get;
   const paidListed = paidInList(catalog) !== null;
+  const coursesOpen = catalog.access.some((a) => a.id === "course" && a.onSale);
   const courseLevels = (join: string) => levelsInTier(catalog, "course", "course", join);
   // Library labs that are free by a written exception to the rule.
   const freer = catalog.labs.filter((l) => l.exception);
@@ -129,6 +130,7 @@ export default function SubscriptionPage() {
         <p className="m-0">
           No, it is for labs only. It opens the labs that go with a course, but not the course itself. A{" "}
           {courseLevels("or")} course opens its own labs without the subscription.
+          {coursesOpen ? "" : " Those courses are still to come."}
         </p>
       ),
     },
@@ -185,7 +187,7 @@ export default function SubscriptionPage() {
             {buy ? null : (
               <p className="m-0 text-sm text-quiet">
                 To hear, make a free account and <strong className="text-ink">tick the box</strong> &ldquo;{NEWS_BOX}
-                .&rdquo; It starts empty, and we send news only to people who tick it.
+                .&rdquo; It starts empty. If you leave it empty, a new account gets no news.
               </p>
             )}
           </div>
