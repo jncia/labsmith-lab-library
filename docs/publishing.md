@@ -102,9 +102,14 @@ carries the tier as a tag, and is not marked as free for search engines. Two fac
 
 The validator refuses `onSale: true` without a `saleUrl`, and for a tier that is not delivered.
 
+`/subscription` is the subscription's own page, and the `subscription` tier turns it on. While `onSale` is `false` it
+says that the subscription is not open yet, and its main button leads to a free account, where a visitor can ask for
+news by email. When it is `true`, the button is "Get the subscription" and leads to `saleUrl`. No price is ever written
+here: the page at `saleUrl` shows it.
+
 The words come from `src/lib/access.ts`. `scripts/check-pages.mts` runs at the end of every build and reads the
-built pages against the catalog: what each lab says it needs, its download address, and that no paid lab is marked as
-free.
+built pages against the catalog: what each lab says it needs, its download address, that no paid lab is marked as
+free, and what the subscription's page offers.
 
 To look at paid labs before there are any, write a test catalog (invented labs beside the released ones; a
 development catalog, so it can never build for production):

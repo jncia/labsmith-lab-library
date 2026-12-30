@@ -8,6 +8,7 @@ export function SiteFooter() {
           <Link href="/#labs" className="hover:text-ink">Labs</Link>
           <Link href="/client" className="hover:text-ink">Get the app</Link>
           <Link href="/start" className="hover:text-ink">Getting started</Link>
+          <Link href="/subscription" className="hover:text-ink">Subscription</Link>
           <Link href="/privacy" className="hover:text-ink">Privacy</Link>
           <Link href="/open-source" className="hover:text-ink">Open source</Link>
         </nav>

@@ -162,7 +162,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
             <h2 className="m-0 text-lg font-bold">Download</h2>
             {paid ? (
               <p className="m-0 text-sm text-quiet">
-                <strong className="text-ink">{paid.comesWith}</strong> {paid.notOpen}
+                <strong className="text-ink">{paid.comesWith}</strong> {paid.notOpen}{" "}
+                <Link href="/subscription" className="text-ink underline underline-offset-2">About the subscription</Link>
               </p>
             ) : (
               <p className="m-0 text-sm text-quiet">
