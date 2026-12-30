@@ -67,9 +67,9 @@ export default function PrivacyPage() {
 
       <Part id="news" title="News by email">
         <p className="m-0">
-          The sign-in page has an empty box: &ldquo;Email me news and offers about Full Mesh products and services.
-          Unsubscribe any time.&rdquo; If you tick it, we send you such emails. If you leave it empty, nothing changes: a
-          new account gets none. Emails that you need to sign in come either way.
+          We ask a new account once, with an empty box: &ldquo;Email me news and offers about Full Mesh products and
+          services. Unsubscribe any time.&rdquo; If you tick it, we send you such emails. If you leave it empty, you get
+          none. Signing in never changes your answer. Emails that you need to sign in come either way.
         </p>
         <p className="m-0">
           If you had an account before this box was there and had the emails about new labs turned on, we count that as a
