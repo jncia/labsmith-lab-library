@@ -1,6 +1,6 @@
 /*
  * Writes a test catalog: the released labs of content/catalog and invented ones at JNCIS, JNCIP and JNCIE level, so
- * that paid labs can be looked at and tested before there are any. Every invented lab says so in its title.
+ * that paid labs of every kind can be looked at and tested. Every invented lab says so in its title.
  *
  *   node scripts/test-catalog.mts [--state undelivered|closed|on-sale] <folder>
  *
