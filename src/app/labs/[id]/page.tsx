@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AccountDownload } from "@/components/account-download";
 import { CopyButton } from "@/components/copy-button";
-import { PaidTag, StatusPill, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
+import { labTags, PaidTag, StatusPill, TagLink, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
 import { TopologyDrawing } from "@/components/topology-drawing";
 import { isPaid, needsAccount, paidWords } from "@/lib/access";
 import { formatBytes } from "@/lib/catalog";
@@ -50,6 +50,10 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const released = lab.release.status === "released" && lab.release.download;
   const signIn = needsAccount(lab.access.id);
   const paid = isPaid(lab.access.id) ? paidWords(catalog, lab) : null;
+  const hosts = lab.topology.nodes.filter((n) => n.shape === "host").length;
+  const tags = labTags(lab, catalog);
+  // Nobody can get it yet, so its main button is not a download that would lead to a refusal.
+  const wait = paid !== null && !paid.get.length;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -77,7 +81,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={lab.release.status} />
           {paid ? <PaidTag>{lab.access.short}</PaidTag> : null}
-          {lab.topicGroups.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
+          {lab.skills.includes(TROUBLESHOOTING) ? <TroubleshootingTag /> : null}
           <span className="text-sm text-quiet">
             {level?.name} · {lab.collection.title}
           </span>
@@ -86,8 +90,16 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         <p className="m-0 max-w-3xl text-lg text-quiet">{lab.summary}</p>
         <p className="m-0 text-sm text-quiet">
           {lab.stages.length} {lab.stages.length === 1 ? "stage" : "stages"} · about {lab.estimatedMinutes} minutes of
-          work · {lab.devices.length} {lab.devices.length === 1 ? "router" : "routers"}
+          work · {lab.size.devices} {lab.size.devices === 1 ? "router" : "routers"}
+          {hosts ? ` and ${hosts === 1 ? "a host" : `${hosts} hosts`}` : ""}
         </p>
+        <ul aria-label="Protocols and skills" className="m-0 flex list-none flex-wrap gap-2 p-0">
+          {tags.map((t) => (
+            <li key={t.id}>
+              <TagLink tag={t} />
+            </li>
+          ))}
+        </ul>
       </header>
 
       <section aria-labelledby="network" className="grid gap-3">
@@ -97,8 +109,9 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
         <TopologyDrawing lab={lab} />
         {others.length ? (
           <p className="m-0 max-w-3xl text-sm text-quiet">
-            All {lab.devices.length} routers run inside one vJunos-router virtual machine, so this lab needs about{" "}
-            {lab.requirements.minimumFreeMemoryGb} GB of free memory. The app opens a terminal on each of them: the{" "}
+            {lab.size.devices === 2 ? "Both routers" : `All ${lab.size.devices} routers`}{hosts ? ` and ${hosts === 1 ? "the host" : `the ${hosts} hosts`}` : ""} run inside one
+            vJunos-router virtual machine, so this lab needs about{" "}
+            {lab.requirements.minimumFreeMemoryGb} GB of free memory. The app opens a terminal on each of them:{" "}
             {listNames([...(main ? [main.label] : []), ...others])}.
           </p>
         ) : null}
@@ -162,7 +175,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
             <h2 className="m-0 text-lg font-bold">Download</h2>
             {paid ? (
               <p className="m-0 text-sm text-quiet">
-                <strong className="text-ink">{paid.comesWith}</strong> {paid.notOpen}
+                <strong className="text-ink">{paid.comesWith}</strong> {paid.notOpen}{" "}
+                <Link href="/subscription" className="text-ink underline underline-offset-2">About the subscription</Link>
               </p>
             ) : (
               <p className="m-0 text-sm text-quiet">
@@ -171,8 +185,13 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
             )}
             {released && lab.release.download ? (
               <>
+                {wait ? (
+                  <Link href="/subscription" className={BUTTON}>
+                    Hear when it opens
+                  </Link>
+                ) : null}
                 {signIn ? (
-                  <AccountDownload href={downloadPath("lab", lab.id)} className={BUTTON} paid={Boolean(paid)} />
+                  <AccountDownload href={downloadPath("lab", lab.id)} className={wait ? BUTTON_QUIET : BUTTON} paid={Boolean(paid)} />
                 ) : (
                   <a href={downloadPath("lab", lab.id)} className={BUTTON}>
                     Download the lab

@@ -1,17 +1,19 @@
 /*
  * Writes a test catalog: the released labs of content/catalog and invented ones at JNCIS, JNCIP and JNCIE level, so
- * that paid labs can be looked at and tested before there are any. Every invented lab says so in its title.
+ * that paid labs of every kind can be looked at and tested. Every invented lab says so in its title.
  *
  *   node scripts/test-catalog.mts [--state undelivered|closed|on-sale] <folder>
  *
- * undelivered: as the site is today, the paid labs can only be in review. closed: the site can hand them out, and
+ * undelivered: the paid labs can only be in review, the real ones too. closed: the site can hand them out, and
  * neither paid tier can be got yet. on-sale: both can. It is a development catalog, so it never builds for production.
  * The folder must be new or empty.
  */
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
-import { ACCOUNT_DOWNLOADS, type LabMeta } from "../src/lib/catalog.ts";
+import { isPaid } from "../src/lib/access.ts";
+import { ACCOUNT_DOWNLOADS, loadCatalog, type LabMeta } from "../src/lib/catalog.ts";
+import { protocolsFor, sizeFor, skillsFor } from "../src/lib/tags.ts";
 
 export const STATES = ["undelivered", "closed", "on-sale"] as const;
 export type State = (typeof STATES)[number];
@@ -43,6 +45,8 @@ function invented(id: string, title: string, level: string): LabMeta {
     b: { node: `r${b}`, interface: `ge-0/0/${a}`, address: `192.0.2.${a * 4 + 2}/30` },
     subnet: `192.0.2.${a * 4}/30`,
   });
+  const nodes = [node(1), node(2), node(3)];
+  const topics = ["Invented topic", "OSPF areas"];
   return {
     schema: "labpack-site.lab.v1",
     id,
@@ -52,15 +56,17 @@ function invented(id: string, title: string, level: string): LabMeta {
     labType: "build",
     level,
     certifications: [level],
-    topics: ["Invented topic", "OSPF areas"],
-    topicGroups: ["ospf"],
+    topics,
+    protocols: protocolsFor(title, topics),
+    skills: skillsFor(title, topics),
     estimatedMinutes: 60,
     stages: [
       { id: "stage-1", title: "The first invented stage", goal: "Bring the three routers up, so that each reaches the others." },
       { id: "stage-2", title: "The second invented stage", goal: "Make the far router reachable when the middle link is down." },
     ],
     devices: [1, 2, 3].map((n) => ({ id: `r${n}`, label: `R${n}`, context: n === 1 ? ("main" as const) : ("logical-system" as const) })),
-    topology: { nodes: [node(1), node(2), node(3)], links: [link(1, 2), link(2, 3)] },
+    topology: { nodes, links: [link(1, 2), link(2, 3)] },
+    size: sizeFor(nodes),
     requirements: { routers: 1, image: { vendor: "Juniper", product: "vJunos-router", version: "26.2R1.7" }, minimumFreeMemoryGb: 6, minimumCores: 4 },
     qualification: { status: "passed", date: "2026-12-24" },
   };
@@ -75,6 +81,10 @@ export function writeTestCatalog(dir: string, state: State = "closed") {
   for (const a of m.access) {
     if (a.id !== "course" && a.id !== "subscription") continue;
     Object.assign(a, { delivered, onSale: state === "on-sale" }, state === "on-sale" ? { saleUrl: `https://example.com/${a.id}` } : {});
+  }
+  if (!delivered) {
+    const paid = new Set(loadCatalog(SOURCE).labs.filter((l) => isPaid(l.access.id)).map((l) => l.id));
+    m.labs = m.labs.map((l) => (paid.has(l.id) ? { id: l.id, collection: l.collection, status: "in-review" } : l));
   }
   for (const c of COLLECTIONS) {
     const level = m.levels.find((l) => l.id === c.level)!;

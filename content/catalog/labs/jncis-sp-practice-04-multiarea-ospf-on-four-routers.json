@@ -19,8 +19,10 @@
     "Stub areas",
     "DR and BDR election"
   ],
-  "topicGroups": [
-    "ospf",
+  "protocols": [
+    "ospf"
+  ],
+  "skills": [
     "policy"
   ],
   "estimatedMinutes": 60,
@@ -213,6 +215,10 @@
         "subnet": "192.0.2.4/30"
       }
     ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
   },
   "requirements": {
     "routers": 1,

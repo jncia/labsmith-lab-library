@@ -18,7 +18,14 @@
     "RIB groups",
     "Filter-based forwarding"
   ],
-  "topicGroups": [],
+  "protocols": [
+    "static"
+  ],
+  "skills": [
+    "policy",
+    "filters",
+    "instances"
+  ],
   "estimatedMinutes": 60,
   "stages": [
     {
@@ -230,6 +237,10 @@
         "subnet": "10.0.34.0/24"
       }
     ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
   },
   "requirements": {
     "routers": 1,

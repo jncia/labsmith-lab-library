@@ -1,13 +1,16 @@
 /*
  * Reads the built pages against the catalog they were built from: each lab's page says what the lab needs, a
- * released lab has its download, and no paid lab is marked as free. The last step of `npm run build`.
+ * released lab has its download, no paid lab is marked as free, and each of its protocols and skills leads to the
+ * list filtered on it. The subscription's page says that it is not open yet until it is on sale, and then leads to
+ * where it is sold. The last step of `npm run build`.
  *
  *   node scripts/check-pages.mts [<out folder>]
  */
 import fs from "node:fs";
 import path from "node:path";
-import { isPaid, paidWords } from "../src/lib/access.ts";
-import { loadCatalog, type Catalog } from "../src/lib/catalog.ts";
+import { isPaid, paidWords, subscriptionOffer } from "../src/lib/access.ts";
+import { ACCOUNTS, loadCatalog, type Catalog } from "../src/lib/catalog.ts";
+import { tagHref } from "../src/lib/tags.ts";
 
 /** A page's words as a reader gets them: no scripts or tags. */
 function words(html: string): string {
@@ -44,16 +47,39 @@ export function pageProblems(catalog: Catalog, outDir: string): string[] {
       says(w.comesWith);
       if (w.notOpen) says(w.notOpen);
     } else says(`${lab.access.name}.`);
+    for (const href of [...lab.protocols.map((t) => tagHref("protocol", t)), ...lab.skills.map((t) => tagHref("skill", t))]) {
+      if (!html.includes(`href="${href}"`)) problems.push(`${lab.id}: its page has no link to ${href}`);
+    }
     const button = html.includes(`href="/download/labs/${lab.id}"`);
     if (button !== (lab.release.status === "released")) problems.push(`${lab.id}: is ${lab.release.status}, and its page has ${button ? "a" : "no"} download button`);
   }
   return problems;
 }
 
+export function subscriptionProblems(catalog: Catalog, outDir: string): string[] {
+  const file = path.join(outDir, "subscription.html");
+  if (!fs.existsSync(file)) return ["subscription: has no page"];
+  const html = fs.readFileSync(file, "utf8").replace(/<script\b[\s\S]*?<\/script>/g, " ");
+  const text = words(html);
+  const leadsTo = (address: string) => html.replace(/&amp;/g, "&").includes(`href="${address}"`);
+  const { notOpen, get } = subscriptionOffer(catalog);
+  const problems: string[] = [];
+  if (notOpen) {
+    if (!text.includes(notOpen)) problems.push(`does not say "${notOpen}"`);
+    if (!leadsTo(`${ACCOUNTS}/account`)) problems.push("does not lead to the account page, where news by email is chosen");
+    if (!/tick the box/i.test(text)) problems.push("does not say to tick the box for news");
+    if (text.includes("Get the subscription")) problems.push("offers the subscription, which is not on sale");
+  } else if (/not open yet|when it opens/i.test(text)) problems.push("says that the subscription is not open yet, and it is on sale");
+  for (const g of get) if (!leadsTo(g.href) || !text.includes(g.label)) problems.push(`has no "${g.label}" button to ${g.href}`);
+  if (/[$\u20ac\u00a3]\s?\d|\d\s?(?:USD|EUR|GBP)\b/.test(text)) problems.push("names a price, which only the page that sells it may do");
+  return problems.map((p) => `subscription: its page ${p}`);
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const catalog = loadCatalog();
-  const problems = pageProblems(catalog, path.resolve(process.argv[2] ?? "out"));
+  const out = path.resolve(process.argv[2] ?? "out");
+  const problems = [...pageProblems(catalog, out), ...subscriptionProblems(catalog, out)];
   for (const p of problems) console.error(`  - ${p}`);
   if (problems.length) process.exit(1);
-  console.log(`built pages: ${catalog.labs.length} lab page(s) say what the catalog says`);
+  console.log(`built pages: ${catalog.labs.length} lab page(s) and the subscription's page say what the catalog says`);
 }

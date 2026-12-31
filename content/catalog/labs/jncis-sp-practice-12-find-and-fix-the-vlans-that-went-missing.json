@@ -1,0 +1,262 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-12-find-and-fix-the-vlans-that-went-missing",
+  "title": "Find and fix: the VLANs that went missing",
+  "summary": "Two provider routers, R2 and R3, bridge customer VLANs between site 1 and site 2. Someone tidied them up and four tickets came in. Find each Layer 2 cause by reading port mode, bridge domain membership and IRB state, and fix it without rebuilding the VLANs.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "VLANs",
+    "Trunk ports",
+    "Access ports",
+    "IRB",
+    "Bridge domains",
+    "Troubleshooting"
+  ],
+  "protocols": [
+    "switching"
+  ],
+  "skills": [
+    "troubleshooting"
+  ],
+  "estimatedMinutes": 40,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Ticket one: VLAN 200 is split in two",
+      "goal": "Lesson 2.4. Router to fix: R3, from R3's terminal. Host 1b and Host 2b are both in VLAN 200 but at different sites, so their frames must cross the R2-R3 link, which is designed as a trunk for VLANs 200 and 300. Find why VLAN 200 does not cross it and fix it. Test from Host 1b's terminal: ping 198.51.100.80 count 5."
+    },
+    {
+      "id": "stage-2",
+      "title": "Ticket two: VLAN 300 stops short",
+      "goal": "Lesson 2.5. Router to fix: R2, from R2's terminal. Host 1c and Host 2c share VLAN 300 across the R2-R3 link. VLAN 300 has no gateway, so this ticket is purely Layer 2. Ticket one's repair was half of it. Find what still keeps VLAN 300 off the link and fix it. Test from Host 1c's terminal: ping 198.51.100.194 count 5."
+    },
+    {
+      "id": "stage-3",
+      "title": "Ticket three: no gateway in VLAN 100",
+      "goal": "Lesson 3.2. Router to fix: R2, from R2's terminal. Host 1a is the only host in VLAN 100. Its gateway is R2's irb.100 at 198.51.100.62. Find why irb.100 is down and fix it. Test from Host 1a's terminal: ping 198.51.100.62 count 5."
+    },
+    {
+      "id": "stage-4",
+      "title": "Ticket four: no gateway in VLAN 200",
+      "goal": "Lesson 3.2. Router to fix: R2, from R2's terminal. VLAN 200 now has active ports at both sites, but its gateway, R2's irb.200 at 198.51.100.94, is still down, so VLAN 200 cannot reach VLAN 100. Find why irb.200 is down and fix it. Test from Host 2b's terminal: ping 198.51.100.10 count 5. That ping crosses the trunk and R2 routes it to Host 1a."
+    }
+  ],
+  "devices": [
+    {
+      "id": "r2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "r3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "host1a",
+      "label": "Host 1a",
+      "context": "logical-system"
+    },
+    {
+      "id": "host1b",
+      "label": "Host 1b",
+      "context": "logical-system"
+    },
+    {
+      "id": "host1c",
+      "label": "Host 1c",
+      "context": "logical-system"
+    },
+    {
+      "id": "host2b",
+      "label": "Host 2b",
+      "context": "logical-system"
+    },
+    {
+      "id": "host2c",
+      "label": "Host 2c",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "r2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          },
+          {
+            "interface": "irb.100",
+            "address": "198.51.100.62/26"
+          },
+          {
+            "interface": "irb.200",
+            "address": "198.51.100.94/27"
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 1,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "host1a",
+        "label": "Host 1a",
+        "shape": "host",
+        "tier": 2,
+        "order": 1,
+        "locals": []
+      },
+      {
+        "id": "host1b",
+        "label": "Host 1b",
+        "shape": "host",
+        "tier": 2,
+        "order": 2,
+        "locals": []
+      },
+      {
+        "id": "host1c",
+        "label": "Host 1c",
+        "shape": "host",
+        "tier": 2,
+        "order": 3,
+        "locals": []
+      },
+      {
+        "id": "host2b",
+        "label": "Host 2b",
+        "shape": "host",
+        "tier": 2,
+        "order": 4,
+        "locals": []
+      },
+      {
+        "id": "host2c",
+        "label": "Host 2c",
+        "shape": "host",
+        "tier": 2,
+        "order": 5,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "r2",
+          "interface": "ge-0/0/0",
+          "address": ""
+        },
+        "b": {
+          "node": "host1a",
+          "interface": "ge-0/0/1",
+          "address": "198.51.100.10/26"
+        },
+        "subnet": "198.51.100.0/26"
+      },
+      {
+        "a": {
+          "node": "r2",
+          "interface": "ge-0/0/2",
+          "address": ""
+        },
+        "b": {
+          "node": "host1b",
+          "interface": "ge-0/0/3",
+          "address": "198.51.100.70/27"
+        },
+        "subnet": "198.51.100.64/27"
+      },
+      {
+        "a": {
+          "node": "r2",
+          "interface": "ge-0/0/4",
+          "address": ""
+        },
+        "b": {
+          "node": "host1c",
+          "interface": "ge-0/0/5",
+          "address": "198.51.100.193/29"
+        },
+        "subnet": "198.51.100.192/29"
+      },
+      {
+        "a": {
+          "node": "r2",
+          "interface": "ge-0/0/6",
+          "address": ""
+        },
+        "b": {
+          "node": "r3",
+          "interface": "ge-0/0/7",
+          "address": ""
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "r3",
+          "interface": "ge-0/0/8",
+          "address": ""
+        },
+        "b": {
+          "node": "host2b",
+          "interface": "ge-0/0/9",
+          "address": "198.51.100.80/27"
+        },
+        "subnet": "198.51.100.64/27"
+      },
+      {
+        "a": {
+          "node": "r3",
+          "interface": "ge-0/0/10",
+          "address": ""
+        },
+        "b": {
+          "node": "host2c",
+          "interface": "ge-0/0/11",
+          "address": "198.51.100.194/29"
+        },
+        "subnet": "198.51.100.192/29"
+      }
+    ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}

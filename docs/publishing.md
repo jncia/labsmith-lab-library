@@ -27,7 +27,7 @@ content/catalog/
 | `access[]` | access tiers (`open`, `free-account`, `course`, `subscription`) with `delivered`: whether the site can hand out a download in that tier today. The two paid tiers also have `onSale`: whether a visitor can get it today, and then `saleUrl`, the `https://` address where (see Paid labs) |
 | `accessRule` | which tier each collection `kind` (`course`, `library`) gets at each level `stage` (`associate`, `specialist`, `professional`, `expert`) |
 | `collections[]` | sets of labs with `kind`, `level` and `unlistedInReview`, a count shown while none of a set is listed; access follows from the rule and is never set by hand. Optional `beta: true`: the set is in beta, and its labs need no account while it lasts (see Access) |
-| `topicGroups[]` | the catalog's topic filter |
+| `protocols[]`, `skills[]` | names and chip order of the Protocol filter (what runs on the routers) and the Skill filter (what the learner practices). Which labs have each is computed by the rules in `src/lib/tags.ts`; every rule has an entry here and every entry a rule |
 | `labs[]` | `id`, `collection`, `status` (`in-review` or `released`), and for a released lab `learnerReadOn` and `download`. Optional `needsApp`: the earliest version of the app that can start the lab, shown on its page; a released lab cannot need a newer app than `client.version`. Optional `exception`: a freer tier for this one lab (see Access) |
 
 `labs/<id>.json` is written by the extractor, never by hand. It holds only an
@@ -36,6 +36,31 @@ prerequisites, topics, stage titles and goals, the drawing's nodes and links,
 terminal labels, image version, memory and cores, and the qualification status
 and date. Configs, solutions, checks, the workbook, authoring records, digests
 and run names never cross.
+
+### Tags
+
+Learners filter the list by what the extractor works out from those fields. The rules are in `src/lib/tags.ts`
+and the results are written into the lab's file, never set by hand:
+
+| Tag | From | Filter and address |
+| --- | --- | --- |
+| `protocols` | the title and topics: OSPF, BGP, IPv6, MPLS and so on | Protocol, `/?protocol=bgp#labs` |
+| `skills` | the title and topics: troubleshooting, routing policy, firewall filters and so on | Skill, `/?skill=troubleshooting#labs` |
+| `size` | the routers in the drawing. Hosts are not counted; stand-ins such as the Provider are. S is up to 3, M is 4 or 5, L is 6 or more | Size, `/?size=L#labs` |
+| (not stored) | `estimatedMinutes`: up to 45, 46 to 90, over 90 | Length, `/?length=long#labs` |
+
+- The validator works the stored tags out again and refuses a file that disagrees, and a lab with neither a
+  protocol nor a skill, because no filter would find it.
+- So a lab's `topics` must name every protocol it uses. If a protocol is missing from a lab's tags, look at its
+  topics first, then at the rule.
+- After a rule change, `node scripts/retag-catalog.mts content/catalog` refreshes the files without their packets.
+- A new rule needs a name in `catalog.yaml`, under `protocols` or `skills`. Its id must be new to both lists.
+- A chip shows only when a listed lab has it. Access, Size and Length sit behind "More filters", which opens by
+  itself when the address sets one of them.
+- The address also takes `/?level=jncis-sp#labs`, `/?access=free-account#labs` and `/?account=none#labs`, and
+  filters combine: `/?protocol=bgp&skill=troubleshooting#labs`.
+- Protocols and skills were once one list, `/?topic=<id>`. Those links still work: the id says which filter it
+  means now.
 
 ## Access
 
@@ -49,8 +74,9 @@ subscription, and the subscription came to open every practice lab, course labs 
 
 **Exceptions.** One lab can be freer than the rule, by an `exception` in its entry with the tier (`access`), the
 reason (`why`) and the day it began (`since`). The validator refuses one without a reason and one that is not
-freer, and prints each on every run. The two troubleshooting labs that were out with a free account before
-2026-12-24 have one each. The lab file is sealed in the tier the exception names.
+freer, and prints each on every run. The lab file is sealed in the tier the exception names. No lab has one today:
+the two troubleshooting labs had one each until 2026-12-30 (owner: "Let's make the 2 troubleshooting labs paid").
+An entry with one:
 
 ```yaml
     exception:
@@ -66,8 +92,8 @@ ending a beta means dropping the flag, sealing each lab again in the tier the ru
 The troubleshooting labs were the first beta; it ended on 2026-12-21 (owner: "yes make the troubleshooting labs
 require sign in now"). No collection is in beta today.
 
-The app itself needs no account. Two tiers are delivered: `open` and, since 30 November 2026,
-`free-account`. The other two are not yet, so a lab in either can be listed as in review, but the validator
+The app itself needs no account. Three tiers are delivered: `open`, `free-account` since 30 November 2026 and
+`subscription` since 30 December 2026. `course` is not yet, so a lab in it can be listed as in review, but the validator
 refuses to release it. When a tier's delivery exists, set its `delivered: true` in the same change.
 
 - **`open`**: the file is a release file of `jncia/full-mesh-labs-releases` (below). Anyone can download it,
@@ -97,17 +123,23 @@ carries the tier as a tag, and is not marked as free for search engines. Two fac
 | `delivered` | `onSale` | The page |
 | --- | --- | --- |
 | `false` | `false` | the lab can only be in review: "Coming soon", and what is not open yet: the subscription, or for a course lab the course and the subscription |
-| `true` | `false` | "Sign in and download" for people who have access already, and that it is not open yet |
-| `true` | `true` | the same button, and one that leads to `saleUrl`; a course lab has one for each of its two ways that is on sale |
+| `true` | `false` | that it is not open yet, a button "Hear when it opens" to `/subscription`, and below it "Sign in and download" for people who have access already |
+| `true` | `true` | "Sign in and download", and a button that leads to `saleUrl`; a course lab has one for each of its two ways that is on sale |
 
 The validator refuses `onSale: true` without a `saleUrl`, and for a tier that is not delivered.
 
-The words come from `src/lib/access.ts`. `scripts/check-pages.mts` runs at the end of every build and reads the
-built pages against the catalog: what each lab says it needs, its download address, and that no paid lab is marked as
-free.
+`/subscription` is the subscription's own page, and the `subscription` tier turns it on. While `onSale` is `false` it
+says that the subscription is not open yet, and its main button leads to a free account, where a visitor can ask for
+news by email. When it is `true`, the button is "Get the subscription" and leads to `saleUrl`. Two tests hold the committed
+catalog to its state today (`scripts/access.test.mts` and `scripts/subscription.test.mts`): change them with it. No price is ever written
+here: the page at `saleUrl` shows it.
 
-To look at paid labs before there are any, write a test catalog (invented labs beside the released ones; a
-development catalog, so it can never build for production):
+The words come from `src/lib/access.ts`. `scripts/check-pages.mts` runs at the end of every build and reads the
+built pages against the catalog: what each lab says it needs, its download address, that no paid lab is marked as
+free, and what the subscription's page offers.
+
+To look at paid labs of every kind and in every state, write a test catalog (invented labs beside the released ones;
+a development catalog, so it can never build for production):
 
 ```bash
 node scripts/test-catalog.mts --state closed <new folder>   # or: --state undelivered, --state on-sale

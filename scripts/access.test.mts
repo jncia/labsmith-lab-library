@@ -18,7 +18,7 @@ import { validate } from "./validate-catalog.mts";
 
 const ROOT = path.join(import.meta.dirname, "..");
 const COMMITTED = path.join(ROOT, "content", "catalog");
-const FREE_BY_EXCEPTION = ["troubleshooting-01-site-1-offline-after-a-circuit-failure", "troubleshooting-11-bringing-site-1-home-after-the-repair"];
+const TROUBLESHOOTING = ["troubleshooting-01-site-1-offline-after-a-circuit-failure", "troubleshooting-11-bringing-site-1-home-after-the-repair"];
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `${name}-`));
 function testDir(state: State) {
@@ -58,17 +58,18 @@ test("the committed rule: who needs what, by kind and level", () => {
   assert.equal(levelsInTier(c, "library", "free-account"), "JNCIA");
 });
 
-test("the committed labs: none is paid, and only the two troubleshooting labs stand apart from the rule", () => {
+test("the committed labs: the two troubleshooting labs need the subscription, which is not on sale, and no other lab is paid", () => {
   const c = load(COMMITTED);
-  assert.deepEqual(c.labs.filter((l) => l.exception).map((l) => l.id), FREE_BY_EXCEPTION);
-  assert.ok(c.labs.filter((l) => l.exception).every((l) => l.access.id === "free-account" && l.collection.access.id === "subscription"));
-  assert.ok(c.labs.every((l) => !isPaid(l.access.id)));
-  assert.ok(c.access.filter((a) => isPaid(a.id)).every((a) => !a.delivered && !a.onSale));
-  assert.equal(paidInList(c), null);
+  const paid = c.labs.filter((l) => isPaid(l.access.id));
+  assert.deepEqual(paid.map((l) => l.id), TROUBLESHOOTING);
+  assert.ok(paid.every((l) => l.access.id === "subscription" && l.release.status === "released"));
+  assert.deepEqual(c.labs.filter((l) => l.exception), []);
+  assert.deepEqual(c.access.filter((a) => isPaid(a.id)).map((a) => [a.id, a.delivered, a.onSale]), [["course", false, false], ["subscription", true, false]]);
+  assert.match(paidInList(c)!, /^Labs marked “Subscription” are paid.* The subscription is not open yet\.$/);
 });
 
 test("an exception needs a reason and a day, and leads only to a freer tier", () => {
-  const id = FREE_BY_EXCEPTION[0];
+  const id = TROUBLESHOOTING[0];
   const exception = { access: "free-account", why: "It was out before.", since: "2026-12-24" };
   const after = (e: unknown, of = id) => problemsAfter("closed", (m) => void (lab(m, of).exception = e));
   assert.equal(after(exception), "");
@@ -84,17 +85,21 @@ test("an exception needs a reason and a day, and leads only to a freer tier", ()
   assert.match(problemsAfter("closed", (m) => void (lab(m, id).access = "open")), /access is not set by hand/);
 });
 
-test("without its exception a troubleshooting lab cannot stay released today", () => {
-  assert.match(problemsAfter("undelivered", (m) => void delete lab(m, FREE_BY_EXCEPTION[0]).exception), /needs "Full Mesh Labs subscription", which the site cannot deliver yet/);
+test("a paid lab cannot be released while the site cannot hand it out", () => {
+  const { release } = load(COMMITTED).labs.find((l) => l.id === TROUBLESHOOTING[0])!;
+  assert.match(problemsAfter("undelivered", (m) => void Object.assign(lab(m, TROUBLESHOOTING[0]), release)), /needs "Full Mesh Labs subscription", which the site cannot deliver yet/);
 });
 
 test("the validator prints every exception with its reason", () => {
-  const { problems, exceptions } = validate(ROOT, COMMITTED, { production: false });
+  assert.deepEqual(validate(ROOT, COMMITTED, { production: false }).exceptions, []);
+  const dir = testDir("closed");
+  const file = path.join(dir, "catalog.yaml");
+  const m = YAML.parse(fs.readFileSync(file, "utf8")) as Raw;
+  lab(m, TROUBLESHOOTING[0]).exception = { access: "free-account", why: "It was out before.", since: "2026-12-24" };
+  fs.writeFileSync(file, YAML.stringify(m));
+  const { problems, exceptions } = validate(ROOT, dir, { production: false });
   assert.deepEqual(problems, []);
-  assert.equal(exceptions.length, 2);
-  for (const [i, id] of FREE_BY_EXCEPTION.entries()) {
-    assert.ok(exceptions[i].startsWith(`${id}: "Free account" and not "Full Mesh Labs subscription", since 2026-12-24. It was already out`), exceptions[i]);
-  }
+  assert.deepEqual(exceptions, [`${TROUBLESHOOTING[0]}: "Free account" and not "Full Mesh Labs subscription", since 2026-12-24. It was out before.`]);
 });
 
 test("a paid tier says whether it can be got, and on sale it needs an address and a download behind it", () => {
@@ -160,7 +165,7 @@ test("the subscription is every practice lab, wherever the tiers are explained",
 
 test("the list has one access filter for each tier that has labs, and an address can choose one", () => {
   const names = (c: Catalog) => tiersWithLabs(c.access, c.labs).map((a) => a.short);
-  assert.deepEqual(names(load(COMMITTED)), ["No account", "Free account"]);
+  assert.deepEqual(names(load(COMMITTED)), ["No account", "Free account", "Subscription"]);
   assert.deepEqual(names(load(testDir("closed"))), ["No account", "Free account", "Course or subscription", "Subscription"]);
   const known = ["open", "subscription"];
   assert.equal(wantedAccess("?access=subscription", known), "subscription");
@@ -182,11 +187,11 @@ test("the subscription filter also finds the paid course labs, and no other filt
   assert.deepEqual(tiersWithLabs(access, course).map((a) => a.id), ["course", "subscription"]);
 });
 
-test("the check of the built pages tells a paid page that is marked free, says too little or lacks its download", () => {
+test("the check of the built pages tells a paid page that is marked free, says too little or lacks its download or a tag's link", () => {
   const all = load(testDir("closed"));
   const c = { ...all, labs: all.labs.filter((l) => l.id === "test-specialist-library-one") };
   const page = (free: boolean, text: string) =>
-    `<script type="application/ld+json">${JSON.stringify({ isAccessibleForFree: free })}</script><p>${text}</p><a href="/download/labs/test-specialist-library-one">x</a>`;
+    `<script type="application/ld+json">${JSON.stringify({ isAccessibleForFree: free })}</script><p>${text}</p><a href="/download/labs/test-specialist-library-one">x</a><a href="/?protocol=ospf#labs">OSPF</a>`;
   const good = "<strong>Part of the Full Mesh Labs subscription.</strong> <!-- -->The subscription is not open yet.";
   const problems = (html: string) => {
     const out = temp("pages");
@@ -200,6 +205,7 @@ test("the check of the built pages tells a paid page that is marked free, says t
   assert.match(problems(page(false, good).replace("}</script>", ',"offers":{"price":"0"}}</script>')), /names an offer/);
   assert.match(problems(page(false, "Part of the Full Mesh Labs subscription.")), /does not say "The subscription is not open yet\."/);
   assert.match(problems(page(false, good).replace("/download/", "/")), /no download button/);
+  assert.match(problems(page(false, good).replace("?protocol=", "?topic=")), /has no link to \/\?protocol=ospf#labs/);
 });
 
 test("the test catalog never builds for production and never writes over a folder that holds something", () => {

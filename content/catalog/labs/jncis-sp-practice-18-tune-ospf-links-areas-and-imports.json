@@ -1,0 +1,249 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-18-tune-ospf-links-areas-and-imports",
+  "title": "Tune OSPF's links, areas and imports",
+  "summary": "Tune OSPF on four provider routers: link types, costs, timers, an ASBR and an import policy. The R1, R3, R4 and CE2 terminals open inside the one router that also runs R2; the prompt shows which router you are on.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "OSPF",
+    "Point-to-point links",
+    "OSPF cost",
+    "Hello and dead intervals",
+    "ASBR",
+    "External routes",
+    "Import and export policy"
+  ],
+  "protocols": [
+    "ospf"
+  ],
+  "skills": [
+    "policy"
+  ],
+  "estimatedMinutes": 60,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "No DR where two routers meet",
+      "goal": "The three backbone links R1-R2, R1-R4 and R2-R4 join exactly two routers, so a DR election only adds delay and a network LSA. Make both ends of each link run as OSPF point-to-point interfaces. Configure R1, R2 and R4. (Lesson 13.2.)"
+    },
+    {
+      "id": "stage-2",
+      "title": "The ring first, the diagonal last",
+      "goal": "Traffic should run around the ring and use the R2-R4 diagonal only as a last resort. Give the four ring links cost 10 at both ends and the diagonal cost 30 at both ends, so R2 and R4 reach each other through R1. Configure R1, R2, R3 and R4. (Lessons 11.1, 13.2.)"
+    },
+    {
+      "id": "stage-3",
+      "title": "Notice a dead neighbour sooner",
+      "goal": "R3 and R4 should notice a failed neighbour in 20 seconds instead of 40. On the R3-R4 link make both ends use hello interval 5 and dead interval 20. Configure R3 and R4. (Lesson 11.4.)"
+    },
+    {
+      "id": "stage-4",
+      "title": "An ASBR inside an area",
+      "goal": "R3 should announce its two static routes to the customer, 198.51.100.229/32 and 198.51.100.224/27, into OSPF, which makes R3 an ASBR inside area 0.0.0.1. The policy name is your own choice. Configure R3. (Lessons 12.5, 13.4.)"
+    },
+    {
+      "id": "stage-5",
+      "title": "One router declines",
+      "goal": "R1 should keep the single customer address out of its routing table and reach it through the block instead. Use an OSPF import policy on R1 that rejects 198.51.100.229/32 and nothing else. The policy name is your own choice. Configure R1. (Lessons 13.3, 13.4.)"
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    },
+    {
+      "id": "CE2",
+      "label": "CE2",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 2,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "CE2",
+        "label": "CE2",
+        "shape": "router",
+        "tier": 4,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "198.51.100.229/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/0.0",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/1.0",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/2.0",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/3.0",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/4.0",
+          "address": "10.0.24.2/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/5.0",
+          "address": "10.0.24.4/24"
+        },
+        "subnet": "10.0.24.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/6.0",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/7.0",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/8.0",
+          "address": "10.0.34.3/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/9.0",
+          "address": "10.0.34.4/24"
+        },
+        "subnet": "10.0.34.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/10.0",
+          "address": "192.0.2.9/30"
+        },
+        "b": {
+          "node": "CE2",
+          "interface": "ge-0/0/11.0",
+          "address": "192.0.2.10/30"
+        },
+        "subnet": "192.0.2.8/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-22"
+  }
+}

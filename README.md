@@ -9,10 +9,11 @@ before adding anything.
 
 ## Pages
 
-- `/` the catalog, with search and filters by level, set, topic and access
+- `/` the catalog, with search and filters by level, set, protocol, skill, access, size and length
 - `/labs/<id>` a lab: summary, the network drawing, stages, what you need, download
 - `/client` the app download, requirements and setup steps
 - `/start` getting started
+- `/subscription` what the subscription opens, and how to hear when it is on sale
 
 ## Content
 
