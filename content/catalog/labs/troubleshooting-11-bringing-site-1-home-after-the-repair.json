@@ -18,9 +18,12 @@
     "Internal BGP full mesh",
     "Primary and backup paths"
   ],
-  "topicGroups": [
-    "static",
-    "troubleshooting"
+  "protocols": [
+    "bgp"
+  ],
+  "skills": [
+    "troubleshooting",
+    "ha"
   ],
   "estimatedMinutes": 90,
   "stages": [
@@ -233,6 +236,10 @@
         "subnet": "192.0.2.4/30"
       }
     ]
+  },
+  "size": {
+    "devices": 6,
+    "band": "L"
   },
   "requirements": {
     "routers": 1,

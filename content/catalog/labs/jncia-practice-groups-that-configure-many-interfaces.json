@@ -16,7 +16,8 @@
     "Inheritance",
     "Directly set values"
   ],
-  "topicGroups": [
+  "protocols": [],
+  "skills": [
     "groups"
   ],
   "estimatedMinutes": 30,
@@ -124,6 +125,10 @@
         "subnet": "192.0.2.252/30"
       }
     ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
   },
   "requirements": {
     "routers": 1,

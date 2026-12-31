@@ -168,21 +168,60 @@ collections:
     # Labs in review that are not listed below yet. Kept for the publishing record; the site does not show it.
     unlistedInReview: 0
 
-topicGroups:
-  - id: troubleshooting
-    name: Troubleshooting
-  - id: groups
-    name: Configuration groups
-  - id: addressing
-    name: Interfaces and addressing
-  - id: static
-    name: Static routing
+# The names of the Protocol filter (what runs on the routers) and the Skill filter (what the learner practices),
+# in chip order. Which labs have each is worked out from a lab's title and topics by the rules in src/lib/tags.ts,
+# never set by hand; every rule has an entry here and every entry a rule (the validator checks both). Only those
+# with a listed lab show as chips.
+protocols:
   - id: ospf
     name: OSPF
+  - id: isis
+    name: IS-IS
+  - id: bgp
+    name: BGP
+  - id: ipv6
+    name: IPv6
+  - id: static
+    name: Static routing
+  - id: mpls
+    name: MPLS, RSVP and LDP
+  - id: sr
+    name: Segment routing
+  - id: l3vpn
+    name: Layer 3 VPNs
+  - id: l2vpn
+    name: Layer 2 VPNs and EVPN
+  - id: multicast
+    name: Multicast
+  - id: switching
+    name: VLANs and spanning tree
+  - id: tunnels
+    name: GRE tunnels
+  - id: fabric
+    name: VXLAN fabrics
+skills:
+  - id: troubleshooting
+    name: Troubleshooting
   - id: policy
     name: Routing policy
   - id: filters
     name: Firewall filters
+  - id: addressing
+    name: Interfaces and addressing
+  - id: security
+    name: Security
+  - id: ha
+    name: High availability
+  - id: commit
+    name: Commit and rollback
+  - id: instances
+    name: Routing instances
+  - id: groups
+    name: Configuration groups
+  - id: cos
+    name: Class of service
+  - id: automation
+    name: Automation
 
 labs:
   - id: jncia-practice-1-change-the-router-safely
@@ -460,3 +499,93 @@ labs:
       fileName: jncis-sp-practice-09-label-switched-paths.labpack
       bytes: 19895
       sha256: fd867535f657da76b177717edb21c491ce8654af504d655a590b7cdac348502f
+  - id: jncis-sp-practice-12-find-and-fix-the-vlans-that-went-missing
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-24
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v3/jncis-sp-practice-12-find-and-fix-the-vlans-that-went-missing.labpack
+      fileName: jncis-sp-practice-12-find-and-fix-the-vlans-that-went-missing.labpack
+      bytes: 19811
+      sha256: 97cfed1733f2f5b05e1ecc48d9d341f66abcc029cb1bad2c089027d162637866
+  - id: jncis-sp-practice-16-routes-you-define
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-24
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v3/jncis-sp-practice-16-routes-you-define.labpack
+      fileName: jncis-sp-practice-16-routes-you-define.labpack
+      bytes: 17717
+      sha256: f9dc61676b77a9019bb80044f7135096dd058ab1145e8dafea9677a33c3fc81c
+  - id: jncis-sp-practice-18-tune-ospf-links-areas-and-imports
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-24
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v3/jncis-sp-practice-18-tune-ospf-links-areas-and-imports.labpack
+      fileName: jncis-sp-practice-18-tune-ospf-links-areas-and-imports.labpack
+      bytes: 22778
+      sha256: 08f0672d4c079b94b2ba3bf23f4dc8de306b969e46d8c3a8b735c0cd2bc013e0
+  - id: jncis-sp-practice-20-is-is-passive-links-policy-and-metrics
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-24
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v3/jncis-sp-practice-20-is-is-passive-links-policy-and-metrics.labpack
+      fileName: jncis-sp-practice-20-is-is-passive-links-policy-and-metrics.labpack
+      bytes: 20366
+      sha256: 8b7aaacd217ede88100f9c71ff2da717191a1a336738dc8e5264b56346024478
+  - id: jncis-sp-practice-21-find-and-fix-is-is-adjacencies
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-24
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v3/jncis-sp-practice-21-find-and-fix-is-is-adjacencies.labpack
+      fileName: jncis-sp-practice-21-find-and-fix-is-is-adjacencies.labpack
+      bytes: 17996
+      sha256: 7b572eb76e1a0307c9c8976fd5a80cbeb1a77de65e9fa92d8f4efdbc831c95de
+  - id: jncis-sp-practice-23-peer-the-way-the-neighbour-asks
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-24
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v3/jncis-sp-practice-23-peer-the-way-the-neighbour-asks.labpack
+      fileName: jncis-sp-practice-23-peer-the-way-the-neighbour-asks.labpack
+      bytes: 22530
+      sha256: bec81ae1a1d23870b8b0d936e235d470a45d3f048fbbe6c118a39b3a6a096f87
+  - id: jncis-sp-practice-26-find-and-fix-tunnels-down-or-silent
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-24
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v3/jncis-sp-practice-26-find-and-fix-tunnels-down-or-silent.labpack
+      fileName: jncis-sp-practice-26-find-and-fix-tunnels-down-or-silent.labpack
+      bytes: 16722
+      sha256: 9e057126c8be498b7d70a9947fa596ff6e177c25cdcf03bd0eebb75188e3d7ec
+  - id: jncis-sp-practice-27-ospfv3-advertisements-link-local-bgp
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-24
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v3/jncis-sp-practice-27-ospfv3-advertisements-link-local-bgp.labpack
+      fileName: jncis-sp-practice-27-ospfv3-advertisements-link-local-bgp.labpack
+      bytes: 19995
+      sha256: 38d5382565cfe416cc6d112cb30f2d1b363fdbfe4d873b31ae200878b3c8d7ff
+  - id: jncis-sp-practice-33-bfd-a-patient-gateway-and-restart
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-24
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v3/jncis-sp-practice-33-bfd-a-patient-gateway-and-restart.labpack
+      fileName: jncis-sp-practice-33-bfd-a-patient-gateway-and-restart.labpack
+      bytes: 22612
+      sha256: e7d441b29ccefa406ccb8d27ea70449d9e4624590f0e1ed340f789eafb4cea17
+  - id: jncis-sp-practice-34-find-and-fix-bundles-bfd-and-gateway
+    collection: jncis-sp-course
+    status: released
+    learnerReadOn: 2026-12-24
+    download:
+      url: https://github.com/jncia/full-mesh-labs-releases/releases/download/jncis-sp-course-v3/jncis-sp-practice-34-find-and-fix-bundles-bfd-and-gateway.labpack
+      fileName: jncis-sp-practice-34-find-and-fix-bundles-bfd-and-gateway.labpack
+      bytes: 20796
+      sha256: 30ae8b2da92dfe87fab3b830680e5b49d84c759eacc60b71987569d66dfa6159

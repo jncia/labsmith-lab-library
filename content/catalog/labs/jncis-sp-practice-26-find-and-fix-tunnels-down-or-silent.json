@@ -1,0 +1,219 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-26-find-and-fix-tunnels-down-or-silent",
+  "title": "Find and fix: tunnels down or silent",
+  "summary": "Three GRE tunnels between R2 and CE2 are each broken in a different way. Tell a tunnel that is down from one that is up and silent, and repair each at its cause.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "GRE tunnels",
+    "Tunnel source and destination",
+    "Recursive routing",
+    "Static routes",
+    "ping and traceroute",
+    "Troubleshooting"
+  ],
+  "protocols": [
+    "static",
+    "tunnels"
+  ],
+  "skills": [
+    "troubleshooting"
+  ],
+  "estimatedMinutes": 45,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "The office",
+      "goal": "The office tunnel answers nothing. Find why, and fix it, so the two sites' PCs talk through the tunnel. Lessons 21.3 and 21.7."
+    },
+    {
+      "id": "stage-2",
+      "title": "The phones",
+      "goal": "The phone tunnel reads up at both ends but swallows every packet. Find why, and fix it, so the phones answer. Lessons 21.2 and 21.7."
+    },
+    {
+      "id": "stage-3",
+      "title": "The cameras",
+      "goal": "R2's end of the camera tunnel is down. Bring it up so the cameras answer. Lessons 21.4 and 21.7. Optional and unchecked afterwards (lessons 21.1, 21.7): read the packet counters of all three tunnel units on R2 before and after a ping, then turn on GRE keepalives for the camera tunnel, read its state, and remove them again."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "CE1",
+      "label": "CE1",
+      "context": "logical-system"
+    },
+    {
+      "id": "CE2",
+      "label": "CE2",
+      "context": "logical-system"
+    },
+    {
+      "id": "Host1",
+      "label": "Host 1",
+      "context": "logical-system"
+    },
+    {
+      "id": "Host2",
+      "label": "Host 2",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": []
+      },
+      {
+        "id": "CE1",
+        "label": "CE1",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": []
+      },
+      {
+        "id": "CE2",
+        "label": "CE2",
+        "shape": "router",
+        "tier": 0,
+        "order": 3,
+        "locals": []
+      },
+      {
+        "id": "Host1",
+        "label": "Host 1",
+        "shape": "host",
+        "tier": 0,
+        "order": 4,
+        "locals": []
+      },
+      {
+        "id": "Host2",
+        "label": "Host 2",
+        "shape": "host",
+        "tier": 0,
+        "order": 5,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.5/30"
+        },
+        "b": {
+          "node": "CE1",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.6/30"
+        },
+        "subnet": "192.0.2.4/30"
+      },
+      {
+        "a": {
+          "node": "CE1",
+          "interface": "ge-0/0/2",
+          "address": "198.51.100.1/26"
+        },
+        "b": {
+          "node": "Host1",
+          "interface": "ge-0/0/3",
+          "address": "198.51.100.10/26"
+        },
+        "subnet": "198.51.100.0/26"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/4",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/5",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/6",
+          "address": "192.0.2.9/30"
+        },
+        "b": {
+          "node": "CE2",
+          "interface": "ge-0/0/7",
+          "address": "192.0.2.10/30"
+        },
+        "subnet": "192.0.2.8/30"
+      },
+      {
+        "a": {
+          "node": "CE2",
+          "interface": "ge-0/0/8",
+          "address": "198.51.100.129/26"
+        },
+        "b": {
+          "node": "Host2",
+          "interface": "ge-0/0/9",
+          "address": "198.51.100.130/26"
+        },
+        "subnet": "198.51.100.128/26"
+      }
+    ]
+  },
+  "size": {
+    "devices": 4,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}

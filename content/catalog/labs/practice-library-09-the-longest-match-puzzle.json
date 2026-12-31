@@ -16,9 +16,10 @@
     "Forwarding table",
     "Static routes"
   ],
-  "topicGroups": [
+  "protocols": [
     "static"
   ],
+  "skills": [],
   "estimatedMinutes": 30,
   "stages": [
     {
@@ -124,6 +125,10 @@
         "subnet": "192.0.2.252/30"
       }
     ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
   },
   "requirements": {
     "routers": 1,

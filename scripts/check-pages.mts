@@ -1,7 +1,8 @@
 /*
  * Reads the built pages against the catalog they were built from: each lab's page says what the lab needs, a
- * released lab has its download, and no paid lab is marked as free. The subscription's page says that it is not open
- * yet until it is on sale, and then leads to where it is sold. The last step of `npm run build`.
+ * released lab has its download, no paid lab is marked as free, and each of its protocols and skills leads to the
+ * list filtered on it. The subscription's page says that it is not open yet until it is on sale, and then leads to
+ * where it is sold. The last step of `npm run build`.
  *
  *   node scripts/check-pages.mts [<out folder>]
  */
@@ -9,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { isPaid, paidWords, subscriptionOffer } from "../src/lib/access.ts";
 import { ACCOUNTS, loadCatalog, type Catalog } from "../src/lib/catalog.ts";
+import { tagHref } from "../src/lib/tags.ts";
 
 /** A page's words as a reader gets them: no scripts or tags. */
 function words(html: string): string {
@@ -45,6 +47,9 @@ export function pageProblems(catalog: Catalog, outDir: string): string[] {
       says(w.comesWith);
       if (w.notOpen) says(w.notOpen);
     } else says(`${lab.access.name}.`);
+    for (const href of [...lab.protocols.map((t) => tagHref("protocol", t)), ...lab.skills.map((t) => tagHref("skill", t))]) {
+      if (!html.includes(`href="${href}"`)) problems.push(`${lab.id}: its page has no link to ${href}`);
+    }
     const button = html.includes(`href="/download/labs/${lab.id}"`);
     if (button !== (lab.release.status === "released")) problems.push(`${lab.id}: is ${lab.release.status}, and its page has ${button ? "a" : "no"} download button`);
   }

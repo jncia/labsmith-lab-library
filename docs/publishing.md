@@ -27,7 +27,7 @@ content/catalog/
 | `access[]` | access tiers (`open`, `free-account`, `course`, `subscription`) with `delivered`: whether the site can hand out a download in that tier today. The two paid tiers also have `onSale`: whether a visitor can get it today, and then `saleUrl`, the `https://` address where (see Paid labs) |
 | `accessRule` | which tier each collection `kind` (`course`, `library`) gets at each level `stage` (`associate`, `specialist`, `professional`, `expert`) |
 | `collections[]` | sets of labs with `kind`, `level` and `unlistedInReview`, a count shown while none of a set is listed; access follows from the rule and is never set by hand. Optional `beta: true`: the set is in beta, and its labs need no account while it lasts (see Access) |
-| `topicGroups[]` | the catalog's topic filter |
+| `protocols[]`, `skills[]` | names and chip order of the Protocol filter (what runs on the routers) and the Skill filter (what the learner practices). Which labs have each is computed by the rules in `src/lib/tags.ts`; every rule has an entry here and every entry a rule |
 | `labs[]` | `id`, `collection`, `status` (`in-review` or `released`), and for a released lab `learnerReadOn` and `download`. Optional `needsApp`: the earliest version of the app that can start the lab, shown on its page; a released lab cannot need a newer app than `client.version`. Optional `exception`: a freer tier for this one lab (see Access) |
 
 `labs/<id>.json` is written by the extractor, never by hand. It holds only an
@@ -36,6 +36,31 @@ prerequisites, topics, stage titles and goals, the drawing's nodes and links,
 terminal labels, image version, memory and cores, and the qualification status
 and date. Configs, solutions, checks, the workbook, authoring records, digests
 and run names never cross.
+
+### Tags
+
+Learners filter the list by what the extractor works out from those fields. The rules are in `src/lib/tags.ts`
+and the results are written into the lab's file, never set by hand:
+
+| Tag | From | Filter and address |
+| --- | --- | --- |
+| `protocols` | the title and topics: OSPF, BGP, IPv6, MPLS and so on | Protocol, `/?protocol=bgp#labs` |
+| `skills` | the title and topics: troubleshooting, routing policy, firewall filters and so on | Skill, `/?skill=troubleshooting#labs` |
+| `size` | the routers in the drawing. Hosts are not counted; stand-ins such as the Provider are. S is up to 3, M is 4 or 5, L is 6 or more | Size, `/?size=L#labs` |
+| (not stored) | `estimatedMinutes`: up to 45, 46 to 90, over 90 | Length, `/?length=long#labs` |
+
+- The validator works the stored tags out again and refuses a file that disagrees, and a lab with neither a
+  protocol nor a skill, because no filter would find it.
+- So a lab's `topics` must name every protocol it uses. If a protocol is missing from a lab's tags, look at its
+  topics first, then at the rule.
+- After a rule change, `node scripts/retag-catalog.mts content/catalog` refreshes the files without their packets.
+- A new rule needs a name in `catalog.yaml`, under `protocols` or `skills`. Its id must be new to both lists.
+- A chip shows only when a listed lab has it. Access, Size and Length sit behind "More filters", which opens by
+  itself when the address sets one of them.
+- The address also takes `/?level=jncis-sp#labs`, `/?access=free-account#labs` and `/?account=none#labs`, and
+  filters combine: `/?protocol=bgp&skill=troubleshooting#labs`.
+- Protocols and skills were once one list, `/?topic=<id>`. Those links still work: the id says which filter it
+  means now.
 
 ## Access
 

@@ -1,0 +1,251 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-practice-20-is-is-passive-links-policy-and-metrics",
+  "title": "IS-IS: passive links, policy and one metric style",
+  "summary": "IS-IS Level 2 runs on a four-router provider ring. You advertise two edge links without forming adjacencies on them, export customer static routes and keep one address off one router, and make both ends of one link advertise the same metric. R1 to R4, NP and CE1 each open from their own named terminal; they run inside one physical router and the prompt shows which one you are on. You configure R1, R2 and R4 only: stage 1 on R1 and R2, stage 2 on R2 and R4, stage 3 on R4. R3, NP and CE1 stand in for the rest of the network and must not be changed.",
+  "prerequisites": null,
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "IS-IS",
+    "Passive interfaces",
+    "IS-IS export policy",
+    "IS-IS import policy",
+    "Wide metrics",
+    "Path selection"
+  ],
+  "protocols": [
+    "isis"
+  ],
+  "skills": [
+    "policy"
+  ],
+  "estimatedMinutes": 50,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Known, but silent",
+      "goal": "R1's link to NP and R2's link to CE1 must be known across the whole ring, yet neither router may send IS-IS hellos toward NP or CE1. You configure R1 and R2, each from its own terminal. Lesson 16.5."
+    },
+    {
+      "id": "stage-2",
+      "title": "Into IS-IS, but not onto R4",
+      "goal": "CE1's address 198.51.100.101/32 and the customer block 198.51.100.96/27 must reach the ring through IS-IS, but R4 must carry only the block and never the single address. You configure R2 and R4, each from its own terminal. Lesson 16.3."
+    },
+    {
+      "id": "stage-3",
+      "title": "One link, one metric",
+      "goal": "R3 and R4 must advertise the same metric, 100, for their link, so that R4 no longer sends traffic for R3 straight over the slow link. You configure R4 only, from its own terminal; R1 and R2 stay as they are, because changing R2's metric style would lose the external mark that stage 2 relies on. Lessons 15.4 and 15.5."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    },
+    {
+      "id": "NP",
+      "label": "NP",
+      "context": "logical-system"
+    },
+    {
+      "id": "CE1",
+      "label": "CE1",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 0,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      },
+      {
+        "id": "NP",
+        "label": "NP",
+        "shape": "router",
+        "tier": 0,
+        "order": 4,
+        "locals": []
+      },
+      {
+        "id": "CE1",
+        "label": "CE1",
+        "shape": "router",
+        "tier": 0,
+        "order": 5,
+        "locals": [
+          {
+            "interface": "lo0.101",
+            "address": "198.51.100.101/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "NP",
+          "interface": "ge-0/0/0.0",
+          "address": "192.0.2.2/30"
+        },
+        "b": {
+          "node": "R1",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.1/30"
+        },
+        "subnet": "192.0.2.0/30"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/2.0",
+          "address": "192.0.2.5/30"
+        },
+        "b": {
+          "node": "CE1",
+          "interface": "ge-0/0/3.0",
+          "address": "192.0.2.6/30"
+        },
+        "subnet": "192.0.2.4/30"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/4.0",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/5.0",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/6.0",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/7.0",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/8.0",
+          "address": "10.0.34.3/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/9.0",
+          "address": "10.0.34.4/24"
+        },
+        "subnet": "10.0.34.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/10.0",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/11.0",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      }
+    ]
+  },
+  "size": {
+    "devices": 6,
+    "band": "L"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-22"
+  }
+}
