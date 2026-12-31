@@ -58,10 +58,12 @@ test("the committed rule: who needs what, by kind and level", () => {
   assert.equal(levelsInTier(c, "library", "free-account"), "JNCIA");
 });
 
-test("the committed labs: the two troubleshooting labs need the subscription, which is not on sale, and no other lab is paid", () => {
+test("the committed labs: every library lab above JNCIA needs the subscription, which is not on sale, and no other lab is paid", () => {
   const c = load(COMMITTED);
   const paid = c.labs.filter((l) => isPaid(l.access.id));
-  assert.deepEqual(paid.map((l) => l.id), TROUBLESHOOTING);
+  const library = c.labs.filter((l) => l.collection.kind === "library" && l.collection.level !== "jncia-junos");
+  assert.deepEqual(paid.map((l) => l.id), library.map((l) => l.id));
+  for (const id of TROUBLESHOOTING) assert.ok(paid.some((l) => l.id === id), id);
   assert.ok(paid.every((l) => l.access.id === "subscription" && l.release.status === "released"));
   assert.deepEqual(c.labs.filter((l) => l.exception), []);
   assert.deepEqual(c.access.filter((a) => isPaid(a.id)).map((a) => [a.id, a.delivered, a.onSale]), [["course", false, false], ["subscription", true, false]]);

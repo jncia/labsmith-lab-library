@@ -1,0 +1,268 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-ent-library-04-the-dreaded-second-isp",
+  "title": "The dreaded second ISP",
+  "summary": "Bring up a second external BGP session beside an internal one, stop the company carrying traffic between its ISPs, choose the way out with local preference and the way in with AS path prepending, and give OSPF a default route that follows BGP.",
+  "prerequisites": "External and internal BGP, export and import policy, local preference, AS path prepending, aggregate and generated routes, OSPF external routes.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-ENT"
+  ],
+  "topics": [
+    "BGP",
+    "External BGP",
+    "Internal BGP",
+    "Local preference",
+    "AS path prepending",
+    "Export policy",
+    "Generated routes",
+    "OSPF"
+  ],
+  "protocols": [
+    "ospf",
+    "bgp",
+    "static"
+  ],
+  "skills": [
+    "policy"
+  ],
+  "estimatedMinutes": 75,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Say hello to ISP-B",
+      "goal": "Bring ISP-B into the network from HQ2. HQ2 must originate the company's block and offer ISP-B that exact prefix and nothing else, and HQ1 and HQ2 must share what they learn from their providers over internal BGP between their loopbacks, so each can reach the other's next hops. Configure HQ1 and HQ2."
+    },
+    {
+      "id": "stage-2",
+      "title": "Leave by ISP-A",
+      "goal": "Make ISP-A the first choice for traffic leaving the company, on both head-office routers. Configure HQ1."
+    },
+    {
+      "id": "stage-3",
+      "title": "Come back by ISP-A",
+      "goal": "Make ISP-B reach the company through ISP-A, so traffic comes back the way it left, using the AS path alone to decide. Configure HQ2."
+    },
+    {
+      "id": "stage-4",
+      "title": "A default that tells the truth",
+      "goal": "Give the inside a default route that exists only while an Internet route from BGP does, on both head-office routers, passed into OSPF. Remove HQ1's fixed default. No provider may receive it. Configure HQ1 and HQ2."
+    }
+  ],
+  "devices": [
+    {
+      "id": "HQ1",
+      "label": "HQ1",
+      "context": "main"
+    },
+    {
+      "id": "HQ2",
+      "label": "HQ2",
+      "context": "logical-system"
+    },
+    {
+      "id": "BR1",
+      "label": "BR1",
+      "context": "logical-system"
+    },
+    {
+      "id": "ISP-A",
+      "label": "ISP-A",
+      "context": "logical-system"
+    },
+    {
+      "id": "ISP-B",
+      "label": "ISP-B",
+      "context": "logical-system"
+    },
+    {
+      "id": "Branch1-host",
+      "label": "Branch 1 host",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "ISP-A",
+        "label": "ISP-A",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "203.0.113.1/32"
+          },
+          {
+            "interface": "lo0.4",
+            "address": "203.0.113.200/32"
+          }
+        ]
+      },
+      {
+        "id": "ISP-B",
+        "label": "ISP-B",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.5",
+            "address": "203.0.113.65/32"
+          },
+          {
+            "interface": "lo0.5",
+            "address": "203.0.113.200/32"
+          }
+        ]
+      },
+      {
+        "id": "HQ1",
+        "label": "HQ1",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.1.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "HQ2",
+        "label": "HQ2",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "10.1.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "BR1",
+        "label": "BR1",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.1.0.11/32"
+          }
+        ]
+      },
+      {
+        "id": "Branch1-host",
+        "label": "Branch 1 host",
+        "shape": "host",
+        "tier": 3,
+        "order": 0,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "ISP-A",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.1/30"
+        },
+        "b": {
+          "node": "HQ1",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.2/30"
+        },
+        "subnet": "192.0.2.0/30"
+      },
+      {
+        "a": {
+          "node": "ISP-B",
+          "interface": "ge-0/0/2",
+          "address": "192.0.2.5/30"
+        },
+        "b": {
+          "node": "HQ2",
+          "interface": "ge-0/0/3",
+          "address": "192.0.2.6/30"
+        },
+        "subnet": "192.0.2.4/30"
+      },
+      {
+        "a": {
+          "node": "ISP-A",
+          "interface": "ge-0/0/4",
+          "address": "192.0.2.25/30"
+        },
+        "b": {
+          "node": "ISP-B",
+          "interface": "ge-0/0/5",
+          "address": "192.0.2.26/30"
+        },
+        "subnet": "192.0.2.24/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/6",
+          "address": "10.1.12.1/30"
+        },
+        "b": {
+          "node": "HQ2",
+          "interface": "ge-0/0/7",
+          "address": "10.1.12.2/30"
+        },
+        "subnet": "10.1.12.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/8",
+          "address": "10.1.1.1/30"
+        },
+        "b": {
+          "node": "BR1",
+          "interface": "ge-0/0/9",
+          "address": "10.1.1.2/30"
+        },
+        "subnet": "10.1.1.0/30"
+      },
+      {
+        "a": {
+          "node": "BR1",
+          "interface": "ge-0/0/10",
+          "address": "198.51.100.65/27"
+        },
+        "b": {
+          "node": "Branch1-host",
+          "interface": "ge-0/0/11",
+          "address": "198.51.100.74/27"
+        },
+        "subnet": "198.51.100.64/27"
+      }
+    ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

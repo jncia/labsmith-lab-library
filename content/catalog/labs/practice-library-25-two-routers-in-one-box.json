@@ -1,0 +1,183 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-25-two-routers-in-one-box",
+  "title": "Two routers in one box",
+  "summary": "Split one router into two routing tables with a virtual router, route the same destination differently in each, and say which table a packet uses.",
+  "prerequisites": "Virtual routers and routing instances, routing tables, static routes, reading show route, and ping from a routing instance.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Virtual router",
+    "Routing instances",
+    "Routing tables",
+    "Static routes",
+    "ping from a routing instance"
+  ],
+  "protocols": [
+    "static"
+  ],
+  "skills": [
+    "instances"
+  ],
+  "estimatedMinutes": 35,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "A second router appears",
+      "goal": "On the Lab router, create a virtual router named branch-vr that owns the Branch side: the branch link ge-0/0/4.0 and the second Provider link ge-0/0/6.0. The LAN and the first Provider link stay in inet.0. A virtual router is a separate router inside the same device, with its own interfaces and its own table, named after it: branch-vr.inet.0."
+    },
+    {
+      "id": "stage-2",
+      "title": "The same destination, twice",
+      "goal": "Give the Branch side its own way to the Remote network 198.51.100.0/24: in branch-vr on the Lab router, through the Provider's second-link address 192.0.2.246; and on the Branch router, through the Lab router's branch-link address 192.0.2.249. The inet.0 route via 192.0.2.254 stays as it is."
+    },
+    {
+      "id": "stage-3",
+      "title": "A way back to the Branch",
+      "goal": "On the Provider, add a way back to the branch link 192.0.2.248/30 through the Lab router's second-link address 192.0.2.245, so that replies reach the Branch router."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "context": "logical-system"
+    },
+    {
+      "id": "branch",
+      "label": "Branch router",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 0,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "lab",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "branch",
+        "label": "Branch router",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host",
+          "interface": "ge-0/0/2.0",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab",
+          "interface": "ge-0/0/0.0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/3.0",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      },
+      {
+        "a": {
+          "node": "lab",
+          "interface": "ge-0/0/4.0",
+          "address": "192.0.2.249/30"
+        },
+        "b": {
+          "node": "branch",
+          "interface": "ge-0/0/5.0",
+          "address": "192.0.2.250/30"
+        },
+        "subnet": "192.0.2.248/30"
+      },
+      {
+        "a": {
+          "node": "lab",
+          "interface": "ge-0/0/6.0",
+          "address": "192.0.2.245/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/7.0",
+          "address": "192.0.2.246/30"
+        },
+        "subnet": "192.0.2.244/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 3,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}

@@ -85,6 +85,10 @@ export function writeTestCatalog(dir: string, state: State = "closed") {
   if (!delivered) {
     const paid = new Set(loadCatalog(SOURCE).labs.filter((l) => isPaid(l.access.id)).map((l) => l.id));
     m.labs = m.labs.map((l) => (paid.has(l.id) ? { id: l.id, collection: l.collection, status: "in-review" } : l));
+    // A level whose labs are all paid has none released then, so it is not available yet.
+    const levelOf = new Map(m.collections.map((c) => [c.id, c.level]));
+    const out = new Set(m.labs.filter((l) => l.status === "released").map((l) => levelOf.get(l.collection as string)));
+    for (const level of m.levels) if (level.status === "available" && !out.has(level.id)) level.status = "in-review";
   }
   for (const c of COLLECTIONS) {
     const level = m.levels.find((l) => l.id === c.level)!;

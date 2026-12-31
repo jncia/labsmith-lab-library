@@ -1,0 +1,246 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-dc-library-02-find-and-fix-leaf-that-trusts-one-spine",
+  "title": "Find and fix: the leaf that trusts one spine",
+  "summary": "A three-leaf, two-spine EBGP fabric has all sessions up but two faults. Compare paths, trace a missing route to its source, and restore equal paths through both spines.",
+  "prerequisites": "IP fabric (leaf-spine) design, EBGP, BGP route selection, BGP import and export policy, multipath and load balancing, and how to read route and forwarding tables.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-DC"
+  ],
+  "topics": [
+    "IP fabric",
+    "BGP",
+    "EBGP underlay",
+    "Multipath",
+    "Load balancing",
+    "Troubleshooting"
+  ],
+  "protocols": [
+    "bgp",
+    "fabric"
+  ],
+  "skills": [
+    "troubleshooting"
+  ],
+  "estimatedMinutes": 45,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Rack 1 on both spines",
+      "goal": "Leaf 1's routes to the other leaves should have a next hop through each spine. Find why they do not, and fix it. Before changing anything, compare Leaf 1's two paths to 10.2.0.12/32 value by value."
+    },
+    {
+      "id": "stage-2",
+      "title": "The missing loopback",
+      "goal": "The whole fabric should hold Leaf 3's loopback, 10.2.0.13/32. Before changing anything, follow it back from Leaf 2 to the device where it stops. Then find why, and fix it."
+    }
+  ],
+  "devices": [
+    {
+      "id": "leaf1",
+      "label": "Leaf 1",
+      "context": "main"
+    },
+    {
+      "id": "leaf2",
+      "label": "Leaf 2",
+      "context": "logical-system"
+    },
+    {
+      "id": "leaf3",
+      "label": "Leaf 3",
+      "context": "logical-system"
+    },
+    {
+      "id": "spine1",
+      "label": "Spine 1",
+      "context": "logical-system"
+    },
+    {
+      "id": "spine2",
+      "label": "Spine 2",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "spine1",
+        "label": "Spine 1",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.11",
+            "address": "10.2.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "spine2",
+        "label": "Spine 2",
+        "shape": "router",
+        "tier": 1,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.12",
+            "address": "10.2.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "leaf1",
+        "label": "Leaf 1",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.2.0.11/32"
+          },
+          {
+            "interface": "lo0.0",
+            "address": "10.2.101.1/24"
+          }
+        ]
+      },
+      {
+        "id": "leaf2",
+        "label": "Leaf 2",
+        "shape": "router",
+        "tier": 2,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "10.2.0.12/32"
+          },
+          {
+            "interface": "lo0.2",
+            "address": "10.2.102.1/24"
+          }
+        ]
+      },
+      {
+        "id": "leaf3",
+        "label": "Leaf 3",
+        "shape": "router",
+        "tier": 2,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.2.0.13/32"
+          },
+          {
+            "interface": "lo0.3",
+            "address": "10.2.103.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "spine1",
+          "interface": "ge-0/0/0",
+          "address": "10.2.1.2/31"
+        },
+        "b": {
+          "node": "leaf1",
+          "interface": "ge-0/0/1",
+          "address": "10.2.1.3/31"
+        },
+        "subnet": "10.2.1.2/31"
+      },
+      {
+        "a": {
+          "node": "spine1",
+          "interface": "ge-0/0/2",
+          "address": "10.2.1.4/31"
+        },
+        "b": {
+          "node": "leaf2",
+          "interface": "ge-0/0/3",
+          "address": "10.2.1.5/31"
+        },
+        "subnet": "10.2.1.4/31"
+      },
+      {
+        "a": {
+          "node": "spine1",
+          "interface": "ge-0/0/4",
+          "address": "10.2.1.6/31"
+        },
+        "b": {
+          "node": "leaf3",
+          "interface": "ge-0/0/5",
+          "address": "10.2.1.7/31"
+        },
+        "subnet": "10.2.1.6/31"
+      },
+      {
+        "a": {
+          "node": "spine2",
+          "interface": "ge-0/0/6",
+          "address": "10.2.2.2/31"
+        },
+        "b": {
+          "node": "leaf1",
+          "interface": "ge-0/0/7",
+          "address": "10.2.2.3/31"
+        },
+        "subnet": "10.2.2.2/31"
+      },
+      {
+        "a": {
+          "node": "spine2",
+          "interface": "ge-0/0/8",
+          "address": "10.2.2.4/31"
+        },
+        "b": {
+          "node": "leaf2",
+          "interface": "ge-0/0/9",
+          "address": "10.2.2.5/31"
+        },
+        "subnet": "10.2.2.4/31"
+      },
+      {
+        "a": {
+          "node": "spine2",
+          "interface": "ge-0/0/10",
+          "address": "10.2.2.6/31"
+        },
+        "b": {
+          "node": "leaf3",
+          "interface": "ge-0/0/11",
+          "address": "10.2.2.7/31"
+        },
+        "subnet": "10.2.2.6/31"
+      }
+    ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-library-31-ready-for-a-restart",
+  "title": "Ready for a restart",
+  "summary": "Enable graceful restart on one router, withhold it from one BGP neighbor, switch off one OSPF helper role, and read each result from the far end.",
+  "prerequisites": "BGP internal and external sessions and the neighbor detail output; OSPF in a single area and the overview output; graceful restart (restarting router, helper router, restart time).",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "Graceful restart",
+    "BGP",
+    "OSPF",
+    "Helper mode",
+    "Restart capability"
+  ],
+  "protocols": [
+    "ospf",
+    "bgp"
+  ],
+  "skills": [
+    "ha"
+  ],
+  "estimatedMinutes": 30,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "The last of the family",
+      "goal": "Make R3 able to restart gracefully for the whole router, so that its neighbors are told and can keep forwarding while its routing process restarts. Do this on R3."
+    },
+    {
+      "id": "stage-2",
+      "title": "Not for this neighbor",
+      "goal": "Stop R1 offering graceful restart to the neighboring provider NP at 192.0.2.2, and to no other neighbor, so that NP drops R1's routes when the session is lost, instead of keeping them while R1 restarts. Do this on R1."
+    },
+    {
+      "id": "stage-3",
+      "title": "Not a helper",
+      "goal": "Stop R3 acting as an OSPF helper, for both the standard and the restart-signaling form, while R3 keeps graceful restart itself on. Do this on R3."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "main"
+    },
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "logical-system"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "NP",
+      "label": "NP",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "NP",
+        "label": "NP",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 3,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "NP",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.2/30"
+        },
+        "b": {
+          "node": "R1",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.1/30"
+        },
+        "subnet": "192.0.2.0/30"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/2",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/3",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/4",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/5",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      }
+    ]
+  },
+  "size": {
+    "devices": 4,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

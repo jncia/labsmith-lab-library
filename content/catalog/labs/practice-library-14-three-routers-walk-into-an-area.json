@@ -1,0 +1,190 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-14-three-routers-walk-into-an-area",
+  "title": "Three routers walk into an area",
+  "summary": "Bring up OSPF across a triangle of three routers, make every router's own address reachable from the LAN, then steer the path to the Provider with an interface metric.",
+  "prerequisites": "OSPF neighbors, areas and interface metrics, loopback addresses, and reading show ospf neighbor and show route.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "OSPF on several routers",
+    "Neighbors",
+    "Loopbacks in OSPF",
+    "Interface metric",
+    "Path choice"
+  ],
+  "protocols": [
+    "ospf"
+  ],
+  "skills": [],
+  "estimatedMinutes": 40,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Three neighbors",
+      "goal": "Make the three routers OSPF neighbors over all three router links, in area 0.0.0.0, so each can see the other two."
+    },
+    {
+      "id": "stage-2",
+      "title": "Every loopback, everywhere",
+      "goal": "Bring each router's own address and the LAN port into OSPF so every router can reach the other two routers' own addresses, and the LAN host can reach them."
+    },
+    {
+      "id": "stage-3",
+      "title": "Steer the path",
+      "goal": "Make the Lab router and the Provider prefer the route through the Branch router for each other's own address, by raising the cost of the direct Provider link."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "context": "logical-system"
+    },
+    {
+      "id": "branch",
+      "label": "Branch router",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 0,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "lab",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "203.0.113.3/32"
+          },
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      },
+      {
+        "id": "branch",
+        "label": "Branch router",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "203.0.113.2/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host",
+          "interface": "ge-0/0/2.0",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab",
+          "interface": "ge-0/0/0.0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/3.0",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      },
+      {
+        "a": {
+          "node": "lab",
+          "interface": "ge-0/0/4.0",
+          "address": "192.0.2.249/30"
+        },
+        "b": {
+          "node": "branch",
+          "interface": "ge-0/0/5.0",
+          "address": "192.0.2.250/30"
+        },
+        "subnet": "192.0.2.248/30"
+      },
+      {
+        "a": {
+          "node": "provider",
+          "interface": "ge-0/0/6.0",
+          "address": "192.0.2.245/30"
+        },
+        "b": {
+          "node": "branch",
+          "interface": "ge-0/0/7.0",
+          "address": "192.0.2.246/30"
+        },
+        "subnet": "192.0.2.244/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 3,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}

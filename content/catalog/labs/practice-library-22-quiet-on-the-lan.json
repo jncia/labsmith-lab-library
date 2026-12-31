@@ -1,0 +1,195 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-22-quiet-on-the-lan",
+  "title": "Quiet on the LAN",
+  "summary": "Make OSPF interfaces passive so their networks stay in OSPF while their hellos stop, then add the routers' loopbacks to OSPF.",
+  "prerequisites": "OSPF neighbors and areas, passive interfaces, loopback addresses, and reading show ospf interface and show route.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "OSPF",
+    "Passive interfaces",
+    "Loopbacks in OSPF",
+    "show ospf interface",
+    "OSPF neighbors"
+  ],
+  "protocols": [
+    "ospf"
+  ],
+  "skills": [],
+  "estimatedMinutes": 30,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Hush the Lab router",
+      "goal": "Stop the Lab router sending OSPF hellos on the LAN port and the Branch-facing port, while both networks stay in OSPF. Also think about why taking the LAN out of OSPF would be the wrong way to silence it; the answer is in the solutions."
+    },
+    {
+      "id": "stage-2",
+      "title": "Hush the Provider",
+      "goal": "Stop the Provider sending hellos toward the Branch router while the Provider-Branch link stays in OSPF."
+    },
+    {
+      "id": "stage-3",
+      "title": "Let the routers be found",
+      "goal": "Put the Lab router's lo0.0 and the Provider's lo0.1 in OSPF so each router learns the other's identity and the Remote network."
+    }
+  ],
+  "devices": [
+    {
+      "id": "t-lab-router",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "t-lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "t-provider",
+      "label": "Provider",
+      "context": "logical-system"
+    },
+    {
+      "id": "t-branch",
+      "label": "Branch router",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "t-lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 3,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "ge-0/0/2.0",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "t-lab-router",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "t-provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "203.0.113.3/32"
+          },
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      },
+      {
+        "id": "t-branch",
+        "label": "Branch router",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "203.0.113.2/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "t-lan-host",
+          "interface": "ge-0/0/2.0",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "t-lab-router",
+          "interface": "ge-0/0/0.0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "t-lab-router",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "t-provider",
+          "interface": "ge-0/0/3.0",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      },
+      {
+        "a": {
+          "node": "t-lab-router",
+          "interface": "ge-0/0/4.0",
+          "address": "192.0.2.249/30"
+        },
+        "b": {
+          "node": "t-branch",
+          "interface": "ge-0/0/5.0",
+          "address": "192.0.2.250/30"
+        },
+        "subnet": "192.0.2.248/30"
+      },
+      {
+        "a": {
+          "node": "t-provider",
+          "interface": "ge-0/0/6.0",
+          "address": "192.0.2.245/30"
+        },
+        "b": {
+          "node": "t-branch",
+          "interface": "ge-0/0/7.0",
+          "address": "192.0.2.246/30"
+        },
+        "subnet": "192.0.2.244/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 3,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}
