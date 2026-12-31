@@ -120,7 +120,10 @@ export default function StartPage() {
         </div>
         <p className="m-0 text-sm text-quiet">
           The app itself is free and needs no account. {whatPaidOpens(catalog)}{" "}
-          {closed.length ? `Not open yet: ${closed.join(", and ")}.` : ""}
+          {closed.length ? `Not open yet: ${closed.join(", and ")}.` : ""}{" "}
+          <Link href="/subscription" className="font-semibold text-ink underline underline-offset-2">
+            About the subscription
+          </Link>
         </p>
         {freer.length ? (
           <div className="grid gap-1 text-sm text-quiet">

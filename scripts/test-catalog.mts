@@ -1,17 +1,18 @@
 /*
  * Writes a test catalog: the released labs of content/catalog and invented ones at JNCIS, JNCIP and JNCIE level, so
- * that paid labs can be looked at and tested before there are any. Every invented lab says so in its title.
+ * that paid labs of every kind can be looked at and tested. Every invented lab says so in its title.
  *
  *   node scripts/test-catalog.mts [--state undelivered|closed|on-sale] <folder>
  *
- * undelivered: as the site is today, the paid labs can only be in review. closed: the site can hand them out, and
+ * undelivered: the paid labs can only be in review, the real ones too. closed: the site can hand them out, and
  * neither paid tier can be got yet. on-sale: both can. It is a development catalog, so it never builds for production.
  * The folder must be new or empty.
  */
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
-import { ACCOUNT_DOWNLOADS, type LabMeta } from "../src/lib/catalog.ts";
+import { isPaid } from "../src/lib/access.ts";
+import { ACCOUNT_DOWNLOADS, loadCatalog, type LabMeta } from "../src/lib/catalog.ts";
 import { protocolsFor, sizeFor, skillsFor } from "../src/lib/tags.ts";
 
 export const STATES = ["undelivered", "closed", "on-sale"] as const;
@@ -80,6 +81,10 @@ export function writeTestCatalog(dir: string, state: State = "closed") {
   for (const a of m.access) {
     if (a.id !== "course" && a.id !== "subscription") continue;
     Object.assign(a, { delivered, onSale: state === "on-sale" }, state === "on-sale" ? { saleUrl: `https://example.com/${a.id}` } : {});
+  }
+  if (!delivered) {
+    const paid = new Set(loadCatalog(SOURCE).labs.filter((l) => isPaid(l.access.id)).map((l) => l.id));
+    m.labs = m.labs.map((l) => (paid.has(l.id) ? { id: l.id, collection: l.collection, status: "in-review" } : l));
   }
   for (const c of COLLECTIONS) {
     const level = m.levels.find((l) => l.id === c.level)!;

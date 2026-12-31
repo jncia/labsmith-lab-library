@@ -13,6 +13,7 @@ before adding anything.
 - `/labs/<id>` a lab: summary, the network drawing, stages, what you need, download
 - `/client` the app download, requirements and setup steps
 - `/start` getting started
+- `/subscription` what the subscription opens, and how to hear when it is on sale
 
 ## Content
 

@@ -87,112 +87,111 @@ watches your Downloads folder,
 finds the file,
 and checks it's the right one.
 
-00:01:17.200 --> 00:01:19.029
+00:01:17.210 --> 00:01:19.108
 Now you're ready to start.
 
-00:01:19.079 --> 00:01:22.497
-Press Start lab.
-Junos takes a while to boot,
+00:01:19.158 --> 00:01:23.157
+Press Start lab, and allow 10 to
+15 minutes for the lab to start.
 
-00:01:22.547 --> 00:01:27.259
-usually 10 to 25 minutes,
-so read the workbook while you wait.
+00:01:23.207 --> 00:01:25.587
+Read the workbook while you wait.
 
-00:01:27.330 --> 00:01:31.651
+00:01:25.660 --> 00:01:29.981
 The workbook gives you the scenario,
 and the Diagram tab draws the network.
 
-00:01:31.701 --> 00:01:36.147
+00:01:30.031 --> 00:01:34.477
 In this lab there are three devices:
 the Lab router you configure,
 
-00:01:36.197 --> 00:01:39.750
+00:01:34.527 --> 00:01:38.080
 and two neighbours,
 the LAN host and the Provider.
 
-00:01:39.870 --> 00:01:42.891
+00:01:38.200 --> 00:01:41.221
 Each device has its own
 terminal tab along the top.
 
-00:01:42.941 --> 00:01:45.242
+00:01:41.271 --> 00:01:43.572
 Open two side by side if you like.
 
-00:01:45.292 --> 00:01:48.776
+00:01:43.622 --> 00:01:47.106
 Then you just work in Junos:
 show commands,
 
-00:01:48.826 --> 00:01:50.468
+00:01:47.156 --> 00:01:48.798
 configuration, commit.
 
-00:01:50.563 --> 00:01:52.597
+00:01:48.893 --> 00:01:50.927
 The lab is split into stages.
 
-00:01:52.647 --> 00:01:55.445
+00:01:50.977 --> 00:01:53.775
 When you think a stage
 is done, press Check.
 
-00:01:55.495 --> 00:01:58.997
+00:01:53.825 --> 00:01:57.327
 Each goal comes back as met, or not yet.
 
-00:01:59.047 --> 00:02:01.113
+00:01:57.377 --> 00:01:59.443
 Not yet isn't a fail.
 
-00:02:01.163 --> 00:02:04.801
+00:01:59.493 --> 00:02:03.131
 The What was seen line shows what
 the check found on the router,
 
-00:02:04.851 --> 00:02:06.991
+00:02:03.181 --> 00:02:05.321
 and the stage's hint points the way.
 
-00:02:07.041 --> 00:02:10.857
+00:02:05.371 --> 00:02:09.187
 Make your fix in the terminal,
 and the Check notices it by itself.
 
-00:02:10.907 --> 00:02:13.993
+00:02:09.237 --> 00:02:12.323
 All met, and the stage is complete.
 
-00:02:14.180 --> 00:02:15.294
+00:02:12.510 --> 00:02:13.624
 In find-the-fault labs,
 
-00:02:15.344 --> 00:02:19.098
+00:02:13.674 --> 00:02:17.428
 the later stages stay locked until
 you finish the one in front of you.
 
-00:02:19.148 --> 00:02:23.265
+00:02:17.478 --> 00:02:21.595
 Stuck? The hints come in steps:
 first where to look,
 
-00:02:23.315 --> 00:02:26.675
+00:02:21.645 --> 00:02:25.005
 then which device,
 and only then the answer.
 
-00:02:26.830 --> 00:02:28.973
+00:02:25.150 --> 00:02:27.293
 Want to go back, or jump ahead?
 
-00:02:29.023 --> 00:02:32.217
+00:02:27.343 --> 00:02:30.537
 Exercise progress lets you
 restart from any stage,
 
-00:02:32.267 --> 00:02:36.602
+00:02:30.587 --> 00:02:34.922
 reset the whole exercise,
 or check every stage at once.
 
-00:02:36.696 --> 00:02:39.044
+00:02:35.026 --> 00:02:37.374
 When you're done, press Stop lab.
 
-00:02:39.094 --> 00:02:43.330
+00:02:37.424 --> 00:02:41.660
 The app asks first. And if you close
 the app while a lab is running,
 
-00:02:43.380 --> 00:02:45.367
+00:02:41.710 --> 00:02:43.697
 it stops the lab for you.
 
-00:02:45.520 --> 00:02:49.150
+00:02:43.840 --> 00:02:47.470
 That's the whole loop:
 find a lab, start it,
 
-00:02:49.200 --> 00:02:50.379
+00:02:47.520 --> 00:02:48.699
 work it, and check it.
 
-00:02:50.429 --> 00:02:54.247
+00:02:48.749 --> 00:02:52.567
 Download the free app at fullmeshlabs.com.

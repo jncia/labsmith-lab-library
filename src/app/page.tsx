@@ -229,7 +229,10 @@ export default function Home() {
           <p className="m-0 max-w-3xl text-quiet">
             Each lab says what it needs. {levelsInTier(catalog, "course", "open")} course labs need no account. Labs
             marked Free account need only that: we email you a link that signs you in, with no password.{" "}
-            {paidInList(catalog)}
+            {paidInList(catalog)}{" "}
+            <Link href="/subscription" className="text-ink underline underline-offset-2">
+              About the subscription
+            </Link>
           </p>
         </div>
         {catalog.labs.length ? (

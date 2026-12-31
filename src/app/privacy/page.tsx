@@ -48,19 +48,40 @@ export default function PrivacyPage() {
           <li>your email address, and the date you made the account</li>
           <li>which labs you downloaded with your account, when, and how many times</li>
           <li>for each computer where you sign in to the app, the date you signed in and the date it last checked your access</li>
-          <li>whether you want an email when new labs come out</li>
+          <li>whether you want our news by email, and when you last told us</li>
+          <li>which of our sites you came to first, and whether you have signed in here</li>
           <li>what you have bought or been given, so that its labs open for you</li>
         </ul>
         <p className="m-0">
           We use this to sign you in, give you the labs your account includes and show you your own history. We do not
-          sell it or use it for advertising.
+          sell it, and we send you news only if you say yes to it.
         </p>
         <p className="m-0">
           <a href={ACCOUNT_PAGE} className={LINK}>
             Your account page
           </a>{" "}
-          shows your access, the labs you downloaded and the computers you signed in. You can turn off the emails about new labs there, sign out a computer, or delete the account. Deleting it
+          shows your access, the labs you downloaded and the computers you signed in. You can turn our news on or off there, sign out a computer, or delete the account. Deleting it
           removes everything listed here straight away. Backup copies last up to 30 days more.
+        </p>
+      </Part>
+
+      <Part id="news" title="News by email">
+        <p className="m-0">
+          The sign-in page has an empty box: &ldquo;Email me news and offers about Full Mesh products and services.
+          Unsubscribe any time.&rdquo; If you tick it, we send you such emails. If you leave it empty, nothing changes: a
+          new account gets none. Emails that you need to sign in come either way.
+        </p>
+        <p className="m-0">
+          If you had an account before this box was there and had the emails about new labs turned on, we count that as a
+          yes.
+        </p>
+        <p className="m-0">
+          To stop, use the link in any of these emails, or the box on{" "}
+          <a href={ACCOUNT_PAGE} className={LINK}>
+            your account page
+          </a>
+          . We then keep your address with your no, so that we do not write to you again by mistake. If you delete your
+          account, your address leaves the mailing list too, within a day.
         </p>
       </Part>
 
@@ -101,7 +122,8 @@ export default function PrivacyPage() {
       <Part id="who" title="Who else handles it">
         <p className="m-0">
           Cloudflare hosts this site and the account service, so it handles your internet address when you connect.
-          Resend delivers our emails, so it handles your email address. GitHub hosts the app and the lab files that need no
+          Resend delivers our emails, so it handles your email address. Once we have sent you news, it also keeps your address
+          and whether you unsubscribed. GitHub hosts the app and the lab files that need no
           account. They may process information outside your country, including in the United States.
         </p>
       </Part>
@@ -115,7 +137,7 @@ export default function PrivacyPage() {
           to ask for a copy of your information, to correct it, to have it deleted or to object to how it is used. You can also complain
           to your local data protection authority.
         </p>
-        <p className="m-0 text-sm">Last changed 24 December 2026.</p>
+        <p className="m-0 text-sm">Last changed 30 December 2026.</p>
       </Part>
     </div>
   );

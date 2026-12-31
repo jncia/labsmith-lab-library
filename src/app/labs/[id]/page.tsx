@@ -52,6 +52,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const paid = isPaid(lab.access.id) ? paidWords(catalog, lab) : null;
   const hosts = lab.topology.nodes.filter((n) => n.shape === "host").length;
   const tags = labTags(lab, catalog);
+  // Nobody can get it yet, so its main button is not a download that would lead to a refusal.
+  const wait = paid !== null && !paid.get.length;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -173,7 +175,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
             <h2 className="m-0 text-lg font-bold">Download</h2>
             {paid ? (
               <p className="m-0 text-sm text-quiet">
-                <strong className="text-ink">{paid.comesWith}</strong> {paid.notOpen}
+                <strong className="text-ink">{paid.comesWith}</strong> {paid.notOpen}{" "}
+                <Link href="/subscription" className="text-ink underline underline-offset-2">About the subscription</Link>
               </p>
             ) : (
               <p className="m-0 text-sm text-quiet">
@@ -182,8 +185,13 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
             )}
             {released && lab.release.download ? (
               <>
+                {wait ? (
+                  <Link href="/subscription" className={BUTTON}>
+                    Hear when it opens
+                  </Link>
+                ) : null}
                 {signIn ? (
-                  <AccountDownload href={downloadPath("lab", lab.id)} className={BUTTON} paid={Boolean(paid)} />
+                  <AccountDownload href={downloadPath("lab", lab.id)} className={wait ? BUTTON_QUIET : BUTTON} paid={Boolean(paid)} />
                 ) : (
                   <a href={downloadPath("lab", lab.id)} className={BUTTON}>
                     Download the lab

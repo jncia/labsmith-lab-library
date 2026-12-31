@@ -3,6 +3,18 @@ import { levelsInTier, paidInList } from "@/lib/access";
 import { getCatalog } from "@/lib/site";
 import { listNames, STARTUP_GUIDANCE } from "@/lib/words";
 
+export type Question = { q: string; a: React.ReactNode };
+
+/** Questions that open to their answers. */
+export function Questions({ items }: { items: Question[] }) {
+  return items.map((item) => (
+    <details key={item.q} className="group rounded-lg border border-line bg-card px-4 py-3">
+      <summary className="cursor-pointer font-semibold marker:text-quiet">{item.q}</summary>
+      <div className="mt-2 grid gap-2 text-quiet">{item.a}</div>
+    </details>
+  ));
+}
+
 // Every answer here is checked against the app and the catalog. Figures come
 // from the catalog, so they change in one place.
 export function Faq() {
@@ -11,7 +23,7 @@ export function Faq() {
   const labMemory = Math.max(0, ...catalog.labs.map((l) => l.requirements.minimumFreeMemoryGb));
   const labCores = Math.max(0, ...catalog.labs.map((l) => l.requirements.minimumCores));
 
-  const items: { q: string; a: React.ReactNode }[] = [
+  const items: Question[] = [
     {
       q: "What do I need?",
       a: (
@@ -73,7 +85,8 @@ export function Faq() {
         <p className="m-0">
           The app is free. {levelsInTier(catalog, "course", "open")} course labs are free and need no account.{" "}
           {levelsInTier(catalog, "library", "free-account")} library labs are free with a Full Mesh Labs account.{" "}
-          {paidInList(catalog)}
+          {paidInList(catalog)}{" "}
+          <Link href="/subscription" className="text-ink underline underline-offset-2">About the subscription</Link>
         </p>
       ),
     },
@@ -115,12 +128,7 @@ export function Faq() {
 
   return (
     <div className="grid gap-2">
-      {items.map((item) => (
-        <details key={item.q} className="group rounded-lg border border-line bg-card px-4 py-3">
-          <summary className="cursor-pointer font-semibold marker:text-quiet">{item.q}</summary>
-          <div className="mt-2 grid gap-2 text-quiet">{item.a}</div>
-        </details>
-      ))}
+      <Questions items={items} />
       <p className="m-0 pt-2 text-sm text-quiet">
         Something else? The app&apos;s Feedback button sends us a note. Setup help is on{" "}
         <Link href="/client" className="text-ink underline underline-offset-2">
