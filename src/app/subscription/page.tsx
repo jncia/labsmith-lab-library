@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Questions, type Question } from "@/components/faq";
 import { Screenshot } from "@/components/screenshot";
-import { levelsInTier, paidInList, subscriptionOffer } from "@/lib/access";
+import { isPaid, levelsInTier, paidInList, subscriptionOffer } from "@/lib/access";
 import { ACCOUNT_PAGE, getCatalog } from "@/lib/site";
 import { listNames } from "@/lib/words";
 
@@ -18,7 +18,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-// The words beside the box on the account service's sign-in page (quoted on /privacy too).
+// The words beside the account service's box for news (quoted on /privacy too).
 const NEWS_BOX = "Email me news and offers about Full Mesh products and services";
 
 const BUTTON =
@@ -81,6 +81,7 @@ export default function SubscriptionPage() {
   const { notOpen, get } = subscriptionOffer(catalog);
   const [buy] = get;
   const paidListed = paidInList(catalog) !== null;
+  const finished = catalog.labs.filter((l) => isPaid(l.access.id) && l.release.status === "released");
   const coursesOpen = catalog.access.some((a) => a.id === "course" && a.onSale);
   const courseLevels = (join: string) => levelsInTier(catalog, "course", "course", join);
   // Library labs that are free by a written exception to the rule.
@@ -110,12 +111,12 @@ export default function SubscriptionPage() {
                   <a href={ACCOUNT_PAGE} className={LINK}>
                     the account page
                   </a>{" "}
-                  and enter your email. Tick the box that says &ldquo;{NEWS_BOX}.&rdquo; Then open the link we send you:
-                  it makes your free account, with no password.
+                  and enter your email. Then open the link we send you: it makes your free account, with no password.
+                  Along the way you will see an empty box: &ldquo;{NEWS_BOX}.&rdquo; Tick it.
                 </p>
                 <p className="m-0">
-                  The box starts empty. If you leave it empty, you still get an account, but no news. If you have an
-                  account already, sign in and turn our news on there.{" "}
+                  If you leave it empty, you still get an account, but no news. If you have an account already, sign in
+                  and turn our news on there.{" "}
                   <Link href="/privacy#news" className={LINK}>
                     How we use your email
                   </Link>
@@ -187,7 +188,7 @@ export default function SubscriptionPage() {
             {buy ? null : (
               <p className="m-0 text-sm text-quiet">
                 To hear, make a free account and <strong className="text-ink">tick the box</strong> &ldquo;{NEWS_BOX}
-                .&rdquo; It starts empty. If you leave it empty, a new account gets no news.
+                .&rdquo; It starts empty, and if you leave it empty, a new account gets no news.
               </p>
             )}
           </div>
@@ -202,7 +203,7 @@ export default function SubscriptionPage() {
           items={[
             {
               name: `${levelsInTier(catalog, "library", "subscription")} library labs`,
-              about: "Standalone labs, each built around one task. New troubleshooting labs belong here too: they start broken, and you find the faults.",
+              about: "Standalone labs, each built around one task. Troubleshooting labs belong here too: they start broken, and you find the faults.",
             },
             {
               name: `${courseLevels("and")} course labs`,
@@ -210,6 +211,20 @@ export default function SubscriptionPage() {
             },
           ]}
         >
+          {finished.length ? (
+            <div className="grid gap-1">
+              <p className="m-0">{buy ? "Out now:" : "Finished, and ready for when it opens:"}</p>
+              <ul className="m-0 grid list-disc gap-1 pl-5">
+                {finished.slice(0, 4).map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/labs/${l.id}`} className="text-ink underline underline-offset-2">
+                      {l.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <p className="m-0 text-sm text-quiet">
             {paidListed ? (
               <Link href="/?access=subscription#labs" className={LINK}>

@@ -50,6 +50,8 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
   const released = lab.release.status === "released" && lab.release.download;
   const signIn = needsAccount(lab.access.id);
   const paid = isPaid(lab.access.id) ? paidWords(catalog, lab) : null;
+  // Nobody can get it yet, so its main button is not a download that would lead to a refusal.
+  const wait = paid !== null && !paid.get.length;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -172,8 +174,13 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
             )}
             {released && lab.release.download ? (
               <>
+                {wait ? (
+                  <Link href="/subscription" className={BUTTON}>
+                    Hear when it opens
+                  </Link>
+                ) : null}
                 {signIn ? (
-                  <AccountDownload href={downloadPath("lab", lab.id)} className={BUTTON} paid={Boolean(paid)} />
+                  <AccountDownload href={downloadPath("lab", lab.id)} className={wait ? BUTTON_QUIET : BUTTON} paid={Boolean(paid)} />
                 ) : (
                   <a href={downloadPath("lab", lab.id)} className={BUTTON}>
                     Download the lab
