@@ -27,20 +27,32 @@ export const isFoundBy = (chosen: string, id: string) => opensWith(id).includes(
 const notOpenYet = (names: string[], many = names.length > 1) => `${listNames(names)} ${many ? "are" : "is"} not open yet.`;
 const sentence = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
 
+/** Of these ways to a paid lab, what cannot be got yet and where the rest can. */
+function forSale(ways: (AccessTier & { what: string })[]) {
+  const closed = ways.filter((a) => !a.onSale).map((a) => `the ${a.what}`);
+  return {
+    /** What cannot be got yet; null once all of it can. */
+    notOpen: closed.length ? sentence(notOpenYet(closed)) : null,
+    /** Where it can be got: one button for each way that is on sale. */
+    get: ways.flatMap((a) => (a.onSale && a.saleUrl ? [{ label: `Get the ${a.what}`, href: a.saleUrl }] : [])),
+  };
+}
+
+/** The subscription as its own page tells of it: `notOpen` until the tier is on sale, and from then on `get`. */
+export function subscriptionOffer(catalog: Pick<Catalog, "access">) {
+  return forSale(catalog.access.filter((a) => a.id === "subscription").map((a) => ({ ...a, what: "subscription" })));
+}
+
 /** The words on a paid lab's page. A course is named by its level, such as JNCIP-SP. */
 export function paidWords(catalog: Pick<Catalog, "access" | "levels">, lab: Pick<CatalogLab, "access" | "collection">) {
   const level = catalog.levels.find((l) => l.id === lab.collection.level)?.name ?? lab.collection.title;
   const ways = catalog.access
     .filter((a) => isFoundBy(a.id, lab.access.id))
     .map((a) => ({ ...a, what: a.id === "course" ? `${level} course` : "subscription" }));
-  const closed = ways.filter((a) => !a.onSale).map((a) => `the ${a.what}`);
   const subscription = ways.find((a) => a.id === "subscription")?.name ?? "subscription";
   return {
     comesWith: lab.access.id === "course" ? `Comes with the ${level} course or the ${subscription}.` : `Part of the ${subscription}.`,
-    /** What cannot be got yet; null once all of it can. */
-    notOpen: closed.length ? sentence(notOpenYet(closed)) : null,
-    /** Where it can be got: one button for each way that is on sale. */
-    get: ways.flatMap((a) => (a.onSale && a.saleUrl ? [{ label: `Get the ${a.what}`, href: a.saleUrl }] : [])),
+    ...forSale(ways),
   };
 }
 

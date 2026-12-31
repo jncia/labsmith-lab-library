@@ -105,7 +105,7 @@ access:
     name: Full Mesh Labs subscription
     short: Subscription
     note: Every practice lab, course labs included.
-    delivered: false
+    delivered: true
     onSale: false
 
 # The access rule (owner direction, 2026-11-20 and 2026-12-24). Course labs need
@@ -154,8 +154,9 @@ collections:
     level: jncis-sp
     kind: library
     # These labs were open to everyone while they were in beta. Since 2026-12-21 they need a free account (owner:
-    # "yes make the troubleshooting labs require sign in now"). Since 2026-12-24 the rule gives a library at this
-    # level the subscription; the two labs that were out by then keep the free account, each by its own exception.
+    # "yes make the troubleshooting labs require sign in now"), and since 2026-12-30 the subscription, as the rule
+    # says for a library at this level (owner: "Let's make the 2 troubleshooting labs paid"). A copy that somebody
+    # downloaded before goes on by its own seal.
     # Puzzles 2 to 10, qualified or being rebuilt, not listed yet.
     unlistedInReview: 9
   - id: jncis-sp-course
@@ -346,10 +347,6 @@ labs:
       sha256: 8a6b14cc849c61ddd13f9cb3d154661161cff205bac62fb6c4af3a8df42ab178
   - id: troubleshooting-01-site-1-offline-after-a-circuit-failure
     collection: troubleshooting
-    exception:
-      access: free-account
-      why: It was already out with a free account when the rule for this level changed.
-      since: 2026-12-24
     status: released
     learnerReadOn: 2026-12-21
     # Stages that open one at a time and the hint ladder arrived in 0.1.0b5.
@@ -357,14 +354,10 @@ labs:
     download:
       url: https://accounts.fullmeshlabs.com/download/troubleshooting-01-site-1-offline-after-a-circuit-failure
       fileName: troubleshooting-01-site-1-offline-after-a-circuit-failure.labpack
-      bytes: 20601
-      sha256: d64c56f88db1cc4f1921f85f69fd7d80dd84b9aedb2504eeac3d5c14bb805090
+      bytes: 20602
+      sha256: db8edc03012eaae04be2353403623c0b01351019bb72ea06e04326c5c041d0e6
   - id: troubleshooting-11-bringing-site-1-home-after-the-repair
     collection: troubleshooting
-    exception:
-      access: free-account
-      why: It was already out with a free account when the rule for this level changed.
-      since: 2026-12-24
     status: released
     learnerReadOn: 2026-12-21
     # Stages that open one at a time and the hint ladder arrived in 0.1.0b5.
@@ -373,7 +366,7 @@ labs:
       url: https://accounts.fullmeshlabs.com/download/troubleshooting-11-bringing-site-1-home-after-the-repair
       fileName: troubleshooting-11-bringing-site-1-home-after-the-repair.labpack
       bytes: 23031
-      sha256: 10690510c7e9a973ecd5ae9ff4a82a07e03f4861ba3534bf59577f4b8f597187
+      sha256: 74d8ec6352aa0a8f0a7e9d69da8f9166eeeef435b80b42331d354af11960838f
   - id: jncia-practice-n2-find-and-fix-three-routes
     collection: jncia-course
     status: released

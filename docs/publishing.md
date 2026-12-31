@@ -49,8 +49,9 @@ subscription, and the subscription came to open every practice lab, course labs 
 
 **Exceptions.** One lab can be freer than the rule, by an `exception` in its entry with the tier (`access`), the
 reason (`why`) and the day it began (`since`). The validator refuses one without a reason and one that is not
-freer, and prints each on every run. The two troubleshooting labs that were out with a free account before
-2026-12-24 have one each. The lab file is sealed in the tier the exception names.
+freer, and prints each on every run. The lab file is sealed in the tier the exception names. No lab has one today:
+the two troubleshooting labs had one each until 2026-12-30 (owner: "Let's make the 2 troubleshooting labs paid").
+An entry with one:
 
 ```yaml
     exception:
@@ -66,8 +67,8 @@ ending a beta means dropping the flag, sealing each lab again in the tier the ru
 The troubleshooting labs were the first beta; it ended on 2026-12-21 (owner: "yes make the troubleshooting labs
 require sign in now"). No collection is in beta today.
 
-The app itself needs no account. Two tiers are delivered: `open` and, since 30 November 2026,
-`free-account`. The other two are not yet, so a lab in either can be listed as in review, but the validator
+The app itself needs no account. Three tiers are delivered: `open`, `free-account` since 30 November 2026 and
+`subscription` since 30 December 2026. `course` is not yet, so a lab in it can be listed as in review, but the validator
 refuses to release it. When a tier's delivery exists, set its `delivered: true` in the same change.
 
 - **`open`**: the file is a release file of `jncia/full-mesh-labs-releases` (below). Anyone can download it,
@@ -97,17 +98,23 @@ carries the tier as a tag, and is not marked as free for search engines. Two fac
 | `delivered` | `onSale` | The page |
 | --- | --- | --- |
 | `false` | `false` | the lab can only be in review: "Coming soon", and what is not open yet: the subscription, or for a course lab the course and the subscription |
-| `true` | `false` | "Sign in and download" for people who have access already, and that it is not open yet |
-| `true` | `true` | the same button, and one that leads to `saleUrl`; a course lab has one for each of its two ways that is on sale |
+| `true` | `false` | that it is not open yet, a button "Hear when it opens" to `/subscription`, and below it "Sign in and download" for people who have access already |
+| `true` | `true` | "Sign in and download", and a button that leads to `saleUrl`; a course lab has one for each of its two ways that is on sale |
 
 The validator refuses `onSale: true` without a `saleUrl`, and for a tier that is not delivered.
 
-The words come from `src/lib/access.ts`. `scripts/check-pages.mts` runs at the end of every build and reads the
-built pages against the catalog: what each lab says it needs, its download address, and that no paid lab is marked as
-free.
+`/subscription` is the subscription's own page, and the `subscription` tier turns it on. While `onSale` is `false` it
+says that the subscription is not open yet, and its main button leads to a free account, where a visitor can ask for
+news by email. When it is `true`, the button is "Get the subscription" and leads to `saleUrl`. Two tests hold the committed
+catalog to its state today (`scripts/access.test.mts` and `scripts/subscription.test.mts`): change them with it. No price is ever written
+here: the page at `saleUrl` shows it.
 
-To look at paid labs before there are any, write a test catalog (invented labs beside the released ones; a
-development catalog, so it can never build for production):
+The words come from `src/lib/access.ts`. `scripts/check-pages.mts` runs at the end of every build and reads the
+built pages against the catalog: what each lab says it needs, its download address, that no paid lab is marked as
+free, and what the subscription's page offers.
+
+To look at paid labs of every kind and in every state, write a test catalog (invented labs beside the released ones;
+a development catalog, so it can never build for production):
 
 ```bash
 node scripts/test-catalog.mts --state closed <new folder>   # or: --state undelivered, --state on-sale
