@@ -44,14 +44,22 @@ function Menu({ name, children, title, product = false }: {
 
 export function NavLinks({ accountPage, mark }: { accountPage: string; mark: React.ReactNode }) {
   const pathname = usePathname() || "/";
-  const links = (
+  const links = (compact: boolean) => (
     <>
-      <Link href="/#labs" aria-current={pathname.startsWith("/labs/") ? "location" : undefined}>Labs</Link>
-      <a href="/arcade/">Arcade</a>
-      <Link href="/start" aria-current={pathname.startsWith("/start") ? "page" : undefined}>Getting started</Link>
+      <Link href="/#labs" aria-current={pathname.startsWith("/labs/") ? "location" : undefined}>
+        {compact ? "PC labs" : "Labs"}
+      </Link>
+      <a href="/arcade/">{compact ? "Arcade puzzles" : "Arcade"}</a>
+      <Link href="/start" aria-current={pathname.startsWith("/start") ? "page" : undefined}>
+        {compact ? "PC setup guide" : "Getting started"}
+      </Link>
     </>
   );
-  const app = <Link href="/client" className="app-link" aria-current={pathname === "/client" ? "page" : undefined}>Get the app</Link>;
+  const app = (compact: boolean) => (
+    <Link href="/client" className="app-link" aria-current={pathname === "/client" ? "page" : undefined}>
+      {compact ? "Windows app" : "Get the app"}
+    </Link>
+  );
   return (
     <>
       <Menu name="Full Mesh products" title={<>{mark}Full Mesh Labs</>} product>
@@ -59,15 +67,15 @@ export function NavLinks({ accountPage, mark }: { accountPage: string; mark: Rea
         <Link href="/" aria-current="page">Full Mesh Labs</Link>
         <a href="/arcade/">Full Mesh Arcade</a>
       </Menu>
-      <nav aria-label="Main" className="main-nav">{links}</nav>
+      <nav aria-label="Main" className="main-nav">{links(false)}</nav>
       <AccountLink href={accountPage} />
-      {app}
+      {app(false)}
       <Menu name="More links" title={
         <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
           {[4, 11, 18].map((x) => <circle cx={x} cy="11" r="1.6" key={x} />)}
         </svg>
       }>
-        {links}{app}
+        {links(true)}{app(true)}
       </Menu>
     </>
   );
