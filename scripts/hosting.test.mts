@@ -55,6 +55,6 @@ test("hosting files are written only after a build", () => {
   fs.writeFileSync(path.join(out, "index.html"), "<html></html>");
   const result = writeHostingFiles(out);
   assert.equal(result.noindex, true);
-  assert.ok(fs.existsSync(path.join(out, "_redirects")));
+  assert.match(fs.readFileSync(path.join(out, "_redirects"), "utf8"), /^\/arcade \/arcade\/ 302$/m);
   assert.match(fs.readFileSync(path.join(out, "_headers"), "utf8"), /X-Robots-Tag: noindex, nofollow/);
 });
