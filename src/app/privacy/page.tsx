@@ -68,9 +68,10 @@ export default function PrivacyPage() {
 
       <Part id="arcade" title="Full Mesh Arcade">
         <p className="m-0">
-          Practice works without an account. This browser keeps your progress, drafts, saved practice configurations,
-          ratings, settings and warm-up bests. If you sign in from Arcade, it adds your completed guest puzzles to your
-          account and saves which puzzles you finish so your skill path follows you. Drafts and ratings stay in the browser.
+          Practice works without an account. What you do is kept in your browser tab for that visit and is gone when you
+          close the tab. If you sign in from Arcade, your visit joins your Full Mesh Labs account. The account keeps the
+          puzzles you complete and when, your unfinished puzzles with the simulated configurations in them, your ratings
+          of puzzles and your best warm-up times, so you can continue on any device.
         </p>
         <p className="m-0">
           Ranked play needs a Full Mesh Labs account. The server receives the commands you run and saves the simulated
@@ -80,8 +81,9 @@ export default function PrivacyPage() {
         </p>
         <p className="m-0">
           Deleting your account also requests deletion of your saved Arcade progress, attempts and scores. We keep the
-          account ID and request time until Arcade confirms deletion and retry if needed. To remove copies on this
-          device, clear site data for fullmeshlabs.com. This also removes unsynced guest progress.
+          account ID and request time until Arcade confirms deletion and retry if needed. Arcade&rsquo;s settings stay in
+          this browser. To remove them, and anything that is not saved to an account, clear site data for
+          fullmeshlabs.com.
         </p>
       </Part>
 
