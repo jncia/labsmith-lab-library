@@ -1,10 +1,20 @@
 @import "tailwindcss";
 
-/* The site's look follows the Full Mesh Labs app's guide: system fonts, neutral
-   greys, a slate accent, and green kept for what is ready or met, so that it
-   means something where it appears. Light and dark follow the system. Every
-   colour is named once here. */
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
 
+/* Shared Full Mesh typography and surfaces. Keep the workbook's own
+   colours for the status of checks and the install guide. */
 @theme inline {
   --color-paper: var(--paper);
   --color-card: var(--card);
@@ -21,27 +31,27 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-selected: var(--selected);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 :root {
   color-scheme: light;
-  --paper: #f4f4f5;
+  --paper: #f7f9fc;
   --card: #ffffff;
-  --surface: #f8f8f9;
-  --ink: #25272b;
-  --quiet: #5f636a;
-  --line: #d9dadd;
+  --surface: #f3f6fa;
+  --ink: #10151c;
+  --quiet: #535e6c;
+  --line: #d9dfe6;
   --met: #247348;
   --met-soft: #e6f2ea;
   --not-yet: #865b13;
   --not-yet-soft: #f7efdf;
   --careful: #a13730;
-  --focus: #4b5563;
-  --accent: #3f4854;
+  --focus: #1d4fd8;
+  --accent: #235be2;
   --on-accent: #ffffff;
-  --selected: #eef0f3;
+  --selected: #e9f0ff;
   --mark-ring: #27344a;
 }
 
@@ -59,10 +69,10 @@
     --not-yet: #d8a64c;
     --not-yet-soft: #33291a;
     --careful: #e57d73;
-    --focus: #9aa3b0;
-    --accent: #b4bbc6;
+    --focus: #96beff;
+    --accent: #9bbfff;
     --on-accent: #17191c;
-    --selected: #2c2f35;
+    --selected: #1c314f;
     --mark-ring: #31405a;
   }
 }
@@ -84,7 +94,7 @@
   h2,
   h3 {
     text-wrap: balance;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.025em;
   }
   code,
   kbd {

@@ -7,7 +7,8 @@ export const metadata: Metadata = {
   description: "What Full Mesh Labs keeps about you, why, for how long, and how to delete it.",
 };
 
-// Everything here is a statement about what the account service and the app do.
+// The Arcade service holds its own progress and ranked runs. The shared
+// account service asks it to erase these records when an account is deleted.
 // What an account keeps is the list in the app repository's docs/ACCESS.md
 // ("What is kept"): change the two together.
 
@@ -61,7 +62,26 @@ export default function PrivacyPage() {
             Your account page
           </a>{" "}
           shows your access, the labs you downloaded and the computers you signed in. You can turn our news on or off there, sign out a computer, or delete the account. Deleting it
-          removes everything listed here straight away. Backup copies last up to 30 days more.
+          removes the account records straight away. Backup copies last up to 30 days more. See below for Arcade.
+        </p>
+      </Part>
+
+      <Part id="arcade" title="Full Mesh Arcade">
+        <p className="m-0">
+          Practice works without an account. This browser keeps your progress, drafts, saved practice configurations,
+          ratings, settings and warm-up bests. If you sign in from Arcade, it adds your completed guest puzzles to your
+          account and saves which puzzles you finish so your skill path follows you. Drafts and ratings stay in the browser.
+        </p>
+        <p className="m-0">
+          Ranked play needs a Full Mesh Labs account. The server receives the commands you run and saves the simulated
+          network, clock and submissions so it can resume your attempt and check your work. Use only lab values.
+          The public leaderboard shows a generated name, the challenge, tries, time and place. It never shows your email
+          address or commands. You can share a puzzle link on its own or include your tries and time.
+        </p>
+        <p className="m-0">
+          Deleting your account also requests deletion of your saved Arcade progress, attempts and scores. We keep the
+          account ID and request time until Arcade confirms deletion and retry if needed. To remove copies on this
+          device, clear site data for fullmeshlabs.com. This also removes unsynced guest progress.
         </p>
       </Part>
 
@@ -137,7 +157,7 @@ export default function PrivacyPage() {
           to ask for a copy of your information, to correct it, to have it deleted or to object to how it is used. You can also complain
           to your local data protection authority.
         </p>
-        <p className="m-0 text-sm">Last changed 30 December 2026.</p>
+        <p className="m-0 text-sm">Last changed 1 January 2027.</p>
       </Part>
     </div>
   );

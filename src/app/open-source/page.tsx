@@ -117,6 +117,14 @@ export default function OpenSourcePage() {
           by the makers of the other software listed here.
         </p>
       </Part>
+
+      <Part id="fonts" title="Type on this site">
+        <p className="m-0">
+          Full Mesh Labs and Arcade use <a href="/fonts/inter-OFL.txt" className={LINK}>Inter</a> and{" "}
+          <a href="/fonts/jetbrains-mono-OFL.txt" className={LINK}>JetBrains Mono</a>. The links open the
+          copyright notices and SIL Open Font License for each family.
+        </p>
+      </Part>
     </div>
   );
 }

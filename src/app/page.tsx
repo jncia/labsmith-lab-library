@@ -3,7 +3,8 @@ import { LabCatalog, type CatalogCard } from "@/components/lab-catalog";
 import { labTags, TROUBLESHOOTING } from "@/components/lab-tags";
 import { Faq } from "@/components/faq";
 import { Screenshot, type ShotName } from "@/components/screenshot";
-import { LoopVideo } from "@/components/loop-video";
+import { LabPreview } from "@/components/lab-preview";
+import { PhoneIntro } from "@/components/phone-intro";
 import { levelsInTier, paidInList, tiersWithLabs } from "@/lib/access";
 import { formatBytes } from "@/lib/catalog";
 import { labSets } from "@/lib/lab-sets";
@@ -102,49 +103,34 @@ export default function Home() {
 
   return (
     <>
-      <section className="border-b border-line bg-card">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
-          <div className="grid gap-5">
-            <p className="m-0 text-sm font-semibold text-quiet">Junos practice labs for Windows 11</p>
-            <h1 className="m-0 max-w-3xl text-[2rem] leading-tight font-bold sm:text-[2.7rem]">
-              Junos labs that run on your PC and check your work.
-            </h1>
-            <p className="m-0 max-w-2xl text-lg text-quiet">
-              Open a lab and the network is already built, with a workbook beside the routers&apos; terminals. Do each
-              stage, press Check, and see which goals you met. No Linux server or emulator VM to set up.
+      <section className="labs-hero">
+        <PhoneIntro />
+        <div className="pc-intro">
+          <div className="hero-copy">
+            <p className="eyebrow">Junos practice labs for Windows 11 · Beta</p>
+            <h1>Junos labs that run on your PC and check your work.</h1>
+            <p>
+              Open a lab and the network is already built, with a workbook beside the routers&apos; terminals.
+              Do each stage, press Check, and see which goals you met. No Linux server or emulator VM to set up.
             </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={appHref}
-                className="inline-flex min-h-12 items-center rounded border border-accent bg-accent px-6 text-[1.05rem] font-semibold text-on-accent no-underline"
-              >
-                Download the free app
-              </a>
-              <Link
-                href="#labs"
-                className="inline-flex min-h-12 items-center rounded border border-line bg-card px-5 font-semibold text-ink no-underline hover:bg-selected"
-              >
-                Browse the labs
-              </Link>
-              <Link
-                href="/client#watch"
-                className="inline-flex min-h-12 items-center gap-2 px-1 font-semibold text-ink underline underline-offset-2"
-              >
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden fill="currentColor">
+            <div className="hero-actions">
+              <a className="primary" href={appHref}>Download the free app</a>
+              <Link href="#labs">Browse the labs</Link>
+              <Link href="/client#watch" className="tour">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor">
                   <path d="M4 2l10 6-10 6z" />
                 </svg>
                 Watch the 3-minute tour
               </Link>
             </div>
-            <p className="m-0 text-sm text-quiet">
+            <p className="hero-note">
               For Windows 11 with 12 GB of memory or more.{" "}
               {client.url ? `Version ${client.version} (${client.channel}), ${formatBytes(client.bytes)}. ` : ""}
-              <Link href="/client" className="text-ink underline underline-offset-2">
-                How to install
-              </Link>
+              <Link href="/client">How to install</Link>
             </p>
+            <p className="hero-aside">Just have a few minutes? <a href="/arcade/">Try a browser puzzle in Arcade →</a></p>
           </div>
-          <LoopVideo name="home-loop" />
+          <LabPreview />
         </div>
       </section>
 
