@@ -108,7 +108,10 @@
 
 .labs-hero { background: var(--floor); border-bottom: 1px solid var(--rim); }
 .pc-intro { max-width: 1152px; margin: auto; padding: 38px 24px 34px; }
-.phone-intro { display: none; }
+.phone-intro, .phone-lab { display: none; }
+@media (scripting: none) {
+  .phone-lab .lab-share { display: none; }
+}
 .hero-copy .eyebrow { font-size: 15px; color: var(--quiet); font-weight: 610; margin-bottom: 13px; }
 .hero-copy h1 {
   margin: 0;
@@ -223,6 +226,37 @@
 /* Detect available space and touch input without recording a device type. */
 @media (max-width: 640px), (pointer: coarse) and (max-height: 540px) {
   .pc-intro { display: none; }
+  .phone-lab { display: grid; gap: 9px; max-width: 560px; width: 100%; margin-top: 4px; }
+  .lab-puzzle {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 15px;
+    border: 1px solid var(--rim);
+    border-radius: 7px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .lab-puzzle span { text-wrap: pretty; }
+  .lab-puzzle svg { flex: none; color: var(--blue-dark); }
+  .lab-puzzle strong { display: block; color: var(--ink); font-size: 16px; letter-spacing: -.02em; }
+  .lab-share, .lab-copy button {
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background: var(--slate);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  .lab-copy { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) 85px; }
+  .lab-copy label { grid-column: 1 / -1; font-size: 14px; }
+  .lab-copy input { min-width: 0; padding: 0 8px; background: var(--card); border: 1px solid var(--edge); border-radius: 5px; }
   .phone-intro { display: block; max-width: 560px; margin: auto; padding-top: 22px; }
   .hero-copy { padding: 0 20px; }
   .hero-copy h1 { font-size: clamp(32px, 8.8vw, 38px); max-width: 14em; }
@@ -246,8 +280,8 @@
   .word-row span { background: #272f3b; border: 1px solid #485669; border-radius: 4px; padding: 5px 7px; }
   .play-square { background: white; color: #10151c; width: 46px; height: 46px; border-radius: 4px; position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; }
   .pc-invite { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.45; padding: 13px 16px; color: var(--quiet); }
-  .pc-invite:hover { background: var(--surface); }
-  .pc-invite::after { content: ""; margin-left: auto; flex: none; border: solid; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); width: 8px; height: 8px; }
+  .pc-invite:hover, .lab-puzzle:hover { background: var(--surface); }
+  .pc-invite::after, .lab-puzzle::after { content: ""; margin-left: auto; flex: none; border: solid; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); width: 8px; height: 8px; }
   .screen-symbol { background: #ffb224; color: #10151c; display: grid; place-items: center; border-radius: 4px; width: 34px; height: 34px; flex: none; }
   .phone-shortcuts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; background: var(--card); padding: 5px 18px; border-top: 1px solid var(--rim); font-size: 14px; }
   .phone-shortcuts a { display: flex; align-items: center; min-height: 44px; }

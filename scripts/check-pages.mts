@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isPaid, paidWords, subscriptionOffer } from "../src/lib/access.ts";
+import { phonePuzzles } from "../src/lib/arcade.ts";
 import { ACCOUNTS, loadCatalog, type Catalog } from "../src/lib/catalog.ts";
 import { tagHref } from "../src/lib/tags.ts";
 
@@ -50,6 +51,11 @@ export function pageProblems(catalog: Catalog, outDir: string): string[] {
     for (const href of [...lab.protocols.map((t) => tagHref("protocol", t)), ...lab.skills.map((t) => tagHref("skill", t))]) {
       if (!html.includes(`href="${href}"`)) problems.push(`${lab.id}: its page has no link to ${href}`);
     }
+    const puzzle = phonePuzzles.get(lab.id);
+    const target = puzzle ? `/arcade/p/${puzzle[0]}` : "/arcade/";
+    if (puzzle) says(puzzle[1]);
+    const practiceLink = /<a\b[^>]*\bclass="lab-puzzle"[^>]*>/.exec(html)?.[0];
+    if (!practiceLink?.includes(`href="${target}"`)) problems.push(`${lab.id}: missing phone practice link to ${target}`);
     const button = html.includes(`href="/download/labs/${lab.id}"`);
     if (button !== (lab.release.status === "released")) problems.push(`${lab.id}: is ${lab.release.status}, and its page has ${button ? "a" : "no"} download button`);
   }
