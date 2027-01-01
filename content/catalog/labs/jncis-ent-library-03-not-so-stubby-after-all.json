@@ -1,0 +1,271 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-ent-library-03-not-so-stubby-after-all",
+  "title": "Not so stubby after all",
+  "summary": "Turn Branch 2's normal OSPF area into an NSSA, replace its summaries with one default route, and bring the branch's own ISP-B route into OSPF.",
+  "prerequisites": "OSPF areas and border routers, stub and NSSA areas, LSA types 3, 5 and 7, OSPF export policy, static routes.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-ENT"
+  ],
+  "topics": [
+    "OSPF",
+    "NSSA",
+    "Stub areas",
+    "Type 7 LSAs",
+    "Type 7 to type 5 translation",
+    "OSPF default route",
+    "Export policy",
+    "Static routes"
+  ],
+  "protocols": [
+    "ospf",
+    "static"
+  ],
+  "skills": [
+    "policy"
+  ],
+  "estimatedMinutes": 45,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Not quite a stub",
+      "goal": "Make area 0.0.0.1 an NSSA on both of its routers, so head office's external routes stop at HQ2 and Branch 2 loses the Internet for now. Configured on HQ2 and BR2."
+    },
+    {
+      "id": "stage-2",
+      "title": "One way out",
+      "goal": "Have HQ2 stop sending summaries into the area and send one default route instead, with metric 10, so BR2 reaches everything through that default. Configured on HQ2."
+    },
+    {
+      "id": "stage-3",
+      "title": "Let the branch speak",
+      "goal": "Give BR2 a static route to ISP-B's block 203.0.113.64/26 via 192.0.2.17 and bring it into OSPF, so HQ2 translates it for the backbone and head office reaches the cloud servers. Configured on BR2."
+    }
+  ],
+  "devices": [
+    {
+      "id": "HQ1",
+      "label": "HQ1",
+      "context": "main"
+    },
+    {
+      "id": "HQ2",
+      "label": "HQ2",
+      "context": "logical-system"
+    },
+    {
+      "id": "BR2",
+      "label": "BR2",
+      "context": "logical-system"
+    },
+    {
+      "id": "ISP-A",
+      "label": "ISP-A",
+      "context": "logical-system"
+    },
+    {
+      "id": "ISP-B",
+      "label": "ISP-B",
+      "context": "logical-system"
+    },
+    {
+      "id": "HQ-host",
+      "label": "HQ host",
+      "context": "logical-system"
+    },
+    {
+      "id": "Branch2-host",
+      "label": "Branch 2 host",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "ISP-A",
+        "label": "ISP-A",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.11",
+            "address": "203.0.113.1/32"
+          },
+          {
+            "interface": "lo0.11",
+            "address": "203.0.113.200/32"
+          }
+        ]
+      },
+      {
+        "id": "HQ1",
+        "label": "HQ1",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.1.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "HQ-host",
+        "label": "HQ host",
+        "shape": "host",
+        "tier": 2,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "HQ2",
+        "label": "HQ2",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "10.1.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "BR2",
+        "label": "BR2",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.12",
+            "address": "10.1.0.12/32"
+          }
+        ]
+      },
+      {
+        "id": "ISP-B",
+        "label": "ISP-B",
+        "shape": "router",
+        "tier": 3,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.21",
+            "address": "203.0.113.65/32"
+          }
+        ]
+      },
+      {
+        "id": "Branch2-host",
+        "label": "Branch 2 host",
+        "shape": "host",
+        "tier": 4,
+        "order": 1,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "ISP-A",
+          "interface": "ge-0/0/0.0",
+          "address": "192.0.2.1/30"
+        },
+        "b": {
+          "node": "HQ1",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.2/30"
+        },
+        "subnet": "192.0.2.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/2.0",
+          "address": "10.1.12.1/30"
+        },
+        "b": {
+          "node": "HQ2",
+          "interface": "ge-0/0/3.0",
+          "address": "10.1.12.2/30"
+        },
+        "subnet": "10.1.12.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/8.0",
+          "address": "198.51.100.1/26"
+        },
+        "b": {
+          "node": "HQ-host",
+          "interface": "ge-0/0/9.0",
+          "address": "198.51.100.10/26"
+        },
+        "subnet": "198.51.100.0/26"
+      },
+      {
+        "a": {
+          "node": "HQ2",
+          "interface": "ge-0/0/4.0",
+          "address": "10.1.4.1/30"
+        },
+        "b": {
+          "node": "BR2",
+          "interface": "ge-0/0/5.0",
+          "address": "10.1.4.2/30"
+        },
+        "subnet": "10.1.4.0/30"
+      },
+      {
+        "a": {
+          "node": "BR2",
+          "interface": "ge-0/0/7.0",
+          "address": "192.0.2.18/30"
+        },
+        "b": {
+          "node": "ISP-B",
+          "interface": "ge-0/0/6.0",
+          "address": "192.0.2.17/30"
+        },
+        "subnet": "192.0.2.16/30"
+      },
+      {
+        "a": {
+          "node": "BR2",
+          "interface": "ge-0/0/10.0",
+          "address": "198.51.100.97/27"
+        },
+        "b": {
+          "node": "Branch2-host",
+          "interface": "ge-0/0/11.0",
+          "address": "198.51.100.106/27"
+        },
+        "subnet": "198.51.100.96/27"
+      }
+    ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

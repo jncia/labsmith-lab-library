@@ -1,0 +1,212 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-library-25-closed-for-maintenance",
+  "title": "Closed for maintenance",
+  "summary": "Open a backup path between R1 and R4 at a metric that keeps it a backup, then set the overload bit on R3 so it carries no through traffic while R3 and the customer site behind it stay reachable.",
+  "prerequisites": "IS-IS Level 2 adjacencies and interface metrics; reading IS-IS routes (next hop and metric); what the IS-IS overload bit does to transit traffic; reading the IS-IS link-state database.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "IS-IS",
+    "Overload bit",
+    "IS-IS metrics",
+    "Path selection",
+    "Maintenance"
+  ],
+  "protocols": [
+    "isis"
+  ],
+  "skills": [],
+  "estimatedMinutes": 30,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Open the detour first",
+      "goal": "Bring the R1-R4 link into IS-IS Level 2 at metric 25 on both ends, so there is a way around R3 that R2 and R4 do not prefer yet. Work on R1 and R4, each from its own terminal."
+    },
+    {
+      "id": "stage-2",
+      "title": "Close R3 to through traffic",
+      "goal": "Make R3 refuse to carry through traffic while it and customer site 2 stay reachable, so R2 and R4 reach each other through R1. Work on R3 from its own terminal, and leave the bit set with no timeout. Before you commit, fill in the prediction table, and think about what would have happened to R2 and R4 if R3 had been closed before the detour was open."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "main"
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "logical-system"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    },
+    {
+      "id": "CE2",
+      "label": "CE2",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 0,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      },
+      {
+        "id": "CE2",
+        "label": "CE2",
+        "shape": "router",
+        "tier": 0,
+        "order": 4,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/0",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/1",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/2",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/3",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/4",
+          "address": "10.0.34.3/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/5",
+          "address": "10.0.34.4/24"
+        },
+        "subnet": "10.0.34.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/6",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/7",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/8",
+          "address": "192.0.2.9/30"
+        },
+        "b": {
+          "node": "CE2",
+          "interface": "ge-0/0/9",
+          "address": "192.0.2.10/30"
+        },
+        "subnet": "192.0.2.8/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 5,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

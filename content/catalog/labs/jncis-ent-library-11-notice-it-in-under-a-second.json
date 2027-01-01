@@ -1,0 +1,209 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-ent-library-11-notice-it-in-under-a-second",
+  "title": "Notice it in under a second",
+  "summary": "Run BFD under OSPF on Branch 1's main line and under the static routes on its backup line, on both ends of each. Then read each session's state, detection time and client.",
+  "prerequisites": "OSPF, static routes, and BFD's interval and multiplier.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-ENT"
+  ],
+  "topics": [
+    "BFD",
+    "OSPF",
+    "Static routes",
+    "Failure detection"
+  ],
+  "protocols": [
+    "ospf",
+    "static"
+  ],
+  "skills": [
+    "ha"
+  ],
+  "estimatedMinutes": 40,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Watch the main line",
+      "goal": "Configure BR1 and HQ1, each from its own terminal. Make BFD watch the OSPF adjacency on the HQ1-BR1 link, at a 300 ms minimum interval and a multiplier of 3 on both ends: BR1's ge-0/0/1.0 and HQ1's ge-0/0/0.0. A silent failure of the main line will then be noticed in under a second rather than after OSPF's 40-second dead interval."
+    },
+    {
+      "id": "stage-2",
+      "title": "Watch the backup too",
+      "goal": "Configure BR1 and HQ2, each from its own terminal. Make BFD watch both static routes over the HQ2-BR1 backup link, at a 300 ms minimum interval and a multiplier of 3: BR1's 0.0.0.0/0 and HQ2's 198.51.100.64/26. A dead backup line will then be withdrawn from the routing table instead of silently dropping traffic."
+    }
+  ],
+  "devices": [
+    {
+      "id": "BR1",
+      "label": "BR1",
+      "context": "main"
+    },
+    {
+      "id": "HQ1",
+      "label": "HQ1",
+      "context": "logical-system"
+    },
+    {
+      "id": "HQ2",
+      "label": "HQ2",
+      "context": "logical-system"
+    },
+    {
+      "id": "HQhost",
+      "label": "HQ host",
+      "context": "logical-system"
+    },
+    {
+      "id": "Br1host",
+      "label": "Branch 1 host",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "BR1",
+        "label": "BR1",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.1.0.11/32"
+          }
+        ]
+      },
+      {
+        "id": "HQ1",
+        "label": "HQ1",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.1.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "HQ2",
+        "label": "HQ2",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "10.1.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "HQhost",
+        "label": "HQ host",
+        "shape": "host",
+        "tier": 0,
+        "order": 3,
+        "locals": []
+      },
+      {
+        "id": "Br1host",
+        "label": "Branch 1 host",
+        "shape": "host",
+        "tier": 0,
+        "order": 4,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/0",
+          "address": "10.1.1.1/30"
+        },
+        "b": {
+          "node": "BR1",
+          "interface": "ge-0/0/1",
+          "address": "10.1.1.2/30"
+        },
+        "subnet": "10.1.1.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ2",
+          "interface": "ge-0/0/2",
+          "address": "10.1.2.1/30"
+        },
+        "b": {
+          "node": "BR1",
+          "interface": "ge-0/0/3",
+          "address": "10.1.2.2/30"
+        },
+        "subnet": "10.1.2.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/4",
+          "address": "10.1.12.1/30"
+        },
+        "b": {
+          "node": "HQ2",
+          "interface": "ge-0/0/5",
+          "address": "10.1.12.2/30"
+        },
+        "subnet": "10.1.12.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/6",
+          "address": "198.51.100.1/26"
+        },
+        "b": {
+          "node": "HQhost",
+          "interface": "ge-0/0/7",
+          "address": "198.51.100.10/26"
+        },
+        "subnet": "198.51.100.0/26"
+      },
+      {
+        "a": {
+          "node": "BR1",
+          "interface": "ge-0/0/8",
+          "address": "198.51.100.65/27"
+        },
+        "b": {
+          "node": "Br1host",
+          "interface": "ge-0/0/9",
+          "address": "198.51.100.74/27"
+        },
+        "subnet": "198.51.100.64/27"
+      }
+    ]
+  },
+  "size": {
+    "devices": 3,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

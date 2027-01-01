@@ -1,0 +1,176 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-06-one-block-four-devices-no-overlaps",
+  "title": "One block, four devices, no overlaps",
+  "summary": "Plan subnets for one /24 block, address a LAN host and three routers by a stated rule, and prove each link with ping.",
+  "prerequisites": "Subnetting, choosing prefix lengths, IPv4 interface addresses, point-to-point /30 links and ping.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Subnetting",
+    "Choosing prefix lengths",
+    "IPv4 interface addresses",
+    "Point-to-point /30 links",
+    "ping"
+  ],
+  "protocols": [],
+  "skills": [
+    "addressing"
+  ],
+  "estimatedMinutes": 35,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Address the LAN",
+      "goal": "Configure the Lab router and the LAN host with the LAN subnet, prefix length and addresses that your plan and the rules give."
+    },
+    {
+      "id": "stage-2",
+      "title": "Address the Lab router's links",
+      "goal": "Address the provider link and the branch link with the /30 subnets the rules give, on the Lab router, the Provider and the Branch router."
+    },
+    {
+      "id": "stage-3",
+      "title": "Address the last link",
+      "goal": "Address the Provider-Branch link with the next /30 from the rules on the Provider and the Branch router."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "context": "logical-system"
+    },
+    {
+      "id": "branch",
+      "label": "Branch router",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 3,
+        "order": 1,
+        "locals": []
+      },
+      {
+        "id": "lab",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.255.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 1,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "branch",
+        "label": "Branch router",
+        "shape": "router",
+        "tier": 1,
+        "order": 2,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lab",
+          "interface": "ge-0/0/0",
+          "address": ""
+        },
+        "b": {
+          "node": "lan-host",
+          "interface": "ge-0/0/2",
+          "address": ""
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "lab",
+          "interface": "ge-0/0/1",
+          "address": ""
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/3",
+          "address": ""
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "lab",
+          "interface": "ge-0/0/4",
+          "address": ""
+        },
+        "b": {
+          "node": "branch",
+          "interface": "ge-0/0/5",
+          "address": ""
+        },
+        "subnet": ""
+      },
+      {
+        "a": {
+          "node": "provider",
+          "interface": "ge-0/0/6",
+          "address": ""
+        },
+        "b": {
+          "node": "branch",
+          "interface": "ge-0/0/7",
+          "address": ""
+        },
+        "subnet": ""
+      }
+    ]
+  },
+  "size": {
+    "devices": 3,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}

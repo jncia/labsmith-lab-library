@@ -1,0 +1,212 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-24-many-networks-one-cable",
+  "title": "Many networks, one cable",
+  "summary": "Carry three VLANs on one cable to the Lab router, route between their subnets, and add the static routes that take all three out to the Remote network and back.",
+  "prerequisites": "VLAN tagging, logical units, interface addressing, subnets and static routes.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "VLAN tagging",
+    "Logical units",
+    "Interface addressing",
+    "Subnets",
+    "Static routes"
+  ],
+  "protocols": [
+    "static",
+    "switching"
+  ],
+  "skills": [
+    "addressing"
+  ],
+  "estimatedMinutes": 35,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Teach the port about VLANs",
+      "goal": "On the Lab router, make the port cabled to the wiring closet carry the Sales VLAN, and give the Lab router the gateway address Sales expects. You configure the Lab router in this stage."
+    },
+    {
+      "id": "stage-2",
+      "title": "Room for two more",
+      "goal": "On the Lab router, add the Support and Workshop VLANs on the same port with their gateway addresses, so the departments reach each other through the Lab router. You configure the Lab router in this stage."
+    },
+    {
+      "id": "stage-3",
+      "title": "A way out for everyone",
+      "goal": "Give all three departments a path to the Remote network and back. You configure the Lab router and the Provider, each from its own terminal."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab-router-term",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "sales-term",
+      "label": "Sales host",
+      "context": "logical-system"
+    },
+    {
+      "id": "support-term",
+      "label": "Support host",
+      "context": "logical-system"
+    },
+    {
+      "id": "workshop-term",
+      "label": "Workshop host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider-term",
+      "label": "Provider",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "sales-term",
+        "label": "Sales host",
+        "shape": "host",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "ge-0/0/2.10",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "support-term",
+        "label": "Support host",
+        "shape": "host",
+        "tier": 3,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "ge-0/0/2.20",
+            "address": "192.0.2.74/26"
+          }
+        ]
+      },
+      {
+        "id": "workshop-term",
+        "label": "Workshop host",
+        "shape": "host",
+        "tier": 3,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "ge-0/0/2.30",
+            "address": "192.0.2.138/26"
+          }
+        ]
+      },
+      {
+        "id": "lab-router-term",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 2,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider-term",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 1,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "sales-term",
+          "interface": "ge-0/0/2.10",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/0.10",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "support-term",
+          "interface": "ge-0/0/2.20",
+          "address": "192.0.2.74/26"
+        },
+        "b": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/0.20",
+          "address": "192.0.2.65/26"
+        },
+        "subnet": "192.0.2.64/26"
+      },
+      {
+        "a": {
+          "node": "workshop-term",
+          "interface": "ge-0/0/2.30",
+          "address": "192.0.2.138/26"
+        },
+        "b": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/0.30",
+          "address": "192.0.2.129/26"
+        },
+        "subnet": "192.0.2.128/26"
+      },
+      {
+        "a": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider-term",
+          "interface": "ge-0/0/3.0",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}

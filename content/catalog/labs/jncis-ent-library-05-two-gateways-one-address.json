@@ -1,0 +1,221 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-ent-library-05-two-gateways-one-address",
+  "title": "Two gateways, one address",
+  "summary": "Put HQ1 and HQ2 behind one shared VRRP gateway address, let it answer ping, and make HQ1 step down when its uplink fails.",
+  "prerequisites": "VRRP groups, priority and preemption; accept-data; interface tracking; IRB interfaces; OSPF neighbor state.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-ENT"
+  ],
+  "topics": [
+    "VRRP",
+    "First-hop redundancy",
+    "VRRP priority",
+    "Interface tracking",
+    "accept-data",
+    "IRB interfaces",
+    "OSPF"
+  ],
+  "protocols": [
+    "ospf",
+    "switching"
+  ],
+  "skills": [
+    "ha"
+  ],
+  "estimatedMinutes": 45,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "One address, two routers",
+      "goal": "Make HQ1 and HQ2 share the one gateway address the PCs use, with HQ1 as the chosen master and HQ2 as its backup, so the LAN still has a gateway when HQ1 gives up the role. Configure HQ1 and HQ2, each from its own terminal. Design values: group 1, virtual address 198.51.100.62, HQ1 priority 200, HQ2 priority 100."
+    },
+    {
+      "id": "stage-2",
+      "title": "Let the gateway answer",
+      "goal": "Make the shared gateway address answer ping from the PCs, so the help desk can test it, whichever router is master. Configure HQ1 and HQ2, each from its own terminal."
+    },
+    {
+      "id": "stage-3",
+      "title": "Step down when the uplink fails",
+      "goal": "Make HQ1 give up the gateway when its port toward BR1 goes down, while it stays master as long as that port is up. Configure HQ1 from its terminal. Design values: tracked interface ge-0/0/4.0, priority cost 150. Also work out the smallest priority cost that would hand the gateway to HQ2 (prediction table)."
+    }
+  ],
+  "devices": [
+    {
+      "id": "HQ1",
+      "label": "HQ1",
+      "context": "main"
+    },
+    {
+      "id": "HQ2",
+      "label": "HQ2",
+      "context": "logical-system"
+    },
+    {
+      "id": "BR1",
+      "label": "BR1",
+      "context": "logical-system"
+    },
+    {
+      "id": "HQhost",
+      "label": "HQ host",
+      "context": "logical-system"
+    },
+    {
+      "id": "BR1host",
+      "label": "Branch 1 host",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "HQ1",
+        "label": "HQ1",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "irb.10",
+            "address": "198.51.100.1/26"
+          },
+          {
+            "interface": "lo0.0",
+            "address": "10.1.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "HQ2",
+        "label": "HQ2",
+        "shape": "router",
+        "tier": 1,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "10.1.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "HQhost",
+        "label": "HQ host",
+        "shape": "host",
+        "tier": 0,
+        "order": 1,
+        "locals": []
+      },
+      {
+        "id": "BR1",
+        "label": "BR1",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.11",
+            "address": "10.1.0.11/32"
+          }
+        ]
+      },
+      {
+        "id": "BR1host",
+        "label": "Branch 1 host",
+        "shape": "host",
+        "tier": 3,
+        "order": 1,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/0",
+          "address": ""
+        },
+        "b": {
+          "node": "HQ2",
+          "interface": "ge-0/0/1",
+          "address": "198.51.100.2/26"
+        },
+        "subnet": "198.51.100.0/26"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/2",
+          "address": ""
+        },
+        "b": {
+          "node": "HQhost",
+          "interface": "ge-0/0/3",
+          "address": "198.51.100.10/26"
+        },
+        "subnet": "198.51.100.0/26"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/4",
+          "address": "10.1.1.1/30"
+        },
+        "b": {
+          "node": "BR1",
+          "interface": "ge-0/0/5",
+          "address": "10.1.1.2/30"
+        },
+        "subnet": "10.1.1.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ2",
+          "interface": "ge-0/0/6",
+          "address": "10.1.2.1/30"
+        },
+        "b": {
+          "node": "BR1",
+          "interface": "ge-0/0/7",
+          "address": "10.1.2.2/30"
+        },
+        "subnet": "10.1.2.0/30"
+      },
+      {
+        "a": {
+          "node": "BR1",
+          "interface": "ge-0/0/8",
+          "address": "198.51.100.65/27"
+        },
+        "b": {
+          "node": "BR1host",
+          "interface": "ge-0/0/9",
+          "address": "198.51.100.74/27"
+        },
+        "subnet": "198.51.100.64/27"
+      }
+    ]
+  },
+  "size": {
+    "devices": 3,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

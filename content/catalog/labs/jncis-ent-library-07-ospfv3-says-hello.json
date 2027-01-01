@@ -1,0 +1,224 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-ent-library-07-ospfv3-says-hello",
+  "title": "OSPFv3 says hello",
+  "summary": "Add IPv6 beside a working IPv4 core: address HQ1, HQ2 and BR1, run OSPFv3 next to OSPFv2 on the same links, and bring an IPv6 static default into OSPFv3.",
+  "prerequisites": "IPv6 addressing and link-local addresses, OSPFv2 on Junos, static routes with export policy, and reading routing tables.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-ENT"
+  ],
+  "topics": [
+    "IPv6",
+    "OSPFv3",
+    "IPv6 static routes",
+    "IPv6 default route",
+    "Dual stack",
+    "Link-local addresses",
+    "Export policy",
+    "OSPF"
+  ],
+  "protocols": [
+    "ospf",
+    "static",
+    "ipv6"
+  ],
+  "skills": [
+    "policy"
+  ],
+  "estimatedMinutes": 60,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "An address on everything",
+      "goal": "Give HQ1, HQ2 and BR1 the IPv6 addresses from the address table on every link, HQ1's link to ISP-A included, on Branch 1's LAN and on each loopback, beside the IPv4 ones. Configure HQ1, HQ2 and BR1, each from its own terminal."
+    },
+    {
+      "id": "stage-2",
+      "title": "OSPFv3 says hello",
+      "goal": "Run OSPFv3 in area 0.0.0.0 on the three core links, the three loopbacks and, passively, Branch 1's LAN, using the router IDs OSPFv2 already uses. Configure HQ1, HQ2 and BR1. After this stage, answer: why does every OSPFv3 next hop start with fe80 although every link has a global address? And why does OSPFv3 still need a router ID that looks like an IPv4 address?"
+    },
+    {
+      "id": "stage-3",
+      "title": "One way out",
+      "goal": "Give HQ1 an IPv6 static default route to ISP-A and export it into OSPFv3 so every router and host has a way out. Configure HQ1 only."
+    }
+  ],
+  "devices": [
+    {
+      "id": "HQ1",
+      "label": "HQ1",
+      "context": "main"
+    },
+    {
+      "id": "HQ2",
+      "label": "HQ2",
+      "context": "logical-system"
+    },
+    {
+      "id": "BR1",
+      "label": "BR1",
+      "context": "logical-system"
+    },
+    {
+      "id": "ISP-A",
+      "label": "ISP-A",
+      "context": "logical-system"
+    },
+    {
+      "id": "Branch1-host",
+      "label": "Branch 1 host",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "ISP-A",
+        "label": "ISP-A",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "2001:db8:a::1/128"
+          }
+        ]
+      },
+      {
+        "id": "HQ1",
+        "label": "HQ1",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "2001:db8:1::1/128"
+          }
+        ]
+      },
+      {
+        "id": "HQ2",
+        "label": "HQ2",
+        "shape": "router",
+        "tier": 2,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "2001:db8:1::2/128"
+          }
+        ]
+      },
+      {
+        "id": "BR1",
+        "label": "BR1",
+        "shape": "router",
+        "tier": 2,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "2001:db8:1::11/128"
+          }
+        ]
+      },
+      {
+        "id": "Branch1-host",
+        "label": "Branch 1 host",
+        "shape": "host",
+        "tier": 3,
+        "order": 4,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "ISP-A",
+          "interface": "ge-0/0/6",
+          "address": "2001:db8:a:1::1/64"
+        },
+        "b": {
+          "node": "HQ1",
+          "interface": "ge-0/0/7",
+          "address": "2001:db8:a:1::2/64"
+        },
+        "subnet": "2001:db8:a:1::/64"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/0",
+          "address": "2001:db8:1:12::1/64"
+        },
+        "b": {
+          "node": "HQ2",
+          "interface": "ge-0/0/1",
+          "address": "2001:db8:1:12::2/64"
+        },
+        "subnet": "2001:db8:1:12::/64"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/2",
+          "address": "2001:db8:1:1::1/64"
+        },
+        "b": {
+          "node": "BR1",
+          "interface": "ge-0/0/3",
+          "address": "2001:db8:1:1::2/64"
+        },
+        "subnet": "2001:db8:1:1::/64"
+      },
+      {
+        "a": {
+          "node": "HQ2",
+          "interface": "ge-0/0/4",
+          "address": "2001:db8:1:2::1/64"
+        },
+        "b": {
+          "node": "BR1",
+          "interface": "ge-0/0/5",
+          "address": "2001:db8:1:2::2/64"
+        },
+        "subnet": "2001:db8:1:2::/64"
+      },
+      {
+        "a": {
+          "node": "BR1",
+          "interface": "ge-0/0/8",
+          "address": "2001:db8:1:b1::1/64"
+        },
+        "b": {
+          "node": "Branch1-host",
+          "interface": "ge-0/0/9",
+          "address": "2001:db8:1:b1::10/64"
+        },
+        "subnet": "2001:db8:1:b1::/64"
+      }
+    ]
+  },
+  "size": {
+    "devices": 4,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

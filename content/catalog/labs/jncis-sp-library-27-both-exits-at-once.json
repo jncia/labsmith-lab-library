@@ -1,0 +1,208 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-library-27-both-exits-at-once",
+  "title": "Both exits at once",
+  "summary": "Your company reaches the neighboring provider NP through two exits, one at R1 and one at R4, yet R2 uses only R1. Make the two paths tie, tell BGP to keep both, and get both next hops into the forwarding table.",
+  "prerequisites": "BGP path selection and local preference, IBGP with next-hop self, IS-IS Level 2 metrics, Junos routing policy, and reading show route and the forwarding table.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "BGP",
+    "BGP multipath",
+    "Local preference",
+    "IS-IS metrics",
+    "Load-balancing policy",
+    "Forwarding table"
+  ],
+  "protocols": [
+    "isis",
+    "bgp"
+  ],
+  "skills": [
+    "policy"
+  ],
+  "estimatedMinutes": 35,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Make the two exits tie",
+      "goal": "R2 is stubborn only because the two ways out do not tie. Make R4's path to NP's block as attractive as R1's, and make R2 as close to R4 as it is to R1. Configure R2 and R4."
+    },
+    {
+      "id": "stage-2",
+      "title": "Tell BGP to keep both",
+      "goal": "With the paths tied, R2 still installs only one. Tell BGP on R2 to keep both exits. Configure R2."
+    },
+    {
+      "id": "stage-3",
+      "title": "Tell the forwarding table too",
+      "goal": "The routing table now holds both next hops, but the forwarding table that moves packets still uses one. Make it install both. Configure R2."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    },
+    {
+      "id": "NP",
+      "label": "NP",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 1,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      },
+      {
+        "id": "NP",
+        "label": "NP",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "NP",
+          "interface": "ge-0/0/0",
+          "address": "192.0.2.2/30"
+        },
+        "b": {
+          "node": "R1",
+          "interface": "ge-0/0/1",
+          "address": "192.0.2.1/30"
+        },
+        "subnet": "192.0.2.0/30"
+      },
+      {
+        "a": {
+          "node": "NP",
+          "interface": "ge-0/0/2",
+          "address": "192.0.2.14/30"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/3",
+          "address": "192.0.2.13/30"
+        },
+        "subnet": "192.0.2.12/30"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/4",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/5",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/6",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/7",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/8",
+          "address": "10.0.24.2/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/9",
+          "address": "10.0.24.4/24"
+        },
+        "subnet": "10.0.24.0/24"
+      }
+    ]
+  },
+  "size": {
+    "devices": 4,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

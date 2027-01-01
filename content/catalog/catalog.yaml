@@ -38,19 +38,19 @@ levels:
     track: Service provider
     stage: specialist
     status: available
-    note: Course labs and troubleshooting labs.
+    note: Course labs, practice library and troubleshooting labs.
   - id: jncis-ent
     name: JNCIS-ENT
     track: Enterprise
     stage: specialist
-    status: planned
-    note: Coming soon.
+    status: available
+    note: Practice library.
   - id: jncis-dc
     name: JNCIS-DC
     track: Data center
     stage: specialist
-    status: planned
-    note: Coming soon.
+    status: available
+    note: Practice library.
   - id: jncip-sp
     name: JNCIP-SP
     track: Service provider
@@ -146,7 +146,7 @@ collections:
     summary: Standalone labs, each built around one task. They assume no course.
     level: jncia-junos
     kind: library
-    unlistedInReview: 10
+    unlistedInReview: 6
   - id: troubleshooting
     title: Troubleshooting labs
     short: Troubleshooting
@@ -167,6 +167,27 @@ collections:
     kind: course
     # Labs in review that are not listed below yet. Kept for the publishing record; the site does not show it.
     unlistedInReview: 0
+  - id: jncis-sp-library
+    title: JNCIS-SP practice library
+    short: Practice library
+    summary: Standalone labs, each built around one task. They assume no course.
+    level: jncis-sp
+    kind: library
+    unlistedInReview: 4
+  - id: jncis-ent-library
+    title: JNCIS-ENT practice library
+    short: Practice library
+    summary: Standalone labs, each built around one task. They assume no course.
+    level: jncis-ent
+    kind: library
+    unlistedInReview: 1
+  - id: jncis-dc-library
+    title: JNCIS-DC practice library
+    short: Practice library
+    summary: Standalone labs, each built around one task. They assume no course.
+    level: jncis-dc
+    kind: library
+    unlistedInReview: 1
 
 # The names of the Protocol filter (what runs on the routers) and the Skill filter (what the learner practices),
 # in chip order. Which labs have each is worked out from a lab's title and topics by the rules in src/lib/tags.ts,
@@ -589,3 +610,291 @@ labs:
       fileName: jncis-sp-practice-34-find-and-fix-bundles-bfd-and-gateway.labpack
       bytes: 20796
       sha256: 30ae8b2da92dfe87fab3b830680e5b49d84c759eacc60b71987569d66dfa6159
+  - id: practice-library-01-measure-twice-commit-once
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-01-measure-twice-commit-once
+      fileName: practice-library-01-measure-twice-commit-once.labpack
+      bytes: 14690
+      sha256: da201536bc8634d0709e1c3307aa800f9e716e0f6dd4877d64d959f3d4645313
+  - id: practice-library-03-spring-cleaning-on-a-live-router
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-03-spring-cleaning-on-a-live-router
+      fileName: practice-library-03-spring-cleaning-on-a-live-router.labpack
+      bytes: 17018
+      sha256: d6d2710761bf92432053528b236b130c7455b40c344229402fc7f27137458f41
+  - id: practice-library-04-one-network-two-languages
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-04-one-network-two-languages
+      fileName: practice-library-04-one-network-two-languages.labpack
+      bytes: 15308
+      sha256: f6dd3d1db2acf1cdb2daef05182ba19ef361f00435bd90f34f9a62fbb35f8ee9
+  - id: practice-library-06-one-block-four-devices-no-overlaps
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-06-one-block-four-devices-no-overlaps
+      fileName: practice-library-06-one-block-four-devices-no-overlaps.labpack
+      bytes: 15618
+      sha256: e7368869f2b0656214d645cfbb9d4eb5a7d52407d8820f65142fe3523952b155
+  - id: practice-library-08-find-and-fix-it-works-from-here
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-08-find-and-fix-it-works-from-here
+      fileName: practice-library-08-find-and-fix-it-works-from-here.labpack
+      bytes: 12612
+      sha256: 975a67cffee91b277a180730255c30f4df869724cd480cd8356f7be9bbcc63f5
+  - id: practice-library-11-always-have-a-plan-b
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-11-always-have-a-plan-b
+      fileName: practice-library-11-always-have-a-plan-b.labpack
+      bytes: 15861
+      sha256: 3d2f86fb8393a53d02629f5b4e5d57ba3152ff2d83adb61235f218d9540a24f7
+  - id: practice-library-13-find-and-fix-neighbours-who-dont-speak
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-13-find-and-fix-neighbours-who-dont-speak
+      fileName: practice-library-13-find-and-fix-neighbours-who-dont-speak.labpack
+      bytes: 15185
+      sha256: 92dcfed170155dd55ae690b9f24311ca10f0fc64cfef8372bf4f1885461d87bf
+  - id: practice-library-14-three-routers-walk-into-an-area
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-14-three-routers-walk-into-an-area
+      fileName: practice-library-14-three-routers-walk-into-an-area.labpack
+      bytes: 17607
+      sha256: c3101e2929756f5135944477e8dfb4896bb43c96d29160a1f266f73b43bf2772
+  - id: practice-library-15-the-picky-router
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-15-the-picky-router
+      fileName: practice-library-15-the-picky-router.labpack
+      bytes: 15261
+      sha256: b46766906de762271a024dd8c48e30efb2857c0210ddd3338c225ea56dffa9b2
+  - id: practice-library-18-be-our-guest-up-to-a-point
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-18-be-our-guest-up-to-a-point
+      fileName: practice-library-18-be-our-guest-up-to-a-point.labpack
+      bytes: 14468
+      sha256: 62f649c379af438bb6c1ec371c754fd836a436fe178d33c4ee2e06ed24347b05
+  - id: practice-library-21-who-wins-static-or-ospf
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-21-who-wins-static-or-ospf
+      fileName: practice-library-21-who-wins-static-or-ospf.labpack
+      bytes: 16471
+      sha256: 1d88a99ca7503ce412ea7277b69d111b0e97a244aaa61ab75d114b55862c82c2
+  - id: practice-library-22-quiet-on-the-lan
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-22-quiet-on-the-lan
+      fileName: practice-library-22-quiet-on-the-lan.labpack
+      bytes: 15467
+      sha256: 0aa9e7e52ae5d5be3692a9b6f6cabaf36b75ab275989043d05d5bf729354aeb6
+  - id: practice-library-23-the-cheap-link-and-the-fast-link
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-23-the-cheap-link-and-the-fast-link
+      fileName: practice-library-23-the-cheap-link-and-the-fast-link.labpack
+      bytes: 16465
+      sha256: 6b35288cfb2e9e46bf4dc6751107f15920793e76d1fde737cfa2af5607ea7fbd
+  - id: practice-library-24-many-networks-one-cable
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-24-many-networks-one-cable
+      fileName: practice-library-24-many-networks-one-cable.labpack
+      bytes: 15302
+      sha256: dcc1efcd439d95ad5ebe1843567b4e32c3238e85e4d013343a36d95081f84117
+  - id: practice-library-25-two-routers-in-one-box
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-25-two-routers-in-one-box
+      fileName: practice-library-25-two-routers-in-one-box.labpack
+      bytes: 15980
+      sha256: 83d90b2e87003b9de9aca579ec69f765eb35434d1291112588513bc40e484974
+  - id: practice-library-26-your-static-everyones-route
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-26-your-static-everyones-route
+      fileName: practice-library-26-your-static-everyones-route.labpack
+      bytes: 16741
+      sha256: a630477d893620f5217da7a3d395cc0a42ab4c19f8bfaff03a435e25800e17b4
+  - id: practice-library-27-find-and-fix-stuck-in-exstart
+    collection: practice-library-v1
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/practice-library-27-find-and-fix-stuck-in-exstart
+      fileName: practice-library-27-find-and-fix-stuck-in-exstart.labpack
+      bytes: 13849
+      sha256: 85df77fad490c77c0280d7dacec6cab6279a14696b7482220cf1714806fc1253
+  - id: jncis-sp-library-25-closed-for-maintenance
+    collection: jncis-sp-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-sp-library-25-closed-for-maintenance
+      fileName: jncis-sp-library-25-closed-for-maintenance.labpack
+      bytes: 16112
+      sha256: 3e935b3f640514e6f0d826773ec9cdc52dfa0b7d408985cd131d52f6fab8b19b
+  - id: jncis-sp-library-26-knock-knock-authenticate-the-igp
+    collection: jncis-sp-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-sp-library-26-knock-knock-authenticate-the-igp
+      fileName: jncis-sp-library-26-knock-knock-authenticate-the-igp.labpack
+      bytes: 16820
+      sha256: 2071851fd5b47bba688c18d45ad677ba35ae31bebd84c8fed645fe3412799224
+  - id: jncis-sp-library-27-both-exits-at-once
+    collection: jncis-sp-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-sp-library-27-both-exits-at-once
+      fileName: jncis-sp-library-27-both-exits-at-once.labpack
+      bytes: 17296
+      sha256: 5ba3e8341d0317474b49d8e37d7aadcf151c4212b94f9fc63918335122880c14
+  - id: jncis-sp-library-31-ready-for-a-restart
+    collection: jncis-sp-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-sp-library-31-ready-for-a-restart
+      fileName: jncis-sp-library-31-ready-for-a-restart.labpack
+      bytes: 17774
+      sha256: 6d3b56023a09b757a19cff46b0d700271e5c6e19313d48d7243c76d9d5b9d58c
+  - id: jncis-ent-library-01-the-branch-that-only-knew-static
+    collection: jncis-ent-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-ent-library-01-the-branch-that-only-knew-static
+      fileName: jncis-ent-library-01-the-branch-that-only-knew-static.labpack
+      bytes: 17891
+      sha256: e33a2eb38b4c696d76c3be84b5930516c2252ac625fb8db87a70b83b7340acf0
+  - id: jncis-ent-library-02-yet-another-ospf-area
+    collection: jncis-ent-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-ent-library-02-yet-another-ospf-area
+      fileName: jncis-ent-library-02-yet-another-ospf-area.labpack
+      bytes: 18091
+      sha256: 2dc88d78707ec6455fb8b3a57c7e8cd4d072c985d881d5930ca93d076e1ba05b
+  - id: jncis-ent-library-03-not-so-stubby-after-all
+    collection: jncis-ent-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-ent-library-03-not-so-stubby-after-all
+      fileName: jncis-ent-library-03-not-so-stubby-after-all.labpack
+      bytes: 19029
+      sha256: 70682515ec5d3fb96bb0ee9433cfe77c4fcd2ff82ec561057b3d7e3b2b1d994f
+  - id: jncis-ent-library-04-the-dreaded-second-isp
+    collection: jncis-ent-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-ent-library-04-the-dreaded-second-isp
+      fileName: jncis-ent-library-04-the-dreaded-second-isp.labpack
+      bytes: 24310
+      sha256: dedef2186284409eca9d701646d77a25acb2802a2ce151a01a43fce3785095bf
+  - id: jncis-ent-library-05-two-gateways-one-address
+    collection: jncis-ent-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-ent-library-05-two-gateways-one-address
+      fileName: jncis-ent-library-05-two-gateways-one-address.labpack
+      bytes: 18002
+      sha256: 03d01b083342659baec3475c553b44c0851bc8b3794885faa07e0533d18b9188
+  - id: jncis-ent-library-07-ospfv3-says-hello
+    collection: jncis-ent-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-ent-library-07-ospfv3-says-hello
+      fileName: jncis-ent-library-07-ospfv3-says-hello.labpack
+      bytes: 18566
+      sha256: e52e3db79f2255b84c3b716d686bf8edaa122c271dde81540af5027ce160ca44
+  - id: jncis-ent-library-09-departments-that-share-a-printer
+    collection: jncis-ent-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-ent-library-09-departments-that-share-a-printer
+      fileName: jncis-ent-library-09-departments-that-share-a-printer.labpack
+      bytes: 18540
+      sha256: cadb0512e480566916bf38ead7bdaf663cf02ba1f99ce29513fbf971189d2d64
+  - id: jncis-ent-library-11-notice-it-in-under-a-second
+    collection: jncis-ent-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-ent-library-11-notice-it-in-under-a-second
+      fileName: jncis-ent-library-11-notice-it-in-under-a-second.labpack
+      bytes: 16888
+      sha256: 0e0a6b1d105d585fe6cfa5f42289f45eea692233277c379aeed68083e538ee19
+  - id: jncis-ent-library-12-find-and-fix-the-branch-is-down
+    collection: jncis-ent-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-ent-library-12-find-and-fix-the-branch-is-down
+      fileName: jncis-ent-library-12-find-and-fix-the-branch-is-down.labpack
+      bytes: 16330
+      sha256: a26b921a8907b02284ded52823e8d7c91c7e4b1a0c38845138177a6ad81c43d0
+  - id: jncis-ent-library-13-find-and-fix-half-the-internet
+    collection: jncis-ent-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-ent-library-13-find-and-fix-half-the-internet
+      fileName: jncis-ent-library-13-find-and-fix-half-the-internet.labpack
+      bytes: 18008
+      sha256: 57ed7e8703dd4ec1c3a6c2e5f3e78112b2212ac81748ea66907ab3e4275f6149
+  - id: jncis-dc-library-02-find-and-fix-leaf-that-trusts-one-spine
+    collection: jncis-dc-library
+    status: released
+    learnerReadOn: 2026-12-30
+    download:
+      url: https://accounts.fullmeshlabs.com/download/jncis-dc-library-02-find-and-fix-leaf-that-trusts-one-spine
+      fileName: jncis-dc-library-02-find-and-fix-leaf-that-trusts-one-spine.labpack
+      bytes: 17419
+      sha256: 663588dd6db09a131d0b25f666530f8d8a805361df1d7b0a5350bd880a5b6dab

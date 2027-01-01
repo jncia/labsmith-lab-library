@@ -1,0 +1,222 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-ent-library-02-yet-another-ospf-area",
+  "title": "Yet another OSPF area",
+  "summary": "Bring up an OSPF area that has no link to the backbone, find out why head office cannot see it, join it with a virtual link configured at both ends, then make that join redundant.",
+  "prerequisites": "OSPF neighbor states and the show ospf commands; areas, area border routers and inter-area routes; virtual links and transit areas; how to read the link-state database.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-ENT"
+  ],
+  "topics": [
+    "OSPF",
+    "OSPF areas",
+    "Area border routers",
+    "Virtual links",
+    "Transit areas",
+    "Inter-area routes"
+  ],
+  "protocols": [
+    "ospf"
+  ],
+  "skills": [],
+  "estimatedMinutes": 60,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "An area with no backbone",
+      "goal": "Bring the BR2-ACQ link and ACQ's loopback unit (lo0.21) into OSPF area 0.0.0.2 so BR2 and ACQ become neighbors and BR2 learns ACQ's addresses. You configure BR2 and ACQ. Then answer: head office has no route to ACQ although every adjacency is Full. Why? Look at HQ1's area 0.0.0.1 database to find out."
+    },
+    {
+      "id": "stage-2",
+      "title": "Stitch it to the backbone",
+      "goal": "Join area 0.0.0.2 to the backbone with a virtual link between HQ1 and BR2 across Branch 2's area, configured at both ends. You configure HQ1 and BR2. Then answer: why could area 0.0.0.1 not carry the virtual link if it were a stub area?"
+    },
+    {
+      "id": "stage-3",
+      "title": "A second stitch",
+      "goal": "Add a second virtual link, between HQ2 and BR2 across the same transit area, so losing HQ1 no longer cuts ACQ off from the backbone. You configure HQ2 and BR2. Optionally afterwards, and unchecked: disable unit 0 of HQ1's ge-0/0/2 and of BR2's ge-0/0/3 to see ACQ stay reachable from HQ2, then enable them again."
+    }
+  ],
+  "devices": [
+    {
+      "id": "HQ1",
+      "label": "HQ1",
+      "context": "main"
+    },
+    {
+      "id": "HQ2",
+      "label": "HQ2",
+      "context": "logical-system"
+    },
+    {
+      "id": "BR2",
+      "label": "BR2",
+      "context": "logical-system"
+    },
+    {
+      "id": "ACQ",
+      "label": "ACQ",
+      "context": "logical-system"
+    },
+    {
+      "id": "HQhost",
+      "label": "HQ host",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "HQ1",
+        "label": "HQ1",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.1.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "HQ2",
+        "label": "HQ2",
+        "shape": "router",
+        "tier": 1,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "10.1.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "HQhost",
+        "label": "HQ host",
+        "shape": "host",
+        "tier": 0,
+        "order": 1,
+        "locals": []
+      },
+      {
+        "id": "BR2",
+        "label": "BR2",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.12",
+            "address": "10.1.0.12/32"
+          }
+        ]
+      },
+      {
+        "id": "ACQ",
+        "label": "ACQ",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.21",
+            "address": "10.1.0.21/32"
+          },
+          {
+            "interface": "lo0.21",
+            "address": "198.51.100.129/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/0",
+          "address": "10.1.12.1/30"
+        },
+        "b": {
+          "node": "HQ2",
+          "interface": "ge-0/0/1",
+          "address": "10.1.12.2/30"
+        },
+        "subnet": "10.1.12.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/2",
+          "address": "10.1.3.1/30"
+        },
+        "b": {
+          "node": "BR2",
+          "interface": "ge-0/0/3",
+          "address": "10.1.3.2/30"
+        },
+        "subnet": "10.1.3.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ2",
+          "interface": "ge-0/0/4",
+          "address": "10.1.4.1/30"
+        },
+        "b": {
+          "node": "BR2",
+          "interface": "ge-0/0/5",
+          "address": "10.1.4.2/30"
+        },
+        "subnet": "10.1.4.0/30"
+      },
+      {
+        "a": {
+          "node": "BR2",
+          "interface": "ge-0/0/6",
+          "address": "10.1.6.1/30"
+        },
+        "b": {
+          "node": "ACQ",
+          "interface": "ge-0/0/7",
+          "address": "10.1.6.2/30"
+        },
+        "subnet": "10.1.6.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/8",
+          "address": "198.51.100.1/26"
+        },
+        "b": {
+          "node": "HQhost",
+          "interface": "ge-0/0/9",
+          "address": "198.51.100.10/26"
+        },
+        "subnet": "198.51.100.0/26"
+      }
+    ]
+  },
+  "size": {
+    "devices": 4,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

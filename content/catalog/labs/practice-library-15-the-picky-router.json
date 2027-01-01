@@ -1,0 +1,155 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-15-the-picky-router",
+  "title": "The picky router",
+  "summary": "Add route-filter terms to the Lab router's OSPF import policy so that it keeps exactly the external routes you are asked for, and predict each result before you commit.",
+  "prerequisites": "Junos routing policy, route filters (exact, orlonger, upto, prefix-length-range), OSPF import policy and policy chains.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Routing policy",
+    "Route filters",
+    "exact, orlonger, upto",
+    "prefix-length-range",
+    "OSPF import policy",
+    "Policy chains"
+  ],
+  "protocols": [
+    "ospf"
+  ],
+  "skills": [
+    "policy"
+  ],
+  "estimatedMinutes": 40,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "One network, not its pieces",
+      "goal": "Keep the Remote network as one route and nothing longer inside it."
+    },
+    {
+      "id": "stage-2",
+      "title": "A block and everything inside it",
+      "goal": "Keep the 10.200.0.0/16 block and every route inside it, using one term with one route filter."
+    },
+    {
+      "id": "stage-3",
+      "title": "Down to a /24 and no further",
+      "goal": "Keep 172.20.0.0/16 and 172.20.5.0/24 but leave out the host route 172.20.5.5/32, using one route filter."
+    },
+    {
+      "id": "stage-4",
+      "title": "The two halves only",
+      "goal": "Keep 198.51.100.0/25 and 198.51.100.128/25 but leave out 198.51.100.0/26, using one route filter."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab-router-term",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host-term",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider-term",
+      "label": "Provider",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host-term",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "ge-0/0/2.0",
+            "address": "192.0.2.10/26"
+          }
+        ]
+      },
+      {
+        "id": "lab-router-term",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider-term",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host-term",
+          "interface": "ge-0/0/2.0",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/0.0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider-term",
+          "interface": "ge-0/0/3.0",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}

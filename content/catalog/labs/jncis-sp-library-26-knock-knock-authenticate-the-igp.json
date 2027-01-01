@@ -1,0 +1,189 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-sp-library-26-knock-knock-authenticate-the-igp",
+  "title": "Knock knock: authenticate the IGP",
+  "summary": "Add MD5 hello authentication to every link of a four-router IS-IS ring, then find out why one link refuses to come up and repair it.",
+  "prerequisites": "IS-IS Level 2 adjacencies, simple versus MD5 hello authentication, and the show isis adjacency and show isis authentication commands.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-SP"
+  ],
+  "topics": [
+    "IS-IS",
+    "Hello authentication",
+    "MD5",
+    "Adjacencies",
+    "Troubleshooting"
+  ],
+  "protocols": [
+    "isis"
+  ],
+  "skills": [
+    "troubleshooting",
+    "security"
+  ],
+  "estimatedMinutes": 35,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Lock three doors",
+      "goal": "The R1-R2, R2-R3 and R1-R4 links must only form adjacencies with neighbors that prove they know the network key. Use MD5 hello authentication at Level 2 on both ends of each of the three links, replacing the old plain-text password on R1-R2. Keep every adjacency Up and every loopback reachable. Configure R1, R2, R3 and R4, each from its own terminal."
+    },
+    {
+      "id": "stage-2",
+      "title": "The door that never opens",
+      "goal": "R3 and R4 will not become neighbors. Find out why, using the interface state, a ping across 10.0.34.0/24 and show isis authentication at both ends. Then make the R3-R4 link match the design, so it carries traffic again. Configure R3 and R4, each from its own terminal."
+    }
+  ],
+  "devices": [
+    {
+      "id": "R2",
+      "label": "R2",
+      "context": "main"
+    },
+    {
+      "id": "R1",
+      "label": "R1",
+      "context": "logical-system"
+    },
+    {
+      "id": "R3",
+      "label": "R3",
+      "context": "logical-system"
+    },
+    {
+      "id": "R4",
+      "label": "R4",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "R1",
+        "label": "R1",
+        "shape": "router",
+        "tier": 0,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.0.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "R2",
+        "label": "R2",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.0.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "R3",
+        "label": "R3",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.3",
+            "address": "10.0.0.3/32"
+          }
+        ]
+      },
+      {
+        "id": "R4",
+        "label": "R4",
+        "shape": "router",
+        "tier": 0,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.4",
+            "address": "10.0.0.4/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/0",
+          "address": "10.0.12.1/24"
+        },
+        "b": {
+          "node": "R2",
+          "interface": "ge-0/0/1",
+          "address": "10.0.12.2/24"
+        },
+        "subnet": "10.0.12.0/24"
+      },
+      {
+        "a": {
+          "node": "R2",
+          "interface": "ge-0/0/2",
+          "address": "10.0.23.2/24"
+        },
+        "b": {
+          "node": "R3",
+          "interface": "ge-0/0/3",
+          "address": "10.0.23.3/24"
+        },
+        "subnet": "10.0.23.0/24"
+      },
+      {
+        "a": {
+          "node": "R3",
+          "interface": "ge-0/0/4",
+          "address": "10.0.34.3/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/5",
+          "address": "10.0.34.4/24"
+        },
+        "subnet": "10.0.34.0/24"
+      },
+      {
+        "a": {
+          "node": "R1",
+          "interface": "ge-0/0/6",
+          "address": "10.0.14.1/24"
+        },
+        "b": {
+          "node": "R4",
+          "interface": "ge-0/0/7",
+          "address": "10.0.14.4/24"
+        },
+        "subnet": "10.0.14.0/24"
+      }
+    ]
+  },
+  "size": {
+    "devices": 4,
+    "band": "M"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-27-find-and-fix-stuck-in-exstart",
+  "title": "Find and fix: stuck in ExStart",
+  "summary": "Two OSPF neighbors are listed but never become Full. Compare both ends of each link, find the difference and repair it.",
+  "prerequisites": "OSPF, OSPF neighbor states, show ospf neighbor, show ospf interface and basic troubleshooting.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "OSPF",
+    "OSPF neighbor states",
+    "show ospf neighbor",
+    "show ospf interface",
+    "Troubleshooting"
+  ],
+  "protocols": [
+    "ospf"
+  ],
+  "skills": [
+    "troubleshooting"
+  ],
+  "estimatedMinutes": 30,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "The Provider never gets to Full",
+      "goal": "Make the Lab router and the Provider Full OSPF neighbors so the LAN host reaches the Remote network."
+    },
+    {
+      "id": "stage-2",
+      "title": "Neither does the Branch router",
+      "goal": "Make the Lab router and the Branch router Full OSPF neighbors so the LAN host reaches the Branch router's address."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab-router-term",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "context": "logical-system"
+    },
+    {
+      "id": "branch",
+      "label": "Branch router",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 0,
+        "order": 0,
+        "locals": []
+      },
+      {
+        "id": "lab-router-term",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          },
+          {
+            "interface": "lo0.1",
+            "address": "203.0.113.3/32"
+          }
+        ]
+      },
+      {
+        "id": "branch",
+        "label": "Branch router",
+        "shape": "router",
+        "tier": 0,
+        "order": 3,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "203.0.113.2/32"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host",
+          "interface": "ge-0/0/2.0",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/0.0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/3.0",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      },
+      {
+        "a": {
+          "node": "lab-router-term",
+          "interface": "ge-0/0/4.0",
+          "address": "192.0.2.249/30"
+        },
+        "b": {
+          "node": "branch",
+          "interface": "ge-0/0/5.0",
+          "address": "192.0.2.250/30"
+        },
+        "subnet": "192.0.2.248/30"
+      },
+      {
+        "a": {
+          "node": "provider",
+          "interface": "ge-0/0/6.0",
+          "address": "192.0.2.245/30"
+        },
+        "b": {
+          "node": "branch",
+          "interface": "ge-0/0/7.0",
+          "address": "192.0.2.246/30"
+        },
+        "subnet": "192.0.2.244/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 3,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-ent-library-12-find-and-fix-the-branch-is-down",
+  "title": "Find and fix: the branch is down",
+  "summary": "Branch 2 cannot be reached from head office. Find two independent faults on two routers, fix each with the smallest change, and prove that both the main and the backup path are right.",
+  "prerequisites": "OSPF neighbors and interface settings; static routes and route preference; OSPF internal versus external routes; reading show route, show ospf neighbor and traceroute output.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-ENT"
+  ],
+  "topics": [
+    "OSPF",
+    "Static routes",
+    "Route preference",
+    "OSPF neighbors",
+    "traceroute",
+    "Troubleshooting"
+  ],
+  "protocols": [
+    "ospf",
+    "static"
+  ],
+  "skills": [
+    "troubleshooting"
+  ],
+  "estimatedMinutes": 45,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "The backup line",
+      "goal": "Branch 2 must answer the help desk again over the backup line through HQ2. The fault is on HQ2. Before changing anything, write down your evidence from HQ1's and HQ2's route tables and from the HQ host's traceroute. Test from the HQ host terminal with ping 198.51.100.106 count 3."
+    },
+    {
+      "id": "stage-2",
+      "title": "The main line",
+      "goal": "HQ1 and BR2 must be OSPF neighbors on the main line again, so Branch 2's LAN reaches HQ1 as an OSPF internal route and the main line carries the traffic. Before changing anything, write down your evidence from HQ1's and BR2's OSPF neighbor and interface tables. Test from the HQ1 terminal with show ospf neighbor and show route 198.51.100.96/27 exact. When done, answer: why does HQ1 no longer hold Branch 2's LAN as an OSPF external route?"
+    }
+  ],
+  "devices": [
+    {
+      "id": "HQ1",
+      "label": "HQ1",
+      "context": "main"
+    },
+    {
+      "id": "HQ2",
+      "label": "HQ2",
+      "context": "logical-system"
+    },
+    {
+      "id": "BR2",
+      "label": "BR2",
+      "context": "logical-system"
+    },
+    {
+      "id": "HQhost",
+      "label": "HQ host",
+      "context": "logical-system"
+    },
+    {
+      "id": "Br2host",
+      "label": "Branch 2 host",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "HQ1",
+        "label": "HQ1",
+        "shape": "router",
+        "tier": 1,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.1.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "HQ2",
+        "label": "HQ2",
+        "shape": "router",
+        "tier": 2,
+        "order": 0,
+        "locals": [
+          {
+            "interface": "lo0.2",
+            "address": "10.1.0.2/32"
+          }
+        ]
+      },
+      {
+        "id": "BR2",
+        "label": "BR2",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.12",
+            "address": "10.1.0.12/32"
+          }
+        ]
+      },
+      {
+        "id": "HQhost",
+        "label": "HQ host",
+        "shape": "host",
+        "tier": 2,
+        "order": 2,
+        "locals": []
+      },
+      {
+        "id": "Br2host",
+        "label": "Branch 2 host",
+        "shape": "host",
+        "tier": 4,
+        "order": 1,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/0",
+          "address": "10.1.12.1/30"
+        },
+        "b": {
+          "node": "HQ2",
+          "interface": "ge-0/0/1",
+          "address": "10.1.12.2/30"
+        },
+        "subnet": "10.1.12.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/2",
+          "address": "10.1.3.1/30"
+        },
+        "b": {
+          "node": "BR2",
+          "interface": "ge-0/0/3",
+          "address": "10.1.3.2/30"
+        },
+        "subnet": "10.1.3.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ2",
+          "interface": "ge-0/0/4",
+          "address": "10.1.4.1/30"
+        },
+        "b": {
+          "node": "BR2",
+          "interface": "ge-0/0/5",
+          "address": "10.1.4.2/30"
+        },
+        "subnet": "10.1.4.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/6",
+          "address": "198.51.100.1/26"
+        },
+        "b": {
+          "node": "HQhost",
+          "interface": "ge-0/0/7",
+          "address": "198.51.100.10/26"
+        },
+        "subnet": "198.51.100.0/26"
+      },
+      {
+        "a": {
+          "node": "BR2",
+          "interface": "ge-0/0/8",
+          "address": "198.51.100.97/27"
+        },
+        "b": {
+          "node": "Br2host",
+          "interface": "ge-0/0/9",
+          "address": "198.51.100.106/27"
+        },
+        "subnet": "198.51.100.96/27"
+      }
+    ]
+  },
+  "size": {
+    "devices": 3,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

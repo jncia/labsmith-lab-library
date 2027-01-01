@@ -1,0 +1,176 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "jncis-ent-library-09-departments-that-share-a-printer",
+  "title": "Departments that share a printer",
+  "summary": "On HQ1, give HR and Engineering routing tables of their own, import the printer's network into both, then show the replies the way home so both departments can print.",
+  "prerequisites": "Virtual routers and routing instances, routing policy, instance import, RIB groups and static routes.",
+  "labType": "build",
+  "level": "specialist",
+  "certifications": [
+    "JNCIS-ENT"
+  ],
+  "topics": [
+    "Virtual routers",
+    "Routing instances",
+    "RIB groups",
+    "Instance import",
+    "Routing policy",
+    "Static routes"
+  ],
+  "protocols": [
+    "static"
+  ],
+  "skills": [
+    "policy",
+    "instances"
+  ],
+  "estimatedMinutes": 60,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "A table for each department",
+      "goal": "On HQ1, give HR (the LAN on ge-0/0/2.0) and Engineering (the LAN on ge-0/0/4.0) a virtual router each, named hr-dept and eng-dept, so that neither department's table knows the other department's LAN. You configure HQ1 only."
+    },
+    {
+      "id": "stage-2",
+      "title": "Bring in the printer's network",
+      "goal": "On HQ1, bring the printer's network, and nothing else, from the main table into both department tables with an import policy. You configure HQ1 only. The policy name is your own choice. After this stage, think about which half of a print job's round trip already works and which table drops the other half."
+    },
+    {
+      "id": "stage-3",
+      "title": "Show the replies the way home",
+      "goal": "Make the printer's replies find their way back to both LANs. On HQ1, copy each department's directly connected routes into inet.0 with RIB groups, while each department's table stays the primary one. On HQ2, add one static route, 198.51.100.224/27 via 10.1.12.1, that covers both LANs. You configure HQ1 and HQ2, each from its own terminal. RIB-group names are your own choice. Afterwards, list table by table where HQ1 holds the two LANs and the printer's network, and what put each one there."
+    }
+  ],
+  "devices": [
+    {
+      "id": "HQ1",
+      "label": "HQ1",
+      "context": "main"
+    },
+    {
+      "id": "HQ2",
+      "label": "HQ2",
+      "context": "logical-system"
+    },
+    {
+      "id": "HR-host",
+      "label": "HR host",
+      "context": "logical-system"
+    },
+    {
+      "id": "ENG-host",
+      "label": "Engineering host",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "HQ1",
+        "label": "HQ1",
+        "shape": "router",
+        "tier": 0,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "10.1.0.1/32"
+          }
+        ]
+      },
+      {
+        "id": "HQ2",
+        "label": "HQ2",
+        "shape": "router",
+        "tier": 0,
+        "order": 2,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "10.1.0.2/32"
+          },
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.210/28"
+          }
+        ]
+      },
+      {
+        "id": "HR-host",
+        "label": "HR host",
+        "shape": "host",
+        "tier": 0,
+        "order": 3,
+        "locals": []
+      },
+      {
+        "id": "ENG-host",
+        "label": "Engineering host",
+        "shape": "host",
+        "tier": 0,
+        "order": 4,
+        "locals": []
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/0",
+          "address": "10.1.12.1/30"
+        },
+        "b": {
+          "node": "HQ2",
+          "interface": "ge-0/0/1",
+          "address": "10.1.12.2/30"
+        },
+        "subnet": "10.1.12.0/30"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/2",
+          "address": "198.51.100.225/28"
+        },
+        "b": {
+          "node": "HR-host",
+          "interface": "ge-0/0/3",
+          "address": "198.51.100.230/28"
+        },
+        "subnet": "198.51.100.224/28"
+      },
+      {
+        "a": {
+          "node": "HQ1",
+          "interface": "ge-0/0/4",
+          "address": "198.51.100.241/28"
+        },
+        "b": {
+          "node": "ENG-host",
+          "interface": "ge-0/0/5",
+          "address": "198.51.100.246/28"
+        },
+        "subnet": "198.51.100.240/28"
+      }
+    ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-24"
+  }
+}

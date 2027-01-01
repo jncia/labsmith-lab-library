@@ -1,0 +1,140 @@
+{
+  "schema": "labpack-site.lab.v1",
+  "id": "practice-library-01-measure-twice-commit-once",
+  "title": "Measure twice, commit once",
+  "summary": "Make two small changes on the Lab router the careful way: check the candidate, commit with an automatic rollback, leave a comment, and confirm each result with a show command.",
+  "prerequisites": "Candidate and active configuration, commit check, commit confirmed, commit comments, interface descriptions and static routes.",
+  "labType": "build",
+  "level": "associate",
+  "certifications": [
+    "JNCIA-Junos"
+  ],
+  "topics": [
+    "Candidate and active configuration",
+    "commit check",
+    "commit confirmed",
+    "Commit comments",
+    "Interface descriptions",
+    "Static routes"
+  ],
+  "protocols": [
+    "static"
+  ],
+  "skills": [
+    "commit"
+  ],
+  "estimatedMinutes": 25,
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Describe the provider port safely",
+      "goal": "Label the port that faces the Provider so the next engineer knows what it is, using a safe commit."
+    },
+    {
+      "id": "stage-2",
+      "title": "Add a route the careful way",
+      "goal": "Add a route that silently drops traffic for 10.99.0.0/16, after a clean check and with a confirmed commit."
+    }
+  ],
+  "devices": [
+    {
+      "id": "lab",
+      "label": "Lab router",
+      "context": "main"
+    },
+    {
+      "id": "lan-host",
+      "label": "LAN host",
+      "context": "logical-system"
+    },
+    {
+      "id": "provider",
+      "label": "Provider",
+      "context": "logical-system"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "lan-host",
+        "label": "LAN host",
+        "shape": "host",
+        "tier": 1,
+        "order": 1,
+        "locals": []
+      },
+      {
+        "id": "lab",
+        "label": "Lab router",
+        "shape": "router",
+        "tier": 2,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.0",
+            "address": "203.0.113.1/32"
+          }
+        ]
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "shape": "router",
+        "tier": 3,
+        "order": 1,
+        "locals": [
+          {
+            "interface": "lo0.1",
+            "address": "198.51.100.1/24"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "a": {
+          "node": "lan-host",
+          "interface": "ge-0/0/2.0",
+          "address": "192.0.2.10/26"
+        },
+        "b": {
+          "node": "lab",
+          "interface": "ge-0/0/0.0",
+          "address": "192.0.2.1/26"
+        },
+        "subnet": "192.0.2.0/26"
+      },
+      {
+        "a": {
+          "node": "lab",
+          "interface": "ge-0/0/1.0",
+          "address": "192.0.2.253/30"
+        },
+        "b": {
+          "node": "provider",
+          "interface": "ge-0/0/3.0",
+          "address": "192.0.2.254/30"
+        },
+        "subnet": "192.0.2.252/30"
+      }
+    ]
+  },
+  "size": {
+    "devices": 2,
+    "band": "S"
+  },
+  "requirements": {
+    "routers": 1,
+    "image": {
+      "vendor": "Juniper",
+      "product": "vJunos-router",
+      "version": "26.2R1.7"
+    },
+    "minimumFreeMemoryGb": 6,
+    "minimumCores": 4
+  },
+  "qualification": {
+    "status": "passed",
+    "date": "2026-12-23"
+  }
+}
