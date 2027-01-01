@@ -6,6 +6,8 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-3 px-4 py-8 text-sm text-quiet sm:px-6">
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1">
           <Link href="/#labs" className="hover:text-ink">Labs</Link>
+          <a href="/arcade/" className="hover:text-ink">Arcade</a>
+          <a href="https://fullmeshacademy.com/" rel="noreferrer" className="hover:text-ink">Academy</a>
           <Link href="/client" className="hover:text-ink">Get the app</Link>
           <Link href="/start" className="hover:text-ink">Getting started</Link>
           <Link href="/subscription" className="hover:text-ink">Subscription</Link>

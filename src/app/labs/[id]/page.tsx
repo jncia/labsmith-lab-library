@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AccountDownload } from "@/components/account-download";
 import { CopyButton } from "@/components/copy-button";
 import { labTags, PaidTag, StatusPill, TagLink, TROUBLESHOOTING, TroubleshootingTag } from "@/components/lab-tags";
+import { PhoneLab } from "@/components/phone-lab";
 import { TopologyDrawing } from "@/components/topology-drawing";
 import { isPaid, needsAccount, paidWords } from "@/lib/access";
 import { formatBytes } from "@/lib/catalog";
@@ -100,6 +101,7 @@ export default async function LabPage({ params }: PageProps<"/labs/[id]">) {
             </li>
           ))}
         </ul>
+        <PhoneLab id={lab.id} title={lab.title} />
       </header>
 
       <section aria-labelledby="network" className="grid gap-3">

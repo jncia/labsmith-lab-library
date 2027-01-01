@@ -38,7 +38,10 @@ export function writeHostingFiles(outDir: string): { redirects: number; noindex:
   if (catalog.labs.length === 0) removePlaceholder(outDir);
   const routes = downloadRedirects(catalog);
   const rules = headerRules(INDEXABLE);
-  fs.writeFileSync(path.join(outDir, "_redirects"), renderRedirectsFile(routes));
+  // A query on the bare /arcade path can reach the static site. Send it
+  // to the public Worker without taking over any other route.
+  const arcade = { source: "/arcade", destination: "/arcade/" };
+  fs.writeFileSync(path.join(outDir, "_redirects"), renderRedirectsFile([...routes, arcade]));
   fs.writeFileSync(path.join(outDir, "_headers"), renderHeadersFile(rules));
   return { redirects: routes.length, noindex: rules.length > 0 };
 }

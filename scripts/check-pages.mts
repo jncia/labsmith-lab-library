@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isPaid, paidWords, subscriptionOffer } from "../src/lib/access.ts";
+import { phonePuzzles } from "../src/lib/arcade.ts";
 import { ACCOUNTS, loadCatalog, type Catalog } from "../src/lib/catalog.ts";
 import { tagHref } from "../src/lib/tags.ts";
 
@@ -50,6 +51,11 @@ export function pageProblems(catalog: Catalog, outDir: string): string[] {
     for (const href of [...lab.protocols.map((t) => tagHref("protocol", t)), ...lab.skills.map((t) => tagHref("skill", t))]) {
       if (!html.includes(`href="${href}"`)) problems.push(`${lab.id}: its page has no link to ${href}`);
     }
+    const puzzle = phonePuzzles.get(lab.id);
+    const target = puzzle ? `/arcade/p/${puzzle[0]}` : "/arcade/";
+    if (puzzle) says(puzzle[1]);
+    const practiceLink = /<a\b[^>]*\bclass="lab-puzzle"[^>]*>/.exec(html)?.[0];
+    if (!practiceLink?.includes(`href="${target}"`)) problems.push(`${lab.id}: missing phone practice link to ${target}`);
     const button = html.includes(`href="/download/labs/${lab.id}"`);
     if (button !== (lab.release.status === "released")) problems.push(`${lab.id}: is ${lab.release.status}, and its page has ${button ? "a" : "no"} download button`);
   }
@@ -75,10 +81,26 @@ export function subscriptionProblems(catalog: Catalog, outDir: string): string[]
   return problems.map((p) => `subscription: its page ${p}`);
 }
 
+// These links are read from the rendered page because Arcade is a separate
+// application on the same origin. Its files should never enter this export.
+export function familyProblems(outDir: string): string[] {
+  const errors: string[] = [];
+  const html = fs.readFileSync(path.join(outDir, "index.html"), "utf8").replace(/<script\b[\s\S]*?<\/script>/g, " ");
+  for (const href of ["/arcade/", "/arcade/daily", "/arcade/p/02", "https://fullmeshacademy.com/", "/client", "/client#watch", "#labs"]) {
+    if (!html.includes(`href="${href}"`)) errors.push(`Home page is missing ${href}`);
+  }
+  if (fs.existsSync(path.join(outDir, "arcade")) || fs.existsSync(path.join(outDir, "arcade.html"))) {
+    errors.push("The Labs export also contains the Arcade route");
+  }
+  const privacy = fs.readFileSync(path.join(outDir, "privacy.html"), "utf8");
+  if (!privacy.includes('id="arcade"')) errors.push("Missing Arcade privacy information");
+  return errors;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const catalog = loadCatalog();
   const out = path.resolve(process.argv[2] ?? "out");
-  const problems = [...pageProblems(catalog, out), ...subscriptionProblems(catalog, out)];
+  const problems = [...pageProblems(catalog, out), ...subscriptionProblems(catalog, out), ...familyProblems(out)];
   for (const p of problems) console.error(`  - ${p}`);
   if (problems.length) process.exit(1);
   console.log(`built pages: ${catalog.labs.length} lab page(s) and the subscription's page say what the catalog says`);
