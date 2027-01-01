@@ -2,63 +2,73 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { AccountLink } from "@/components/account-link";
 
-// A short label stands in on narrow screens, below the width in `wide`, so the
-// header (mark, wordmark and links) stays on one line down to 320 px. Below 480
-// px there is no room for Getting started; the footer has it on every page. The app
-// link comes last and is the header's one button: getting the app is the step
-// every visitor needs first.
-type NavLink = {
-  href: string;
-  match: (p: string) => boolean;
-  label: string;
-  short?: { text: string; wide: string };
-  button?: boolean;
-  roomy?: boolean;
-};
-
-const LINKS: NavLink[] = [
-  { href: "/#labs", match: (p) => p.startsWith("/labs"), label: "Labs" },
-  { href: "/start", match: (p) => p.startsWith("/start"), label: "Getting started", short: { text: "Start", wide: "md" }, roomy: true },
-  { href: "/client", match: (p) => p.startsWith("/client"), label: "Get the app", short: { text: "App", wide: "min-[400px]" }, button: true },
-];
-
-// Spelled out in full so Tailwind finds every class it must generate.
-const SHORT_CLASS: Record<string, { short: string; label: string }> = {
-  "min-[400px]": { short: "min-[400px]:hidden", label: "hidden min-[400px]:inline" },
-  md: { short: "md:hidden", label: "hidden md:inline" },
-};
-
-export function NavLinks({ accountPage }: { accountPage: string }) {
-  const pathname = usePathname() || "/";
+// Arcade has its own Worker. Use full document navigation for those links
+// so the static Next router never looks for a page in the Labs export.
+function Menu({ name, children, title, product = false }: {
+  name: string;
+  children: React.ReactNode;
+  title: React.ReactNode;
+  product?: boolean;
+}) {
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const outside = (event: Event) => {
+      if (menu.current && event.target instanceof Node && !menu.current.contains(event.target)) {
+        menu.current.open = false;
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, []);
   return (
-    <nav aria-label="Main" className="ml-auto flex items-center gap-1 text-sm sm:gap-2">
-      {LINKS.flatMap((link) => {
-        const current = link.match(pathname);
-        const look = link.button
-          ? "ml-1 border border-accent bg-accent text-on-accent hover:opacity-90"
-          : `hover:bg-selected ${current ? "bg-selected text-ink" : "text-quiet"}`;
-        const drawn = (
-          <Link
-            key={link.href}
-            href={link.href}
-            aria-current={current ? "page" : undefined}
-            className={`rounded px-2 py-1.5 font-semibold whitespace-nowrap no-underline transition-colors sm:px-3 ${link.roomy ? "max-[479px]:hidden" : ""} ${look}`}
-          >
-            {link.short ? (
-              <>
-                <span className={SHORT_CLASS[link.short.wide].short}>{link.short.text}</span>
-                <span className={SHORT_CLASS[link.short.wide].label}>{link.label}</span>
-              </>
-            ) : (
-              link.label
-            )}
-          </Link>
-        );
-        // The account sits beside the header's button, which stays last.
-        return link.button ? [<AccountLink key="account" href={accountPage} />, drawn] : [drawn];
-      })}
-    </nav>
+    <details ref={menu} className={product ? "family" : "small-nav"} onKeyDown={(event) => {
+      if (event.key === "Escape") {
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector("summary")?.focus();
+      }
+    }}>
+      <summary aria-label={product ? undefined : name}>{title}</summary>
+      <nav aria-label={name} onClick={() => { if (menu.current) menu.current.open = false; }}>
+        {children}
+      </nav>
+    </details>
+  );
+}
+
+export function NavLinks({ accountPage, mark }: { accountPage: string; mark: React.ReactNode }) {
+  const pathname = usePathname() || "/";
+  const links = (
+    <>
+      <Link href="/#labs" aria-current={pathname.startsWith("/labs/") ? "location" : undefined}>Labs</Link>
+      <a href="/arcade/">Arcade</a>
+      <Link href="/start" aria-current={pathname.startsWith("/start") ? "page" : undefined}>Getting started</Link>
+    </>
+  );
+  const app = <Link href="/client" className="app-link" aria-current={pathname === "/client" ? "page" : undefined}>Get the app</Link>;
+  return (
+    <>
+      <Menu name="Full Mesh products" title={<>{mark}Full Mesh Labs</>} product>
+        <a href="https://fullmeshacademy.com/" rel="noreferrer">Full Mesh Academy</a>
+        <Link href="/" aria-current="page">Full Mesh Labs</Link>
+        <a href="/arcade/">Full Mesh Arcade</a>
+      </Menu>
+      <nav aria-label="Main" className="main-nav">{links}</nav>
+      <AccountLink href={accountPage} />
+      {app}
+      <Menu name="More links" title={
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true">
+          {[4, 11, 18].map((x) => <circle cx={x} cy="11" r="1.6" key={x} />)}
+        </svg>
+      }>
+        {links}{app}
+      </Menu>
+    </>
   );
 }
