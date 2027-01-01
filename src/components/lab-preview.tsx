@@ -11,6 +11,25 @@ const views = [
   { name: "home-loop", label: "Check your work", detail: "See which goals your change met." },
 ] as const;
 
+// The same guide stays in the page on desktop. Only phones need a disclosure.
+export function WindowsGuideToggle() {
+  const [open, setOpen] = useState(false);
+  return (
+    <button
+      type="button"
+      className="app-guide-toggle"
+      aria-expanded={open}
+      aria-controls="windows-guide"
+      onClick={() => setOpen(!open)}
+    >
+      How the Windows app works
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="m4 7 6 6 6-6" />
+      </svg>
+    </button>
+  );
+}
+
 export function LabPreview() {
   const [view, setView] = useState<(typeof views)[number]>(views[1]);
   return (

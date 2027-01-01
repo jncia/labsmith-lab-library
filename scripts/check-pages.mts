@@ -81,12 +81,31 @@ export function subscriptionProblems(catalog: Catalog, outDir: string): string[]
   return problems.map((p) => `subscription: its page ${p}`);
 }
 
+// A link in the desktop hero or in the site navigation cannot stand in for
+// a phone action. Check each product's own labelled region in the export.
+export function phoneIntroProblems(html: string): string[] {
+  const errors: string[] = [];
+  const arcade = html.match(/<section\b[^>]*aria-labelledby="arcade-name"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+  const windows = html.match(/<section\b[^>]*aria-labelledby="windows-name"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+  if (!/Full Mesh Arcade.*browser simulator/i.test(words(arcade))) errors.push("Label the Arcade browser simulator on phones");
+  if (!/Full Mesh Labs.*Windows 11 app/i.test(words(windows))) errors.push("Label the Labs Windows app on phones");
+  for (const href of ["/arcade/", "/arcade/daily", "/arcade/p/02"]) {
+    if (!arcade.includes(`href="${href}"`)) errors.push(`Phone Arcade section is missing ${href}`);
+  }
+  for (const href of ["/client", "#labs"]) {
+    if (!windows.includes(`href="${href}"`)) errors.push(`Phone Windows section is missing ${href}`);
+  }
+  if (/href="(?:\/client|\/download\/|\/?#labs|\/labs\/)/.test(arcade)) errors.push("Keep PC links outside the phone Arcade section");
+  if (windows.includes('href="/arcade/')) errors.push("Keep puzzles outside the phone Windows section");
+  return errors;
+}
+
 // These links are read from the rendered page because Arcade is a separate
 // application on the same origin. Its files should never enter this export.
 export function familyProblems(outDir: string): string[] {
-  const errors: string[] = [];
   const html = fs.readFileSync(path.join(outDir, "index.html"), "utf8").replace(/<script\b[\s\S]*?<\/script>/g, " ");
-  for (const href of ["/arcade/", "/arcade/daily", "/arcade/p/02", "https://fullmeshacademy.com/", "/client", "/client#watch", "#labs"]) {
+  const errors = phoneIntroProblems(html);
+  for (const href of ["https://fullmeshacademy.com/", "/client#watch"]) {
     if (!html.includes(`href="${href}"`)) errors.push(`Home page is missing ${href}`);
   }
   if (fs.existsSync(path.join(outDir, "arcade")) || fs.existsSync(path.join(outDir, "arcade.html"))) {
