@@ -141,6 +141,13 @@ export default function PrivacyPage() {
         </ul>
       </Part>
 
+      <Part id="visits" title="Counting visits">
+        <p className="m-0">
+          Cloudflare counts how often our pages are opened, and from which country and which other site people come. It
+          sets no cookie for this. We see only the counts, and use them to learn which pages are useful.
+        </p>
+      </Part>
+
       <Part id="who" title="Who else handles it">
         <p className="m-0">
           Cloudflare hosts this site and the account service, so it handles your internet address when you connect.
